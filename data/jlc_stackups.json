@@ -1,0 +1,384 @@
+[
+ {
+  "name": "JLC04161H-3313A",
+  "thicknessMm": 1.6,
+  "totalRange": "1.42mm ~ 1.74mm",
+  "layerCount": 4,
+  "h1Mm": 0.2064,
+  "er1": 4.1,
+  "h2Mm": 1.065,
+  "er2": 4.38,
+  "h3Mm": 0.2064,
+  "er3": 4.1,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 13.6,
+  "coreMaterial": "1.1mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "3313 RC57% 4.2mil",
+   "3313 RC57% 4.2mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628A",
+  "thicknessMm": 1.6,
+  "totalRange": "1.4mm ~ 1.71mm",
+  "layerCount": 4,
+  "h1Mm": 0.2944,
+  "er1": 4.273,
+  "h2Mm": 0.865,
+  "er2": 4.55,
+  "h3Mm": 0.2944,
+  "er3": 4.273,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 20.3,
+  "coreMaterial": "0.9mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil",
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628B",
+  "thicknessMm": 1.6,
+  "totalRange": "1.44mm ~ 1.77mm",
+  "layerCount": 4,
+  "h1Mm": 0.5524,
+  "er1": 4.349,
+  "h2Mm": 0.4,
+  "er2": 4.36,
+  "h3Mm": 0.5524,
+  "er3": 4.349,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 39.2,
+  "coreMaterial": "0.4mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil",
+   "2116  RC54% 4.9mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628C",
+  "thicknessMm": 1.6,
+  "totalRange": "1.39mm ~ 1.7mm",
+  "layerCount": 4,
+  "h1Mm": 0.6464,
+  "er1": 4.4,
+  "h2Mm": 0.15,
+  "er2": 4.36,
+  "h3Mm": 0.6464,
+  "er3": 4.4,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 47.0,
+  "coreMaterial": "0.15mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628E",
+  "thicknessMm": 1.6,
+  "totalRange": "1.4mm ~ 1.71mm",
+  "layerCount": 4,
+  "h1Mm": 0.4284,
+  "er1": 4.4,
+  "h2Mm": 0.6,
+  "er2": 4.36,
+  "h3Mm": 0.4284,
+  "er3": 4.4,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 30.3,
+  "coreMaterial": "0.6mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628F",
+  "thicknessMm": 1.6,
+  "totalRange": "1.48mm ~ 1.81mm",
+  "layerCount": 4,
+  "h1Mm": 0.6464,
+  "er1": 4.4,
+  "h2Mm": 0.25,
+  "er2": 4.23,
+  "h3Mm": 0.6464,
+  "er3": 4.4,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 47.0,
+  "coreMaterial": "0.25mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628G",
+  "thicknessMm": 1.6,
+  "totalRange": "1.46mm ~ 1.79mm",
+  "layerCount": 4,
+  "h1Mm": 0.5124,
+  "er1": 4.327,
+  "h2Mm": 0.5,
+  "er2": 4.48,
+  "h3Mm": 0.5124,
+  "er3": 4.327,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 37.0,
+  "coreMaterial": "0.5mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil",
+   "7628 RC49% 8.6mil",
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-2116A",
+  "thicknessMm": 1.6,
+  "totalRange": "1.46mm ~ 1.78mm",
+  "layerCount": 4,
+  "h1Mm": 0.4584,
+  "er1": 4.274,
+  "h2Mm": 0.6,
+  "er2": 4.36,
+  "h3Mm": 0.4584,
+  "er3": 4.274,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 32.5,
+  "coreMaterial": "0.6mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "2116  RC54% 4.9mil",
+   "7628 RC49% 8.6mil",
+   "2116  RC54% 4.9mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-2116B",
+  "thicknessMm": 1.6,
+  "totalRange": "1.47mm ~ 1.8mm",
+  "layerCount": 4,
+  "h1Mm": 0.3344,
+  "er1": 4.311,
+  "h2Mm": 0.865,
+  "er2": 4.55,
+  "h3Mm": 0.3344,
+  "er3": 4.311,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 23.6,
+  "coreMaterial": "0.9mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "2116  RC54% 4.9mil",
+   "7628 RC49% 8.6mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-2116C",
+  "thicknessMm": 1.6,
+  "totalRange": "1.41mm ~ 1.72mm",
+  "layerCount": 4,
+  "h1Mm": 0.2004,
+  "er1": 4.065,
+  "h2Mm": 1.065,
+  "er2": 4.38,
+  "h3Mm": 0.2004,
+  "er3": 4.065,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 13.3,
+  "coreMaterial": "1.1mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "2116  RC54% 4.9mil",
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-2116",
+  "thicknessMm": 1.6,
+  "totalRange": "1.44mm ~ 1.76mm",
+  "layerCount": 4,
+  "h1Mm": 0.1164,
+  "er1": 4.16,
+  "h2Mm": 1.265,
+  "er2": 4.42,
+  "h3Mm": 0.1164,
+  "er3": 4.16,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 7.1,
+  "coreMaterial": "1.3mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "2116  RC54% 4.9mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-2116D",
+  "thicknessMm": 1.6,
+  "totalRange": "1.32mm ~ 1.62mm",
+  "layerCount": 4,
+  "h1Mm": 0.3344,
+  "er1": 4.311,
+  "h2Mm": 0.7,
+  "er2": 4.53,
+  "h3Mm": 0.3344,
+  "er3": 4.311,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 23.6,
+  "coreMaterial": "0.7mm H/HOZ 不含铜",
+  "outerPrepreg": [
+   "2116  RC54% 4.9mil",
+   "7628 RC49% 8.6mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-2116E",
+  "thicknessMm": 1.6,
+  "totalRange": "1.3mm ~ 1.59mm",
+  "layerCount": 4,
+  "h1Mm": 0.2404,
+  "er1": 4.16,
+  "h2Mm": 0.865,
+  "er2": 4.55,
+  "h3Mm": 0.2404,
+  "er3": 4.16,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 16.4,
+  "coreMaterial": "0.9mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "2116  RC54% 4.9mil",
+   "2116  RC54% 4.9mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-1080",
+  "thicknessMm": 1.6,
+  "totalRange": "1.37mm ~ 1.67mm",
+  "layerCount": 4,
+  "h1Mm": 0.0764,
+  "er1": 3.91,
+  "h2Mm": 1.265,
+  "er2": 4.42,
+  "h3Mm": 0.0764,
+  "er3": 3.91,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 4.2,
+  "coreMaterial": "1.3mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-1080A",
+  "thicknessMm": 1.6,
+  "totalRange": "1.34mm ~ 1.63mm",
+  "layerCount": 4,
+  "h1Mm": 0.1604,
+  "er1": 3.91,
+  "h2Mm": 1.065,
+  "er2": 4.38,
+  "h3Mm": 0.1604,
+  "er3": 3.91,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 10.2,
+  "coreMaterial": "1.1mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "1080  RC67% 3.3mil",
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-1080B",
+  "thicknessMm": 1.6,
+  "totalRange": "1.49mm ~ 1.82mm",
+  "layerCount": 4,
+  "h1Mm": 0.2444,
+  "er1": 3.91,
+  "h2Mm": 1.065,
+  "er2": 4.38,
+  "h3Mm": 0.2444,
+  "er3": 3.91,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 16.4,
+  "coreMaterial": "1.1mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "1080  RC67% 3.3mil",
+   "1080  RC67% 3.3mil",
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-1080C",
+  "thicknessMm": 1.6,
+  "totalRange": "1.52mm ~ 1.85mm",
+  "layerCount": 4,
+  "h1Mm": 0.1604,
+  "er1": 3.91,
+  "h2Mm": 1.265,
+  "er2": 4.42,
+  "h3Mm": 0.1604,
+  "er3": 3.91,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 10.2,
+  "coreMaterial": "1.3mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "1080  RC67% 3.3mil",
+   "1080  RC67% 3.3mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-3313",
+  "thicknessMm": 1.6,
+  "totalRange": "1.41mm ~ 1.72mm",
+  "layerCount": 4,
+  "h1Mm": 0.0994,
+  "er1": 4.1,
+  "h2Mm": 1.265,
+  "er2": 4.42,
+  "h3Mm": 0.0994,
+  "er3": 4.1,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 5.9,
+  "coreMaterial": "1.3mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "3313 RC57% 4.2mil"
+  ]
+ },
+ {
+  "name": "JLC04161H-7628",
+  "thicknessMm": 1.6,
+  "totalRange": "1.43mm ~ 1.74mm",
+  "layerCount": 4,
+  "h1Mm": 0.2104,
+  "er1": 4.4,
+  "h2Mm": 1.065,
+  "er2": 4.38,
+  "h3Mm": 0.2104,
+  "er3": 4.4,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": 14.1,
+  "coreMaterial": "1.1mm H/HOZ 含铜",
+  "outerPrepreg": [
+   "7628 RC49% 8.6mil"
+  ]
+ }
+]
