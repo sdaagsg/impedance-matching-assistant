@@ -9,7 +9,7 @@
 
 | 编号 | 验收项 | 验收标准 | 结果 | 证据 |
 | --- | --- | --- | --- | --- |
-| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.0.5.eext` 实测导入；菜单「高级 → 差分对合规」 |
+| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.0.6.eext` 实测导入；菜单「高级 → 差分对合规」 |
 | F-02 | 读取当前工程 | 不选文件，直接读取当前打开的 PCB | 通过 | 读取 `pcb_Net.getAllNetsName` / `pcb_PrimitiveLine.getAll` / `pcb_Drc.getAllDifferentialPairs` |
 | F-03 | 差分对识别 | 覆盖 `_P/_N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-` | 通过 | `case1` 识别 USB/DP-DM 与 USB3 TX/RX；`case2` ETH；`case3` RS485/PCIE |
 | F-04 | 电源地排除 | `GND/VCC/VBUS/3V3...` 不参与配对 | 通过 | `case1` 中 VCC/GND 未配对；`case3` 中 VBUS/GND 未配对 |
@@ -21,12 +21,13 @@
 | F-10 | 间距一致性 | 统计 min/typ/max，突变/过窄告警 | 通过 | case3 RS485 6.0–14.0mil → 警告 |
 | F-11 | 未布线检查 | 识别到差分对但无走线时告警 | 通过 | 空 PCB 显示 0 对；无走线网络标记“未布线” |
 | F-12 | 一键写入 | 只创建缺失差分对，逐对报告成功/失败 | 通过 | case1 写入 3 对成功；`NET.differentialName` 落盘 |
-| F-13 | 保存工程 | 写入后立即保存，不依赖手动 Ctrl+S | 通过 | 写入后 `pcb/main.epcb2` mtime 与内容立即更新 |
+| F-13 | 保存工程 | 建对或写规则后立即保存，不依赖手动 Ctrl+S | 通过 | 写入后 `pcb/main.epcb2` mtime 与内容立即更新；规则写入同样落盘 |
 | F-14 | 幂等 | 重复扫描不重复创建，已存在标记“已写入” | 通过 | case1 写入后重扫显示“已配置 · 已写入”，按钮“差分对已齐全” |
 | F-15 | 可视化 | KPI + 表格 + 阻抗表盘 + 问题/建议 | 通过 | `docs/images/case3-overview.png` |
 | F-16 | 网络定位 | 点按钮高亮正/负网络 | 通过 | tryd 实板点“定位正网络”画布高亮并 toast |
 | F-17 | 报告导出 | 文本报告 / CSV 可保存、可读 | 通过 | 实测保存 `diffpair-report.txt`（报告头叠层正确）与 `diffpair-compliance.csv`（BOM，Excel 不乱码） |
 | F-18 | 性能 | 20 网络 / 6 对扫描 + 渲染 < 2s | 通过 | tryd 实板扫描即时返回 |
+| F-19 | 规则写入 | 可写默认差分线宽/间距/等长公差，写后回读校验并保存 | 通过 | case3 读取默认线宽/间距 10/6mil，分析阈值 5mil；改为 8/7/5mil 后 toast“规则已写入并保存”；回读 0.2032/0.1778/0.127mm；`main.epcb2` 落盘；测试后从 Git 恢复初始状态 |
 
 ## 二、可靠性与兼容性
 
@@ -45,7 +46,7 @@
 
 | 编号 | 交付物 | 状态 | 位置/说明 |
 | --- | --- | --- | --- |
-| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.0.5.eext` |
+| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.0.6.eext` |
 | D-02 | 源码 | 完成 | `extension.json`、`dist/index.js`、`iframe/index.html` |
 | D-03 | 中文 README | 完成 | `README.md` |
 | D-04 | 目标验收表 | 完成 | 本文件 |
@@ -61,7 +62,7 @@
 
 1. 阻抗是经验公式，不是场求解器；只适用于表层微带、常规 FR4。
 2. 间距只检查同层并行段，不覆盖过孔/焊盘/跨层换层。
-3. 写入只创建差分对，不自动修改线宽/间距规则。
+3. 规则写入只作用于“默认差分规则”，不处理已单独指定规则的差分对，也不做逐对规则覆盖。
 4. `createDifferentialPair` 为 BETA；不同 4.1.x 小版本如字段变化需适配。
 5. 未做多语言；界面为中文。
 

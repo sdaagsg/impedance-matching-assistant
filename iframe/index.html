@@ -715,7 +715,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.0.5</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.0.6</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 间距一致性 · 一键建对</p>
 					</div>
 				</div>
@@ -757,6 +757,17 @@
 						<div class="field">
 							<label><b>等长阈值</b><span>mil</span></label>
 							<input id="tol" class="input" type="number" min="0.1" max="100" step="0.5" value="5" />
+						</div>
+					</div>
+
+					<div class="row2">
+						<div class="field">
+							<label><b>规则线宽</b><span>mil</span></label>
+							<input id="ruleWidth" class="input" type="number" min="2" max="30" step="0.5" value="6" />
+						</div>
+						<div class="field">
+							<label><b>规则间距</b><span>mil</span></label>
+							<input id="ruleGap" class="input" type="number" min="2" max="30" step="0.5" value="6" />
 						</div>
 					</div>
 
@@ -808,6 +819,7 @@
 							<span id="applyNote" class="note">识别结果不会自动写入，确认后再执行</span>
 						</div>
 						<div class="right">
+							<button id="ruleBtn" class="btn" disabled>写入默认规则</button>
 							<button id="csvBtn" class="btn" disabled>导出 CSV</button>
 							<button id="copyBtn" class="btn" disabled>导出报告</button>
 						</div>
@@ -844,6 +856,7 @@
 				selected: null,
 				ruleWidth: 6,
 				ruleGap: 6,
+				ruleLoaded: false,
 				busy: false,
 				scannedAt: null,
 				highlighted: [],
@@ -880,6 +893,7 @@
 				state.busy = busy;
 				$('statusDot').classList.toggle('busy', busy);
 				$('rescanBtn').disabled = busy;
+				$('ruleBtn').disabled = busy || !state.pairs.length;
 				if (!busy) {
 					const pending = state.pairs.filter((p) => !p.existing).length;
 					$('applyBtn').disabled = pending === 0;
@@ -940,13 +954,20 @@
 			}
 
 			function extractRuleDefaults(config) {
-				const result = { width: 6, gap: 6 };
+				const result = { width: 6, gap: 6, tol: 5, unit: 'mil' };
 				try {
 					const dp = config && config.config && config.config.Physics && config.config.Physics['Differential Pair'];
 					if (!dp) return result;
 					const first = dp[Object.keys(dp)[0]];
 					const form = first && first.form;
 					if (!form) return result;
+					const unit = String(form.unit || first.unit || 'mil').toLowerCase();
+					result.unit = unit;
+					const toMil = (value, valueUnit) => {
+						const n = Number(value);
+						if (!Number.isFinite(n)) return null;
+						return String(valueUnit || unit).toLowerCase() === 'mm' ? n * 39.3700787 : n;
+					};
 					const widthTable = form.strokeWidthTables && form.strokeWidthTables.data;
 					const gapTable = form.diffPairSpacingTables && form.diffPairSpacingTables.data;
 					const readTable = (table) => {
@@ -955,15 +976,17 @@
 						const row = table[key];
 						if (Array.isArray(row)) return Number(row[1]);
 						if (row && typeof row === 'object') {
-							const v = Array.isArray(row.value) ? row.value[1] : row.value;
-							if (Number.isFinite(Number(v))) return Number(v);
+							const raw = row.defaultValue != null ? row.defaultValue : Array.isArray(row.value) ? row.value[1] : row.value;
+							return toMil(raw, unit);
 						}
 						return null;
 					};
 					const w = readTable(widthTable);
 					const g = readTable(gapTable);
-					if (Number.isFinite(w) && w > 0) result.width = w;
-					if (Number.isFinite(g) && g > 0) result.gap = g;
+					const t = toMil(form.differentailPairLenTolerMax, form.toleranceUnit || unit);
+					if (Number.isFinite(w) && w > 0) result.width = Math.round(w * 100) / 100;
+					if (Number.isFinite(g) && g > 0) result.gap = Math.round(g * 100) / 100;
+					if (Number.isFinite(t) && t > 0) result.tol = Math.round(t * 100) / 100;
 				} catch (err) {
 					console.warn('read rule failed', err);
 				}
@@ -1288,6 +1311,7 @@
 				const pending = state.pairs.filter((p) => !p.existing).length;
 				$('applyBtn').disabled = pending === 0 || state.busy;
 				$('applyBtn').textContent = pending ? `写入缺失差分对 (${pending})` : '差分对已齐全';
+				$('ruleBtn').disabled = state.busy || !state.pairs.length;
 				$('applyNote').textContent = pending ? '识别结果不会自动写入，确认后再执行' : '所有识别结果均已存在于工程中';
 				$('csvBtn').disabled = !state.pairs.length;
 				$('copyBtn').disabled = !state.pairs.length;
@@ -1416,8 +1440,12 @@
 					state.lines = data.lines;
 					state.rawPairs = data.rawPairs;
 					const rule = extractRuleDefaults(data.config);
-					state.ruleWidth = rule.width;
-					state.ruleGap = rule.gap;
+					if (!state.ruleLoaded) {
+						$('ruleWidth').value = String(Math.round(rule.width * 100) / 100);
+						$('ruleGap').value = String(Math.round(rule.gap * 100) / 100);
+						state.ruleLoaded = true;
+					}
+					readParams();
 					state.segments = buildSegments(state.lines);
 					state.pairs = detectPairs();
 					state.selected = state.pairs.find((p) => p.status !== 'pass') || state.pairs[0] || null;
@@ -1450,8 +1478,13 @@
 				const t = Number($('t').value);
 				const tol = Number($('tol').value);
 				const swing = Number($('swing').value);
+				const width = Number($('ruleWidth').value);
+				const gap = Number($('ruleGap').value);
 				if (!(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
 					throw new Error('参数必须为正数：h、εr、铜厚、等长阈值、突变阈值');
+				}
+				if (!(width >= 2 && width <= 30 && gap >= 2 && gap <= 30)) {
+					throw new Error('规则线宽/间距需在 2–30 mil 之间');
 				}
 				state.hMil = (h / 0.0254);
 				state.tMil = (t / 0.0254);
@@ -1460,6 +1493,8 @@
 				state.tMm = t;
 				state.tol = tol;
 				state.swingTol = swing;
+				state.ruleWidth = width;
+				state.ruleGap = gap;
 			}
 
 			async function applyPairs() {
@@ -1494,6 +1529,84 @@
 				setBusy(false, `已写入 ${success} 对`);
 				toast(`写入完成：成功 ${success} 对${failed.length ? '，失败 ' + failed.length + ' 对' : ''}`);
 				await scan();
+			}
+
+			function patchDiffRule(config, widthMil, gapMil, tolMil) {
+				const dp = config && config.Physics && config.Physics['Differential Pair'];
+				if (!dp) throw new Error('当前规则配置中没有“Differential Pair”分类');
+				const key = Object.keys(dp)[0];
+				const entry = dp[key];
+				const form = entry && entry.form;
+				if (!form) throw new Error('无法读取差分对规则表单');
+				const unit = String(form.unit || entry.unit || 'mm').toLowerCase();
+				const toUnit = (mil) => (unit === 'mm' ? mil * 0.0254 : mil);
+				const width = toUnit(widthMil);
+				const gap = toUnit(gapMil);
+				const tol = toUnit(tolMil);
+				const patch = (table, value) => {
+					const data = table && table.data;
+					if (!data) return;
+					for (const row of Object.values(data)) {
+						if (Array.isArray(row)) {
+							row[0] = Math.min(Number(row[0]) || value, value);
+							row[1] = value;
+							row[2] = Math.max(Number(row[2]) || value, value);
+						} else if (row && typeof row === 'object' && typeof row.defaultValue === 'number') {
+							row.defaultValue = value;
+							if (typeof row.minValue === 'number') row.minValue = Math.min(row.minValue, value);
+							if (typeof row.maxValue === 'number') row.maxValue = Math.max(row.maxValue, value);
+						}
+					}
+				};
+				patch(form.strokeWidthTables, width);
+				patch(form.diffPairSpacingTables, gap);
+				form.differentailPairLenTolerMax = tol;
+				form.toleranceUnit = unit;
+				return { ruleName: key, unit };
+			}
+
+			async function applyRule() {
+				if (state.busy) return;
+				if (!eda.pcb_Drc.overwriteCurrentRuleConfiguration || !eda.pcb_Drc.getCurrentRuleConfiguration) {
+					toast('当前版本不支持设计规则写入 API');
+					return;
+				}
+				try {
+					readParams();
+				} catch (err) {
+					toast(err.message);
+					return;
+				}
+				const ok = await confirmDialog(
+					'写入默认差分规则？',
+					`将把当前 PCB 的默认差分对规则改为：\n线宽 ${fmt(state.ruleWidth)} mil / 间距 ${fmt(state.ruleGap)} mil / 等长公差 ${fmt(state.tol)} mil\n\n影响所有未单独指定规则的差分对；写回后立即保存工程。`,
+					'写入规则',
+				);
+				if (!ok) return;
+				setBusy(true, '正在写入默认差分规则…');
+				try {
+					const current = await eda.pcb_Drc.getCurrentRuleConfiguration();
+					if (!current || !current.config) throw new Error('读取当前设计规则失败');
+					const clone = JSON.parse(JSON.stringify(current.config));
+					const meta = patchDiffRule(clone, state.ruleWidth, state.ruleGap, state.tol);
+					const written = await eda.pcb_Drc.overwriteCurrentRuleConfiguration(clone);
+					if (written === false) throw new Error('EDA 拒绝覆写当前规则配置');
+					const verify = await eda.pcb_Drc.getCurrentRuleConfiguration();
+					const check = extractRuleDefaults(verify || {});
+					if (Math.abs(check.width - state.ruleWidth) > 0.15 || Math.abs(check.gap - state.ruleGap) > 0.15) {
+						throw new Error(`规则回读不一致（宽 ${fmt(check.width)} / 距 ${fmt(check.gap)} mil）`);
+					}
+					if (eda.pcb_Document && eda.pcb_Document.save) {
+						await eda.pcb_Document.save();
+					}
+					state.ruleLoaded = false;
+					setBusy(false, '默认差分规则已写入');
+					toast(`规则已写入并保存：${meta.ruleName} · 宽 ${fmt(state.ruleWidth)} / 距 ${fmt(state.ruleGap)} mil`);
+					await scan();
+				} catch (err) {
+					setBusy(false, '规则写入失败');
+					toast('规则写入失败：' + (err.message || err));
+				}
 			}
 
 			function reportText() {
@@ -1562,6 +1675,7 @@
 			function bind() {
 				$('rescanBtn').addEventListener('click', scan);
 				$('applyBtn').addEventListener('click', applyPairs);
+				$('ruleBtn').addEventListener('click', applyRule);
 				$('copyBtn').addEventListener('click', exportReport);
 				$('csvBtn').addEventListener('click', exportCsv);
 				$('onlyBad').addEventListener('change', renderAll);
@@ -1588,6 +1702,15 @@
 						try {
 							readParams();
 							recompute();
+						} catch (err) {
+							toast(err.message);
+						}
+					});
+				}
+				for (const id of ['ruleWidth', 'ruleGap']) {
+					$(id).addEventListener('change', () => {
+						try {
+							readParams();
 						} catch (err) {
 							toast(err.message);
 						}
@@ -1643,8 +1766,24 @@
 						},
 						getCurrentRuleConfiguration: async () => ({
 							name: '演示规则',
-							config: { Physics: { 'Differential Pair': { Default: { form: { strokeWidthTables: { data: { 1: [5, 6, 100] } }, diffPairSpacingTables: { data: { 1: [5, 6] } } } } } } },
+							config: {
+								Physics: {
+									'Differential Pair': {
+										differentialPair: {
+											unit: 'mm',
+											form: {
+												unit: 'mm',
+												strokeWidthTables: { data: { 1: { minValue: 0.127, defaultValue: 0.254, maxValue: 2.54 } } },
+												diffPairSpacingTables: { data: { 1: { minValue: 0.1524, defaultValue: 0.1524, maxValue: 1.27 } } },
+												toleranceUnit: 'mm',
+												differentailPairLenTolerMax: 0.254,
+											},
+										},
+									},
+								},
+							},
 						}),
+						overwriteCurrentRuleConfiguration: async () => true,
 					},
 					pcb_Document: { save: async () => true },
 				};

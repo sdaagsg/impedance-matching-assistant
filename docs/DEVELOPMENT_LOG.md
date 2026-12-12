@@ -51,7 +51,8 @@
 
 - 生成 3 套 `.eprj3`：USB 干净板、以太网长度差、混合接口间距波动；均通过官方 validator，并实际打开。
 - 修间距列展示（min–max）；版本 1.0.3，重新打包、导入、重启验证。
-- 版本迭代到 1.0.5：修保存 API（`pnl_Document` → `pcb_Document`）、报告导出（替代不可靠的剪贴板复制）、报告头 mm 精度、按钮启用时序。
+- 版本迭代到 1.0.6：修保存 API（`pnl_Document` → `pcb_Document`）、报告导出（替代不可靠的剪贴板复制）、报告头 mm 精度、按钮启用时序。
+- 版本 1.0.6：新增默认差分规则写入（线宽/间距/等长公差），首次扫描读取 EDA 实际线宽/间距（等长阈值保留用户设置），写前确认、写后回读并保存；修正规则行取值（`defaultValue` 而不是 `value`）。
 - 文档：README、tests/README、ACCEPTANCE、APPLICATION、DEMO_SCRIPT、COMPETITION、本记录。
 - 本地 7 个分阶段提交完成；待办：GitHub 公开仓库、演示视频。
 
@@ -65,13 +66,14 @@
 43e03d9 build: 提交 v1.0.3 可安装扩展包
 40743bb feat: 发布 v1.0.5，完善报告导出与交付截图
 1227a9b docs: 修正对比口径并补全开发记录
+36def0b feat: 增加默认差分规则写入，发布 v1.0.6
 ```
 
 ## 复现命令
 
 ```bash
 python build.py
-# 生成 dist/diffpair-inspector_v1.0.5.eext
+# 生成 dist/diffpair-inspector_v1.0.6.eext
 ```
 
 ```bash

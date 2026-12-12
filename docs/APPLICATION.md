@@ -31,7 +31,7 @@
 3. **估算**：输入介质厚度、εr、铜厚、线宽、间距，用 IPC-2141 微带线 + 边耦合修正估算差分阻抗。
 4. **审查**：长度差、间距 min/typ/max 与突变、间距过窄、阻抗偏差、未布线，统一判级。
 5. **建议**：在 4–12mil 工艺窗口搜索线宽/间距组合，给出预估阻抗。
-6. **写回**：只创建缺失的差分对，二次确认后调用官方 API 写入并保存；不修改规则。
+6. **写回**：一是只创建缺失的差分对，二次确认后调用官方 API 写入并保存；二是把线宽/间距/等长公差写入当前 PCB 的默认差分规则，写后回读校验并立即保存。
 7. **留档**：一键导出文本报告或导出 CSV。
 
 ## 功能亮点
@@ -39,15 +39,15 @@
 - **不是“又一个差分对雷达”**：识别/写入只是入口，核心是阻抗、长度差、间距一致性的合规审查。
 - **接口标准内置**：不用查表，选完叠层就能看到每对的目标与偏差。
 - **可视化决策**：KPI、阻抗半圆表盘、按严重度排序的清单、问题与建议同屏。
-- **真实写回**：调用 EDA 官方差分对 API，写入后立即保存；可重复扫描验证幂等。
-- **安全**：不改设计规则、不覆盖工程、不静默失败；逐对报告成功/失败。
+- **真实写回**：调用 EDA 官方差分对与规则 API，写入后立即保存；可重复扫描验证幂等。
+- **安全**：建对与写规则分开确认、写后回读、不覆盖工程、不静默失败；逐对报告成功/失败。
 - **零依赖**：纯静态 HTML/CSS/JS 扩展，不依赖 Node、Python、外部服务。
 
 ## 技术路线
 
 - 形态：嘉立创EDA专业版 `.eext` 扩展（`extension.json` + IIFE 入口 + iframe 面板）。
 - 读取：`eda.pcb_Net.getAllNetsName()`、`eda.pcb_PrimitiveLine.getAll()`、`eda.pcb_Drc.getAllDifferentialPairs()`、`eda.pcb_Drc.getCurrentRuleConfiguration()`。
-- 写入：`eda.pcb_Drc.createDifferentialPair(name, pos, neg)` + `eda.pcb_Document.save()`。
+- 写入：`eda.pcb_Drc.createDifferentialPair(name, pos, neg)`、`eda.pcb_Drc.overwriteCurrentRuleConfiguration(config)` + `eda.pcb_Document.save()`。
 - 交互：`eda.sys_IFrame.openIFrame()`、`eda.pcb_Net.highlightNet()`。
 - 算法：IPC-2141 单端阻抗 + 边耦合差分修正；长度逐段求和；同层并行段边到边间距统计。
 - 兼容：`engines.eda: ^4.1.0`，实测 4.1.128。
@@ -85,7 +85,7 @@
 ## 后续规划
 
 1. 叠层编辑器：支持更多层叠与共面差分。
-2. 规则写入：在用户确认后批量写入线宽/间距规则。
+2. 逐对规则覆盖：在默认规则之外，为单对差分对生成独立规则选择器。
 3. 眼图/损耗预估：结合铜箔粗糙度与频率相关损耗。
 4. 团队规则包：把企业接口标准做成可导入配置。
 5. 英文界面与 CI 校验。

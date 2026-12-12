@@ -5,7 +5,7 @@
 
 ## 0. 录制准备（不录）
 
-- 安装 `dist/diffpair-inspector_v1.0.5.eext`，重启 EDA。
+- 安装 `dist/diffpair-inspector_v1.0.6.eext`，重启 EDA。
 - 打开 `tests/cases/case1_usb_clean/case1_usb_clean.eprj3`，展开 `Board1 → main`。
 - 确认三套用例位于 `tests/cases/`，CSV 输出目录可写。
 - 录屏软件分辨率 1080p，鼠标移动放慢。
@@ -63,6 +63,14 @@
 
 > 写入走 EDA 官方差分对 API，逐对创建，成功后立即保存。重复扫描是幂等的，不会重复建对。
 
+**可选加拍（约 20 秒）：写默认规则**
+
+1. 左栏展示从 EDA 读到的默认规则：线宽 10mil、间距 6mil。
+2. 改为 8mil / 7mil，点 **写入默认规则**。
+3. 确认弹窗写明“影响所有未单独指定规则的差分对”；点 **写入规则**。
+4. toast：“规则已写入并保存：differentialPair · 宽 8.0 / 距 7.0 mil”。
+5. 强调：只改默认规则，已有逐对覆盖不会被改动。
+
 ## 5. 反例：长度差（2:45–3:30）
 
 **画面**：打开 `case2_eth_length`，运行插件。
@@ -108,7 +116,7 @@
 
 - 项目名：差分对合规官 · DiffPair Inspector
 - 仓库：【填写】
-- 安装包：`dist/diffpair-inspector_v1.0.5.eext`
+- 安装包：`dist/diffpair-inspector_v1.0.6.eext`
 - 许可：MIT
 
 ## 录制清单

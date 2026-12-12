@@ -48,6 +48,16 @@
 
 实测：1 通过 / 2 警告 / 0 错误；RS485 行“间距”列显示 `6.0–14.0 mil`。
 
+### 规则写入附加验证（case3）
+
+1. 打开 case3 仪表盘；左栏“规则线宽/规则间距”应读出默认 10mil / 6mil；等长阈值默认 5mil（用于本次检查与规则公差）。
+2. 改为 8 / 7 / 5mil，点 **写入默认规则** → 确认。
+3. 预期 toast：“规则已写入并保存：differentialPair · 宽 8.0 / 距 7.0 mil”。
+4. 重新扫描或重开工程，规则输入应仍为 8 / 7 / 5。
+5. 验证后从 Git 恢复 case3，避免测试值进入提交。
+
+实测：写后 `getCurrentRuleConfiguration()` 回读 `defaultValue=0.2032/0.1778mm`、`differentailPairLenTolerMax=0.127mm`；`pcb/main.epcb2` mtime 更新；随后已从 Git 恢复。
+
 ## 格式校验
 
 ```bash
