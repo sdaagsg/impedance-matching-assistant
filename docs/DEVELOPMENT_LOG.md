@@ -1,0 +1,79 @@
+# 开发记录
+
+> 记录关键决策、踩坑与验证，便于复现与评审。时间为本地时间（Asia/Shanghai）。
+
+## 2026-12-12 · 阶段 0：立项与格式调研
+
+- 确认比赛要求：真实接入 EDA 工程、3 个可复现案例、中文 README、验收表、视频、GitHub 连续提交。
+- 确认嘉立创EDA专业版 **4.1.128** 已安装；`.eprj3` 是 4.x 的 folder 工程格式。
+- 阅读官方格式文档与 `validate-source.js`；确认 `.eprj3` 只是索引，`.epcb2` 才是逐行记录流。
+- 决定放弃“外部 Python GUI 读写文件”的初版形态，改为 EDA 内 `.eext` 扩展：读取当前工程、调用官方 API，避免直接改 JSON 的兼容风险。
+
+**关键教训**：一开始做的独立 tkinter 工具能改文件，但不是用户要的“插件插入 EDA 使用”；形态错误，后续全部重做。需求确认比实现更重要。
+
+## 2026-12-12 · 阶段 1：扩展骨架
+
+- 建立 `extension.json`：`name/uuid/displayName/version/engines/categories/entry/headerMenus`。
+- 入口 `dist/index.js` 用 IIFE，导出 `openDiffPairInspector` / `aboutDiffPairInspector`。
+- `eda.sys_IFrame.openIFrame('/iframe/index.html', 1280, 820, ...)` 打开面板。
+- 踩坑：入口必须挂到 `edaEsbuildExportName`；`.eext` 是 zip，不是单文件。
+
+## 2026-12-12 · 阶段 2：识别与检查算法
+
+- 识别规则：`D+/D-`、`+/-`、`_P/_N`（含 TX/RX 标签）、`DP/DM`；前缀一致；电源地正则排除。
+- 长度：逐段中心线求和；与 `eda.pcb_Net.getAllNets().length` 对照，DP2 差 0.84mil、DP4 差 0.97mil、DP3 差 3.14mil，量级一致。
+- 间距：同层、方向余弦 ≥cos15°、投影重叠 ≥1mil，边到边计算；统计 min/typ/max。
+- 阻抗：IPC-2141 单端 + 边耦合修正 `Zdiff = 2*Z0*(1-0.48*exp(-0.96*s/h))`。
+- 判级：长度差、间距突变/过窄、阻抗 ±10%/±20%、未布线。
+
+**关键教训**：EDA 坐标单位是 **mil**，不是 mm；早期把 1040 当 mm 导致阻抗荒谬。所有 UI 参数统一标单位并在内部换算。
+
+## 2026-12-12 · 阶段 3：单页仪表盘 UI
+
+- 三栏：左参数、中 KPI + 表格、右详情 + 阻抗半圆表盘。
+- 浏览器 `mockEda()` 注入 8 对演示数据，便于无 EDA 调试；真实 EDA 走 `eda.*`。
+- 视觉迭代：修 CSS `v ar` 笔误、mock 间距为 0 导致全红、120Ω 推荐 17mil 不合理（限制 4–12mil，误差 >4% 不硬推）。
+- 截图 `preview.png`。
+
+**关键教训**：表格“间距”列显示中位数会让 6–14mil 被误读为 10mil；改为 `min–max` 展示，详情保留完整范围。
+
+## 2026-12-12 · 阶段 4：真实 EDA 接入
+
+- 安装：`高级 → 扩展管理器 → 导入`，隐藏 `input[type=file]` 可用 CDP `DOM.setFileInputFiles` 自动化。
+- 打开空 PCB：插件显示 0 对，不崩溃。
+- 打开 tryd 实板：20 网络 / 6 对（DP1–DP6），长度差与 API 对照一致；高亮正网络生效。
+- 打开自建 `case3_configured.eprj3`：10 网络 / 3 对，证明生成的 `.eprj3` 能被 4.1.128 真实打开。
+- 写入 case1：首次 toast 成功但磁盘未变，根因是调用了 `eda.pnl_Document.save()`；改为 `eda.pcb_Document.save()` 后 mtime 与 `differentialName` 立即落盘。
+
+**关键教训**：EDA 的 `pnl_Document`（面板）与 `pcb_Document`（PCB）不是一回事；保存必须用后者。
+
+## 2026-12-12 · 阶段 5：用例、文档与发布
+
+- 生成 3 套 `.eprj3`：USB 干净板、以太网长度差、混合接口间距波动；均通过官方 validator，并实际打开。
+- 修间距列展示；版本 1.0.3；重新打包、导入、重启验证。
+- 文档：README、tests/README、ACCEPTANCE、APPLICATION、DEMO_SCRIPT、COMPETITION、本记录。
+- 待办：GitHub 公开仓库、分阶段提交、演示视频。
+
+## 提交计划（本地按阶段执行）
+
+```text
+chore: 初始化差分对合规官扩展骨架
+feat: 实现差分对识别、长度差与间距检查
+feat: 加入接口目标阻抗与叠层阻抗估算
+feat: 完成单页合规仪表盘与可视化
+feat: 接入 EDA API，支持差异对写入与保存
+test: 增加 3 套可复现 .eprj3 用例
+docs: 完成 README、验收表、申报文案与演示脚本
+```
+
+## 复现命令
+
+```bash
+python build.py
+# 生成 dist/diffpair-inspector_v1.0.3.eext
+```
+
+```bash
+node /path/to/validate-source.js tests/cases/case3_mixed/pcb/main.epcb2 --json
+# ok: true
+```
