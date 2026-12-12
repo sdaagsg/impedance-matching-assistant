@@ -53,7 +53,7 @@
 - 修间距列展示（min–max）；版本 1.0.3，重新打包、导入、重启验证。
 - 版本迭代到 1.0.5：修保存 API（`pnl_Document` → `pcb_Document`）、报告导出（替代不可靠的剪贴板复制）、报告头 mm 精度、按钮启用时序。
 - 文档：README、tests/README、ACCEPTANCE、APPLICATION、DEMO_SCRIPT、COMPETITION、本记录。
-- 本地 6 个分阶段提交完成；待办：GitHub 公开仓库、演示视频。
+- 本地 7 个分阶段提交完成；待办：GitHub 公开仓库、演示视频。
 
 ## 实际本地提交
 
@@ -64,6 +64,7 @@
 9653f75 docs: 完成 README、验收表、申报文案与演示脚本
 43e03d9 build: 提交 v1.0.3 可安装扩展包
 40743bb feat: 发布 v1.0.5，完善报告导出与交付截图
+1227a9b docs: 修正对比口径并补全开发记录
 ```
 
 ## 复现命令
