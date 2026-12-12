@@ -1047,7 +1047,7 @@
 				<aside class="panel config">
 					<div class="panel-title"><span>检查参数</span><span>FR4 表层</span></div>
 
-					<div class="field">
+					<div class="field" id="presetField">
 						<label><b>叠层预设</b></label>
 						<select id="preset" class="input">
 							<option value="2">2 层 · 1.6mm</option>
@@ -1059,8 +1059,13 @@
 						<label><b>叠层来源</b><span id="stackSummary" class="stack-tag">2层 · 微带</span></label>
 						<select id="stackSrc" class="input">
 							<option value="manual">手填参数（默认）</option>
+							<option value="jlc">JLC 官方叠层（内置）</option>
 							<option value="eda">EDA 叠层（自动 h/εr）</option>
 						</select>
+					</div>
+					<div class="field" id="jlcField" style="display:none">
+						<label><b>JLC 叠层型号</b><span>官方 4 层</span></label>
+						<select id="jlcStack" class="input"></select>
 					</div>
 
 					<div class="row2">
@@ -1110,10 +1115,10 @@
 						阻抗按 IPC-2141 微带线 / 带状线 + 边耦合修正估算，适用约 10GHz 以内，用于前期筛查；投产前请用场求解器复核。
 					</p>
 
-					<p class="junior-tip">
-						<b>第一次用？</b>h 是信号到参考平面的介质厚度，εr 是板材介电常数，t 是铜厚；不确定就保持 0.12 / 4.2 / 0.035。阈值不是越严越好：按接口标准和板厂能力调整。
-						<br/><b>2层/4层怎么套公式？</b>2层板只有 L1/L2 外层微带；4层板 L1/L4 微带、L2/L3 带状线。内层带状线要求上下都是参考平面；有一侧不是平面时，结果只能参考。
-					</p>
+					<details class="junior-tip">
+						<summary>第一次用？点开看 h/εr 与 2/4 层公式</summary>
+						<div>h 是信号到参考平面的介质厚度，εr 是介电常数，t 是铜厚；不确定就先用 0.12 / 4.2 / 0.035。2 层板只有外层微带；4 层板 L1/L4 微带、L2/L3 带状线；内层有一侧不是参考平面时结果只能参考。</div>
+					</details>
 
 					<div class="legend">
 						<div><i style="background: #16a34a"></i>通过：长度差 / 阻抗 / 间距均在阈值内</div>
@@ -1207,6 +1212,8 @@
 			'use strict';
 
 			const $ = (id) => document.getElementById(id);
+			const JLC_STACKUPS = [{"name":"JLC04161H-3313A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2064,"er1":4.1,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2064,"er3":4.1,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2944,"er1":4.273,"h2Mm":0.865,"er2":4.55,"h3Mm":0.2944,"er3":4.273,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.5524,"er1":4.349,"h2Mm":0.4,"er2":4.36,"h3Mm":0.5524,"er3":4.349,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.6464,"er1":4.4,"h2Mm":0.15,"er2":4.36,"h3Mm":0.6464,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628E","thicknessMm":1.6,"layerCount":4,"h1Mm":0.4284,"er1":4.4,"h2Mm":0.6,"er2":4.36,"h3Mm":0.4284,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628F","thicknessMm":1.6,"layerCount":4,"h1Mm":0.6464,"er1":4.4,"h2Mm":0.25,"er2":4.23,"h3Mm":0.6464,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628G","thicknessMm":1.6,"layerCount":4,"h1Mm":0.5124,"er1":4.327,"h2Mm":0.5,"er2":4.48,"h3Mm":0.5124,"er3":4.327,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.4584,"er1":4.274,"h2Mm":0.6,"er2":4.36,"h3Mm":0.4584,"er3":4.274,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.3344,"er1":4.311,"h2Mm":0.865,"er2":4.55,"h3Mm":0.3344,"er3":4.311,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2004,"er1":4.065,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2004,"er3":4.065,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1164,"er1":4.16,"h2Mm":1.265,"er2":4.42,"h3Mm":0.1164,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116D","thicknessMm":1.6,"layerCount":4,"h1Mm":0.3344,"er1":4.311,"h2Mm":0.7,"er2":4.53,"h3Mm":0.3344,"er3":4.311,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116E","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2404,"er1":4.16,"h2Mm":0.865,"er2":4.55,"h3Mm":0.2404,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080","thicknessMm":1.6,"layerCount":4,"h1Mm":0.0764,"er1":3.91,"h2Mm":1.265,"er2":4.42,"h3Mm":0.0764,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1604,"er1":3.91,"h2Mm":1.065,"er2":4.38,"h3Mm":0.1604,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2444,"er1":3.91,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2444,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1604,"er1":3.91,"h2Mm":1.265,"er2":4.42,"h3Mm":0.1604,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-3313","thicknessMm":1.6,"layerCount":4,"h1Mm":0.0994,"er1":4.1,"h2Mm":1.265,"er2":4.42,"h3Mm":0.0994,"er3":4.1,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2104,"er1":4.4,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2104,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152}];
+
 			const state = {
 				nets: [],
 				lines: [],
@@ -1501,7 +1508,7 @@
 
 			function layerParams(layer) {
 				const meta = layer != null ? state.layerInfo.get(layer) : null;
-				if (state.stackSrc === 'eda' && meta && meta.hMil > 0 && meta.er > 1) {
+				if ((state.stackSrc === 'eda' || state.stackSrc === 'jlc') && meta && meta.hMil > 0 && meta.er > 1) {
 					return {
 						hMil: meta.hMil,
 						er: meta.er,
@@ -1510,7 +1517,7 @@
 						er1: meta.er1 || meta.er,
 						er2: meta.er2 || meta.er,
 						tMil: meta.tMil > 0 ? meta.tMil : state.tMil,
-						source: 'EDA叠层',
+						source: state.stackSrc === 'jlc' ? ('JLC ' + (state.jlcName || '叠层')) : 'EDA叠层',
 					};
 				}
 				return { hMil: state.hMil, er: state.er, h1Mil: state.hMil, h2Mil: state.hMil, er1: state.er, er2: state.er, tMil: state.tMil, source: '手填' };
@@ -1603,7 +1610,7 @@
 					z0 = zSingle(h, w, t, er);
 				}
 				if (z0 == null || !(s > 0) || !(hCoupling > 0)) return null;
-				return 2 * z0 * (1 - 0.48 * Math.exp((-0.96 * s) / hCoupling));
+				return 2 * z0 * (1 - 0.55 * Math.exp((-0.96 * s) / hCoupling));
 			}
 
 			function recommend(target, h, er, t, model, h2, er2) {
@@ -1834,12 +1841,56 @@
 				});
 			}
 
+
+			function selectedJlcStack() {
+				const name = $('jlcStack') ? $('jlcStack').value : '';
+				return JLC_STACKUPS.find((s) => s.name === name) || null;
+			}
+
+			function populateJlcStacks() {
+				const sel = $('jlcStack');
+				if (!sel) return;
+				sel.innerHTML = JLC_STACKUPS.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · 4 层 · ${s.thicknessMm}mm</option>`).join('');
+			}
+
+			function buildJlcLayerInfo(stack) {
+				const map = new Map();
+				if (!stack) return map;
+				const MIL = 39.3700787;
+				const h1 = stack.h1Mm * MIL, h2 = stack.h2Mm * MIL, h3 = stack.h3Mm * MIL;
+				const tOut = stack.copperOuterMm * MIL, tIn = stack.copperInnerMm * MIL;
+				map.set(1, { layerNo: 1, zIndex: 1, inner: false, hMil: h1, er: stack.er1, h1Mil: h1, h2Mil: h2, er1: stack.er1, er2: stack.er2, tMil: tOut });
+				map.set(2, { layerNo: 2, zIndex: 2, inner: true, hMil: (h1 + h2) / 2, er: (stack.er1 + stack.er2) / 2, h1Mil: h1, h2Mil: h2, er1: stack.er1, er2: stack.er2, tMil: tIn });
+				map.set(3, { layerNo: 3, zIndex: 3, inner: true, hMil: (h2 + h3) / 2, er: (stack.er2 + stack.er3) / 2, h1Mil: h2, h2Mil: h3, er1: stack.er2, er2: stack.er3, tMil: tIn });
+				map.set(4, { layerNo: 4, zIndex: 4, inner: false, hMil: h3, er: stack.er3, h1Mil: h2, h2Mil: h3, er1: stack.er2, er2: stack.er3, tMil: tOut });
+				return map;
+			}
+
+			function applyJlcStack(resetFields = true) {
+				const stack = selectedJlcStack();
+				if (!stack) return;
+				state.jlcName = stack.name;
+				state.layerInfo = buildJlcLayerInfo(stack);
+				state.hMm = stack.h1Mm;
+				state.er = stack.er1;
+				state.tMm = stack.copperOuterMm;
+				if (resetFields) {
+					$('h').value = stack.h1Mm.toFixed(4);
+					$('er').value = stack.er1.toFixed(3);
+					$('t').value = stack.copperOuterMm.toFixed(4);
+				}
+			}
+
 			function refreshStackSummary() {
 				const el = $('stackSummary');
 				if (!el) return;
 				let label = '';
 				let detail = '';
-				if (state.stackSrc === 'eda' && state.layerInfo && state.layerInfo.size) {
+				if (state.stackSrc === 'jlc') {
+					const stack = selectedJlcStack();
+					label = 'JLC · 4层';
+					detail = stack ? `JLC 官方叠层 ${stack.name} · L1 h=${(stack.h1Mm*39.3701).toFixed(1)}mil εr=${stack.er1} · L2 带状线 h1=${(stack.h1Mm*39.3701).toFixed(1)}/h2=${(stack.h2Mm*39.3701).toFixed(1)}mil` : 'JLC 官方叠层';
+				} else if (state.stackSrc === 'eda' && state.layerInfo && state.layerInfo.size) {
 					const layers = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex);
 					const total = layers.length;
 					const parts = layers.map((lp) => `L${lp.layerNo} ${lp.inner ? '带状线' : '微带'}`);
@@ -2081,8 +2132,10 @@
 				const swing = Number($('swing').value);
 				const width = Number($('ruleWidth').value);
 				const gap = Number($('ruleGap').value);
-				const autoStack = $('stackSrc').value === 'eda';
-				state.stackSrc = autoStack ? 'eda' : 'manual';
+				const src = $('stackSrc').value;
+				state.stackSrc = (src === 'eda' || src === 'jlc') ? src : 'manual';
+				if (state.stackSrc === 'jlc') applyJlcStack(false);
+				const autoStack = state.stackSrc !== 'manual';
 				['h', 'er', 't'].forEach((id) => { $(id).disabled = autoStack; });
 				if (!autoStack && !(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
 					throw new Error('参数必须为正数：h、εr、铜厚、等长阈值、突变阈值');
@@ -2435,6 +2488,22 @@
 				$('onlyBad').addEventListener('change', renderAll);
 				$('showConfigured').addEventListener('change', renderAll);
 				$('stackSrc').addEventListener('change', () => {
+					const src = $('stackSrc').value;
+					$('jlcField').style.display = src === 'jlc' ? '' : 'none';
+					$('presetField').style.display = src === 'manual' ? '' : 'none';
+					if (src === 'jlc') applyJlcStack();
+					try {
+						readParams();
+						recompute();
+					} catch (err) {
+						toast(err.message);
+					}
+				});
+				$('jlcStack').addEventListener('change', () => {
+					$('stackSrc').value = 'jlc';
+					$('jlcField').style.display = '';
+					$('presetField').style.display = 'none';
+					applyJlcStack();
 					try {
 						readParams();
 						recompute();
@@ -2555,6 +2624,7 @@
 				state.hMm = 0.12;
 				state.tMm = 0.035;
 				state.stackSrc = 'manual';
+				populateJlcStacks();
 				state.hMil = state.hMm / 0.0254;
 				state.tMil = state.tMm / 0.0254;
 				state.er = 4.2;

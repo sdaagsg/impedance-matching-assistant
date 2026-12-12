@@ -114,3 +114,20 @@ python build.py
 node /path/to/validate-source.js tests/cases/case3_mixed/pcb/main.epcb2 --json
 # ok: true
 ```
+
+
+## 2026-12-12 · 阶段 13：JLC 官方叠层与校准（v1.3.4）
+
+- 从嘉立创阻抗计算神器的 19 个 4 层 1.6mm 叠层中提取 L1/L2 介质厚度、εr、铜厚，形成 `data/jlc_stackups.json`；
+- 界面增加“JLC 官方叠层（内置）”：选中型号自动带入 L1 的 h/εr/t，内层按 L2/L3 上下介质分别计算；
+- 用 21 组官方外层差分结果校准耦合系数：0.48 → **0.55**；平均绝对偏差 **1.47%**，最大 **3.13%**；
+- 新增 `scripts/check_official_samples.py` 与 `docs/OFFICIAL_SAMPLES.md`，并把官方工艺参数（T1=1.6mil、C1/C2/C3、CEr=3.8、W2=W1−0.5mil）记录为边界说明；
+- 初级提示改为可折叠，避免小窗口左栏溢出；回归测试 9 条通过。
+
+## 复现命令（v1.3.4）
+
+```bash
+python build.py
+python -m unittest discover tests -v
+python scripts/check_official_samples.py
+```

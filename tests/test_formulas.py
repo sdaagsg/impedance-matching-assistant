@@ -26,11 +26,11 @@ class FormulaReferenceTest(unittest.TestCase):
     def test_case3_microstrip(self):
         z = differential_z(self.h, 6.0, 6.0, self.t, 4.2, "microstrip")
         self.assertIsNotNone(z)
-        self.assertAlmostEqual(z, 95.84, places=1)
+        self.assertAlmostEqual(z, 93.53, places=1)
 
     def test_usb_recommendation(self):
         z = differential_z(self.h, 8.5, 18.0, self.t, 4.2, "microstrip")
-        self.assertAlmostEqual(z, 89.95, places=1)
+        self.assertAlmostEqual(z, 89.78, places=1)
         self.assertEqual(impedance_level(z, 90.0)[0], "pass")
 
     def test_stripline_lower_than_microstrip_for_same_geometry(self):

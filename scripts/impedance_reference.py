@@ -91,7 +91,7 @@ def differential_z(
         h_eff = h_mil
     if z0 is None or not (s_mil > 0 and h_eff > 0):
         return None
-    return 2.0 * z0 * (1.0 - 0.48 * math.exp((-0.96 * s_mil) / h_eff))
+    return 2.0 * z0 * (1.0 - 0.55 * math.exp((-0.96 * s_mil) / h_eff))
 
 
 def recommend(
