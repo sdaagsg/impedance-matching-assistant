@@ -245,14 +245,14 @@
 				padding: 8px 9px;
 			}
 			.junior-tip {
-				margin-top: 9px;
-				font-size: 11px;
-				line-height: 1.6;
+				margin-top: 8px;
+				font-size: 10.5px;
+				line-height: 1.5;
 				color: #365314;
 				background: #f7fee7;
 				border: 1px solid #d9f99d;
 				border-radius: 8px;
-				padding: 8px 9px;
+				padding: 7px 8px;
 			}
 			.grade-note {
 				font-size: 10.5px;
@@ -974,7 +974,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.2</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.3</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1053,6 +1053,7 @@
 
 					<p class="junior-tip">
 						<b>第一次用？</b>h 是信号到参考平面的介质厚度，εr 是板材介电常数，t 是铜厚；不确定就保持 0.12 / 4.2 / 0.035。阈值不是越严越好：按接口标准和板厂能力调整。
+						<br/><b>2层/4层怎么套公式？</b>2层板只有 L1/L2 外层微带；4层板 L1/L4 微带、L2/L3 带状线。内层带状线要求上下都是参考平面；有一侧不是平面时，结果只能参考。
 					</p>
 
 					<div class="legend">
@@ -1852,6 +1853,10 @@
 				const parts = [
 					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；需关注＝超出建议值，但可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
 				];
+				const layerText = p.model === 'stripline'
+					? `这条线在 ${p.layerName}（内层），按带状线公式；2 层板没有内层，只有外层微带。`
+					: `这条线在 ${p.layerName}（外层），按微带线公式；4 层板的 L2/L3 才用带状线。`;
+				parts.push(layerText);
 				if (impErr != null) {
 					const modelText = p.model === 'stripline'
 						? (p.stackAsym ? '上下介质分别算对称带状线，再按偏置/谐波组合' : '对称带状线（b=2h+t）')
