@@ -1,0 +1,30 @@
+[
+ {
+  "stackup": "JLC04161H-3313A",
+  "model": "diff_outer",
+  "layer": "L1",
+  "refTop": "/",
+  "refBottom": "L2",
+  "target": 100,
+  "wMil": 8.1,
+  "sMil": 7.0,
+  "d1Mil": null,
+  "officialZ": 99.7322,
+  "ourZ": 106.7,
+  "errorPct": 6.99
+ },
+ {
+  "stackup": "JLC04161H-7628A",
+  "model": "diff_outer",
+  "layer": "L1",
+  "refTop": "/",
+  "refBottom": "L2",
+  "target": 100,
+  "wMil": 10.1,
+  "sMil": 7.0,
+  "d1Mil": null,
+  "officialZ": 99.8589,
+  "ourZ": 106.3,
+  "errorPct": 6.45
+ }
+]
