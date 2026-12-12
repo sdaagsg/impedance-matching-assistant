@@ -1032,7 +1032,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.7</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.8</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1068,6 +1068,7 @@
 						<select id="jlcStack" class="input"></select>
 					</div>
 					<div id="stackNote" class="stack-note"></div>
+					<div id="stackDetail" class="stack-detail" style="display:none"></div>
 
 					<div class="row2">
 						<div class="field">
@@ -1869,6 +1870,28 @@
 				el.style.display = '';
 			}
 
+			function updateStackDetail() {
+				const el = $('stackDetail');
+				if (!el) return;
+				if (state.stackSrc === 'manual' || !state.layerInfo || !state.layerInfo.size) {
+					el.style.display = 'none';
+					return;
+				}
+				const layers = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex);
+				const parts = layers.map((lp) => `L${lp.layerNo}${lp.inner ? '内' : '外'} h=${Number(lp.hMil || 0).toFixed(1)}mil εr=${Number(lp.er || 0).toFixed(2)}`);
+				el.textContent = '自动叠层：' + parts.join(' · ');
+				el.style.display = '';
+			}
+
+			function setStackInputsLocked(locked) {
+				['h', 'er', 't'].forEach((id) => {
+					const el = $(id);
+					if (!el) return;
+					el.disabled = !!locked;
+					el.title = locked ? '由叠层自动带入，不能手改；切到“手填参数”后可修改' : '';
+				});
+			}
+
 			function selectedJlcStack() {
 				const name = $('jlcStack') ? $('jlcStack').value : '';
 				return JLC_STACKUPS.find((s) => s.name === name) || null;
@@ -1913,7 +1936,10 @@
 				state.hMm = stack.h1Mm;
 				state.er = stack.er1;
 				state.tMm = stack.copperOuterMm;
+				state.stackSrc = 'jlc';
 				updateStackNote();
+				updateStackDetail();
+				setStackInputsLocked(true);
 				if (resetFields) {
 					$('h').value = stack.h1Mm.toFixed(4);
 					$('er').value = stack.er1.toFixed(3);
@@ -2135,6 +2161,12 @@
 					state.stackup = data.stackup;
 					state.boardThicknessMil = Number(data.stackup && data.stackup.totalThickness) || 63;
 					state.layerInfo = buildLayerInfo(data.stackup);
+					const firstLayer = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex)[0];
+					if (firstLayer) {
+						$('h').value = (Number(firstLayer.hMil || 0) * 0.0254).toFixed(4);
+						$('er').value = Number(firstLayer.er || 0).toFixed(3);
+						$('t').value = (Number(firstLayer.tMil || state.tMil) * 0.0254).toFixed(4);
+					}
 					readParams();
 					refreshStackSummary();
 					state.segments = buildSegments(state.lines);
@@ -2176,7 +2208,8 @@
 				state.stackSrc = (src === 'eda' || src === 'jlc') ? src : 'manual';
 				if (state.stackSrc === 'jlc') applyJlcStack(false);
 				const autoStack = state.stackSrc !== 'manual';
-				['h', 'er', 't'].forEach((id) => { $(id).disabled = autoStack; });
+				setStackInputsLocked(autoStack);
+				updateStackDetail();
 				if (!autoStack && !(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
 					throw new Error('参数必须为正数：h、εr、铜厚、等长阈值、突变阈值');
 				}
@@ -2529,6 +2562,10 @@
 				$('showConfigured').addEventListener('change', renderAll);
 				$('stackSrc').addEventListener('change', () => {
 					const src = $('stackSrc').value;
+					if (src === 'eda' && state.stackSrc !== 'eda') {
+						state.layerInfo = null;
+						state.stackup = null;
+					}
 					$('jlcField').style.display = src === 'jlc' ? '' : 'none';
 					$('presetField').style.display = src === 'manual' ? '' : 'none';
 					if (src === 'jlc') applyJlcStack();
