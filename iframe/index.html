@@ -2277,7 +2277,7 @@
 							<div class="covbar" title="绿色=有 GND 参考铜，红色=铜皮断开">${bars}<span class="cov-good" style="width:${Math.max(0, pct)}%"></span></div>
 						</div>
 						<div class="num">覆盖 <b>${pct}%</b><small>最大缺口 ${fmt(r.maxGap)}mil</small></div>
-						<div class="num ${r.level}">${r.level === 'pass' ? '通过' : r.level === 'warn' ? '关注' : '风险'}<small>${advice}</small></div>
+						<div class="num ${r.level}">${r.level === 'pass' ? '通过' : r.level === 'warn' ? '需关注' : '高风险'}<small>${advice}</small></div>
 						<div class="ref-actions">
 							<button class="btn" data-ref-net="${escapeHtml(r.net)}">看网络</button>
 							${gap ? `<button class="btn danger" data-gap-net="${escapeHtml(r.net)}" data-gap-x="${gap.x1.toFixed(2)}" data-gap-y="${gap.y1.toFixed(2)}">看缺口</button>` : ''}
@@ -2288,11 +2288,11 @@
 					<div class="ref-metrics">
 						<div class="ref-metric"><span>参与检查</span><b>${results.length}</b></div>
 						<div class="ref-metric"><span>覆盖良好</span><b style="color:#15803d">${pass}</b></div>
-						<div class="ref-metric"><span>需要关注</span><b style="color:#b45309">${warn}</b></div>
-						<div class="ref-metric"><span>跨分割/无参考</span><b style="color:#b91c1c">${fail}</b></div>
+						<div class="ref-metric"><span>需关注</span><b style="color:#b45309">${warn}</b></div>
+						<div class="ref-metric"><span>高风险/跨分割</span><b style="color:#b91c1c">${fail}</b></div>
 					</div>
 					${results.length ? `<div class="ref-list">${rows}</div>` : '<div class="ref-empty"><b>没有可分析的高速网络</b>当前网络名未命中 USB/TX/RX/ETH/PCIE/DDR 等高速关键词。</div>'}
-					<p class="hint" style="margin:10px 2px 0">颜色条：绿色=正下方有 GND 参考铜，红色=铜皮断开。点“看缺口”会缩放到断开位置，点“看网络”高亮整条线。判定：沿走线每 20mil 采样，连续缺口 ≥25mil 标“关注”，≥50mil 或覆盖率 &lt;85% 标“风险”。这是几何预判，不是电磁场求解。</p>
+					<p class="hint" style="margin:10px 2px 0">颜色条：绿色=正下方有 GND 参考铜，红色=铜皮断开。点“看缺口”会缩放到断开位置，点“看网络”高亮整条线。判定：沿走线每 20mil 采样，连续缺口 ≥25mil 标“需关注”，≥50mil 或覆盖率 &lt;85% 标“高风险”。这是几何预判，不是电磁场求解。</p>
 				`;
 				$('refMask').classList.add('show');
 			}
