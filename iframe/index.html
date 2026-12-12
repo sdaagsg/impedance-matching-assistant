@@ -244,6 +244,40 @@
 				border-radius: 8px;
 				padding: 8px 9px;
 			}
+			.junior-tip {
+				margin-top: 9px;
+				font-size: 11px;
+				line-height: 1.6;
+				color: #365314;
+				background: #f7fee7;
+				border: 1px solid #d9f99d;
+				border-radius: 8px;
+				padding: 8px 9px;
+			}
+			.grade-note {
+				font-size: 10.5px;
+				line-height: 1.55;
+				color: #475569;
+				background: #f8fafc;
+				border-left: 3px solid #94a3b8;
+				padding: 6px 8px;
+				border-radius: 4px;
+			}
+			.why {
+				font-size: 11px;
+				color: #334155;
+			}
+			.why summary {
+				cursor: pointer;
+				color: #0f766e;
+				font-weight: 600;
+				padding: 2px 0;
+			}
+			.why p {
+				margin: 6px 0 0;
+				line-height: 1.65;
+				color: #475569;
+			}
 			.divider {
 				height: 1px;
 				background: var(--line);
@@ -378,6 +412,20 @@
 			}
 			tbody tr:last-child td {
 				border-bottom: 0;
+			}
+			tbody tr.group-row {
+				cursor: default;
+				background: #f8fafc;
+			}
+			tbody tr.group-row:hover {
+				background: #f8fafc;
+			}
+			tbody tr.group-row td {
+				font-size: 10px;
+				font-weight: 700;
+				letter-spacing: 0.6px;
+				color: #64748b;
+				padding: 5px 10px;
 			}
 			.pair-name {
 				font-weight: 700;
@@ -553,6 +601,14 @@
 				font-size: 13px;
 				font-variant-numeric: tabular-nums;
 			}
+			.std-note {
+				font-size: 10px;
+				line-height: 1.5;
+				color: #64748b;
+				background: #f8fafc;
+				border-radius: 6px;
+				padding: 5px 7px;
+			}
 			.issues {
 				display: flex;
 				flex-direction: column;
@@ -721,7 +777,7 @@
 			}
 			.ref-row {
 				display: grid;
-				grid-template-columns: 7px 1.3fr 1fr 0.8fr 0.8fr auto;
+				grid-template-columns: 7px minmax(0, 1.8fr) 0.8fr 0.7fr auto;
 				gap: 10px;
 				align-items: center;
 				padding: 9px 10px;
@@ -729,6 +785,48 @@
 				border-radius: 9px;
 				font-size: 11px;
 			}
+			.ref-main { min-width: 0; }
+			.ref-layer {
+				font-size: 10px;
+				font-weight: 500;
+				color: var(--muted);
+			}
+			.covbar {
+				position: relative;
+				height: 6px;
+				margin-top: 5px;
+				border-radius: 99px;
+				background: #e2e8f0;
+				overflow: hidden;
+			}
+			.cov-good {
+				position: absolute;
+				left: 0;
+				top: 0;
+				height: 100%;
+				background: #4ade80;
+				opacity: 0.65;
+			}
+			.cov-gap {
+				position: absolute;
+				top: 0;
+				height: 100%;
+				background: #dc2626;
+				border-radius: 1px;
+			}
+			.ref-actions {
+				display: flex;
+				gap: 5px;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+			}
+			.btn.danger {
+				color: #b91c1c;
+				border-color: #fecaca;
+				background: #fff1f2;
+			}
+			.num.fail { color: #b91c1c; }
+			.num.warn { color: #b45309; }
 			.ref-row i {
 				width: 7px;
 				height: 28px;
@@ -778,9 +876,9 @@
 					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 				.ref-row {
-					grid-template-columns: 7px 1fr 0.9fr auto;
+					grid-template-columns: 7px 1fr auto;
 				}
-				.ref-row .ref-hide {
+				.ref-row .num {
 					display: none;
 				}
 			}
@@ -846,7 +944,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.1.0</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.0</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 回流路径 · 一键建对</p>
 					</div>
 				</div>
@@ -917,10 +1015,14 @@
 						阻抗按 IPC-2141 微带线 + 边耦合修正估算，用于前期筛查；投产前请用场求解器复核。
 					</p>
 
+					<p class="junior-tip">
+						<b>第一次用？</b>h 是信号到参考平面的介质厚度，εr 是板材介电常数，t 是铜厚；不确定就保持 0.12 / 4.2 / 0.035。阈值不是越严越好：按接口标准和板厂能力调整。
+					</p>
+
 					<div class="legend">
 						<div><i style="background: #16a34a"></i>通过：长度差 / 阻抗 / 间距均在阈值内</div>
-						<div><i style="background: #d97706"></i>警告：偏差接近上限或间距波动</div>
-						<div><i style="background: #dc2626"></i>错误：未布线、超差或阻抗严重偏离</div>
+						<div><i style="background: #d97706"></i>需关注：超出建议值，但可结合工艺复核</div>
+						<div><i style="background: #dc2626"></i>高风险：硬伤或严重偏离，建议改后再投</div>
 					</div>
 				</aside>
 
@@ -928,8 +1030,8 @@
 					<div class="kpis">
 						<div class="kpi"><b id="kTotal">—</b><span>差分对</span></div>
 						<div class="kpi pass"><b id="kPass">—</b><span>通过</span></div>
-						<div class="kpi warn"><b id="kWarn">—</b><span>警告</span></div>
-						<div class="kpi fail"><b id="kFail">—</b><span>错误</span></div>
+						<div class="kpi warn"><b id="kWarn">—</b><span>需关注</span></div>
+						<div class="kpi fail"><b id="kFail">—</b><span>高风险</span></div>
 					</div>
 
 					<div class="panel table-panel">
@@ -1008,16 +1110,28 @@
 			};
 
 			const INTERFACES = [
-				{ re: /(^|[_\-.])(USB)([_\-.\d]|$)/i, label: 'USB 2.0 / 3.x', ohm: 90 },
-				{ re: /(^|[_\-.])(PCIE|PCIe)([_\-.\d]|$)/, label: 'PCIe', ohm: 85 },
-				{ re: /(^|[_\-.])(ETH|ENET|RJ45|MDI)([_\-.\d]|$)/i, label: '以太网', ohm: 100 },
-				{ re: /(^|[_\-.])(DDR)([_\-.\d]|$)/i, label: 'DDR', ohm: 100 },
-				{ re: /(^|[_\-.])(LVDS)([_\-.\d]|$)/i, label: 'LVDS', ohm: 100 },
-				{ re: /(^|[_\-.])(HDMI)([_\-.\d]|$)/i, label: 'HDMI', ohm: 100 },
-				{ re: /(^|[_\-.])(MIPI|CSI|DSI)([_\-.\d]|$)/i, label: 'MIPI', ohm: 100 },
-				{ re: /(^|[_\-.])(SATA)([_\-.\d]|$)/i, label: 'SATA', ohm: 100 },
-				{ re: /(^|[_\-.])(RS485|RS422|CAN)([_\-.\d]|$)/i, label: 'RS485 / CAN', ohm: 120 },
+				{ re: /THUNDERBOLT|(^|[_\-.])TB(?:3|4)([_\-.]|$)/i, label: 'Thunderbolt 3/4', ohm: 90, group: 'USB / Thunderbolt', standard: 'Thunderbolt 3 差分 90Ω±5%' },
+				{ re: /USB.?4|USB4/i, label: 'USB4', ohm: 85, group: 'USB / Thunderbolt', standard: 'USB4 差分 85Ω±7%' },
+				{ re: /USB.?3|USB3|SSUSB|SSTX|SSRX/i, label: 'USB 3.2', ohm: 90, group: 'USB / Thunderbolt', standard: 'USB 3.2 差分 90Ω±10%' },
+				{ re: /USB.?2|USB2|USB_DP|USB_DM|USB_D\+|USB_D-/i, label: 'USB 2.0', ohm: 90, group: 'USB / Thunderbolt', standard: 'USB 2.0 差分 90Ω' },
+				{ re: /PCIE.?5|GEN.?5/i, label: 'PCIe 5.0', ohm: 85, group: '存储 / 高速总线', standard: 'PCIe CEM 5.0 目标 85Ω（范围 72.5–97.5Ω）' },
+				{ re: /PCIE.?4|GEN.?4/i, label: 'PCIe 4.0', ohm: 85, group: '存储 / 高速总线', standard: 'PCIe CEM 4.0 目标 85Ω（范围 72.5–97.5Ω）' },
+				{ re: /PCIE|PCIe|GEN.?[1-3]/i, label: 'PCIe', ohm: 85, group: '存储 / 高速总线', standard: 'PCIe CEM 目标 85Ω' },
+				{ re: /SATA|SAS/i, label: 'SATA / SAS', ohm: 100, group: '存储 / 高速总线', standard: 'SATA 差分 100Ω' },
+				{ re: /HDMI/i, label: 'HDMI', ohm: 100, group: '显示 / 摄像头', standard: 'HDMI TMDS/FRL 差分 100Ω±10%' },
+				{ re: /DISPLAYPORT|EDP/i, label: 'DisplayPort / eDP', ohm: 100, group: '显示 / 摄像头', standard: 'DisplayPort 差分 100Ω' },
+				{ re: /MIPI|CSI|DSI/i, label: 'MIPI D-PHY', ohm: 100, group: '显示 / 摄像头', standard: 'MIPI D-PHY 目标 100Ω（范围 80–125Ω）' },
+				{ re: /LVDS/i, label: 'LVDS', ohm: 100, group: '显示 / 摄像头', standard: 'LVDS 差分 100Ω' },
+				{ re: /DDR5|LPDDR5/i, label: 'DDR5', ohm: 80, group: '内存', standard: 'DDR5 CLK/DQS 约 80Ω（以控制器/DRAM 手册为准）' },
+				{ re: /DDR[234]|LPDDR[234]/i, label: 'DDR2/3/4', ohm: 100, group: '内存', standard: 'DDR2/3/4 差分 100Ω' },
+				{ re: /ETH|ENET|RJ45|MDI|1000BASE|SGMII|RGMII/i, label: '以太网', ohm: 100, group: '网络', standard: '以太网 MDI 差分 100Ω' },
+				{ re: /SFP|QSFP|CFP/i, label: 'SFP / QSFP', ohm: 100, group: '网络', standard: 'SFP/QSFP 高速通道 100Ω' },
+				{ re: /CAN/i, label: 'CAN', ohm: 120, group: '工业总线', standard: 'CAN 总线 120Ω' },
+				{ re: /RS485|RS422/i, label: 'RS485 / RS422', ohm: 120, group: '工业总线', standard: 'RS-485/RS-422 120Ω' },
+				{ re: /JESD204/i, label: 'JESD204B', ohm: 100, group: '存储 / 高速总线', standard: 'JESD204B 差分 100Ω' },
 			];
+
+			const GROUP_ORDER = ['USB / Thunderbolt', '显示 / 摄像头', '存储 / 高速总线', '网络', '内存', '工业总线', '通用 / 未识别'];
 
 			const POWER_GROUND =
 				/^(GND|AGND|DGND|PGND|EGND|SGND|GNDPWR|VCC|VDD|VSS|VBUS|VIN|VOUT|VBAT|VREF|3V3|5V|12V|24V|48V|1V8|1V2|2V5|3V0)([_\-.].*|\d.*)?$/i;
@@ -1166,7 +1280,7 @@
 				for (const item of INTERFACES) {
 					if (item.re.test(name)) return item;
 				}
-				return { label: '通用差分', ohm: 100 };
+				return { label: '通用差分', ohm: 100, group: '通用 / 未识别', standard: '未命中接口关键词，按通用 100Ω 处理' };
 			}
 
 			function median(values) {
@@ -1277,38 +1391,40 @@
 			function issuesFor(pair) {
 				const issues = [];
 				if (!pair.posSegs.length || !pair.negSegs.length) {
-					issues.push({ level: 'error', text: '存在未布线网络：无法计算真实长度差与间距。' });
+					issues.push({ level: 'error', text: '有网络还没走线：现在只能确认命名，不能确认等长/阻抗；先把 P/N 布通，并保持下方参考平面连续。' });
 				} else {
-					if (pair.delta > pair.tol) {
-						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)} mil，超过阈值 ${fmt(pair.tol)} mil。` });
+					if (pair.delta > pair.tol * 2) {
+						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)} mil，已超过阈值 ${fmt(pair.tol)} mil 的 2 倍：接收端两个边沿明显错开，眼图裕量变小；先做蛇形等长。` });
+					} else if (pair.delta > pair.tol) {
+						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，超过建议阈值 ${fmt(pair.tol)} mil：可能压缩眼图裕量，结合接口速率和接收端容忍度复核；必要时做蛇形等长。` });
 					} else if (pair.delta > pair.tol * 0.8) {
-						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，已接近阈值 ${fmt(pair.tol)} mil。` });
+						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，已接近阈值 ${fmt(pair.tol)} mil：再走长一点就可能超差，提前留等长空间。` });
 					}
 					if (pair.spacing.typ != null) {
 						const swing = pair.spacing.max - pair.spacing.min;
 						if (swing > pair.swingTol) {
 							issues.push({
 								level: 'warning',
-								text: `间距在 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)} mil 波动（Δ${fmt(swing)}），存在阻抗不连续风险。`,
+								text: `间距在 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)} mil 波动（Δ${fmt(swing)}）：差分阻抗会跟着跳，反射和共模噪声变大；把间距拉回规则值。`,
 							});
 						}
-						if (pair.spacing.min < pair.ruleGap * 0.5) {
-							issues.push({ level: 'error', text: `最小间距 ${fmt(pair.spacing.min)} mil，不足规则间距的一半。` });
+						if (pair.spacing.min < pair.ruleGap * 0.35) {
+							issues.push({ level: 'error', text: `最小间距只有 ${fmt(pair.spacing.min)} mil，不足规则间距的 35%：耦合过强、阻抗明显偏低；先把间距补到规则值。` });
 						} else if (pair.spacing.min < pair.ruleGap * 0.85) {
-							issues.push({ level: 'warning', text: `最小间距 ${fmt(pair.spacing.min)} mil，小于规则间距 ${fmt(pair.ruleGap)} mil。` });
+							issues.push({ level: 'warning', text: `最小间距 ${fmt(pair.spacing.min)} mil，小于规则间距 ${fmt(pair.ruleGap)} mil：局部阻抗会偏低，检查颈缩段。` });
 						}
 					} else {
-						issues.push({ level: 'warning', text: '未找到并行耦合段，无法评估差分间距。' });
+						issues.push({ level: 'warning', text: '没有找到并行耦合段，无法评估差分间距：确认两根线是否被其他网络隔开，或是否根本没布通。' });
 					}
 				}
 				if (pair.z == null) {
-					issues.push({ level: 'warning', text: '叠层参数不足，无法估算阻抗。' });
+					issues.push({ level: 'warning', text: '叠层参数不足，无法估算阻抗：补全介质厚度 h、介电常数 εr、铜厚 t。' });
 				} else {
 					const errPct = ((pair.z - pair.target) / pair.target) * 100;
-					if (Math.abs(errPct) > 20) {
-						issues.push({ level: 'error', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%。` });
+					if (Math.abs(errPct) > 25) {
+						issues.push({ level: 'error', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%：连接器/线缆处反射会明显变大；先调线宽、间距或叠层。` });
 					} else if (Math.abs(errPct) > 10) {
-						issues.push({ level: 'warning', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%。` });
+						issues.push({ level: 'warning', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%：连接器/线缆处反射会变大；先调线宽、间距或叠层。` });
 					}
 				}
 				return issues;
@@ -1340,6 +1456,8 @@
 					source,
 					existing: !!existing,
 					interface: iface.label,
+					group: iface.group,
+					standard: iface.standard,
 					target: iface.ohm,
 					width,
 					ruleGap: state.ruleGap,
@@ -1397,6 +1515,9 @@
 				}
 				out.sort((a, b) => {
 					const rank = { fail: 0, warn: 1, pass: 2 };
+					const ga = GROUP_ORDER.indexOf(a.group);
+					const gb = GROUP_ORDER.indexOf(b.group);
+					if (ga !== gb) return (ga < 0 ? 99 : ga) - (gb < 0 ? 99 : gb);
 					return rank[a.status] - rank[b.status] || a.name.localeCompare(b.name, 'zh-CN');
 				});
 				return out;
@@ -1433,7 +1554,7 @@
 			}
 
 			function statusBadge(status) {
-				const map = { pass: ['通过', 'pass'], warn: ['警告', 'warn'], fail: ['错误', 'fail'] };
+				const map = { pass: ['通过', 'pass'], warn: ['需关注', 'warn'], fail: ['高风险', 'fail'] };
 				const item = map[status] || ['—', 'neutral'];
 				return `<span class="badge ${item[1]}">${item[0]}</span>`;
 			}
@@ -1476,13 +1597,18 @@
 					}</div></div>`;
 					return;
 				}
+				let lastGroup = null;
 				const rows = pairs
 					.map((p, index) => {
 						const selected = state.selected && state.selected.name === p.name && state.selected.pos === p.pos;
 						const deltaClass = p.delta == null ? '' : p.delta > p.tol ? 'bad' : p.delta > p.tol * 0.8 ? 'warnc' : 'good';
 						const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
 						const impClass = impErr == null ? '' : Math.abs(impErr) > 20 ? 'bad' : Math.abs(impErr) > 10 ? 'warnc' : 'good';
-						return `<tr data-index="${index}" class="${selected ? 'selected' : ''}">
+						const groupRow = p.group !== lastGroup
+							? `<tr class="group-row"><td colspan="8">${escapeHtml(p.group || '通用 / 未识别')}</td></tr>`
+							: '';
+						lastGroup = p.group;
+						return groupRow + `<tr data-index="${index}" class="${selected ? 'selected' : ''}">
 							<td><span class="pair-name">${escapeHtml(p.name)}</span><span class="sub">${escapeHtml(p.rule)}${p.existing ? ' · 已写入' : ' · 待写入'}</span></td>
 							<td>${escapeHtml(p.interface)}</td>
 							<td class="mono">${p.target} Ω</td>
@@ -1496,7 +1622,7 @@
 					.join('');
 				$('tableWrap').innerHTML = `<table><thead><tr><th>差分对 / 匹配</th><th>接口</th><th>目标</th><th>估算</th><th>偏差</th><th>长度差</th><th>间距</th><th>状态</th></tr></thead><tbody>${rows}</tbody></table>`;
 				$('tableWrap')
-					.querySelectorAll('tbody tr')
+					.querySelectorAll('tbody tr[data-index]')
 					.forEach((tr) =>
 						tr.addEventListener('click', () => {
 							const pair = pairs[Number(tr.dataset.index)];
@@ -1519,6 +1645,22 @@
 				</svg>`;
 			}
 
+			function whyFor(p, impErr) {
+				const parts = [
+					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；需关注＝超出建议值，但可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
+				];
+				if (impErr != null) {
+					parts.push('阻抗用 IPC-2141 微带线 + 边耦合修正估算，模型本身约有 ±10% 不确定度。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。');
+				}
+				if (p.delta != null) {
+					parts.push('长度差来自 P/N 每段走线长度求和，阈值是建议值而不是绝对标准；速率越高、接收端裕量越小，越应该收紧。');
+				}
+				if (p.spacing.min != null) {
+					parts.push('间距变小时，两根线的边耦合增强，差分阻抗会下降；间距突变会让局部阻抗不连续，产生反射和共模分量。所以这里看 min–max 波动，而不只看平均值。');
+				}
+				return parts.join(' ');
+			}
+
 			function renderDetail() {
 				const p = state.selected;
 				if (!p) {
@@ -1526,6 +1668,7 @@
 					return;
 				}
 				const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
+				const why = whyFor(p, impErr);
 				const issues = p.issues.length
 					? p.issues.map((i) => `<div class="issue ${i.level}">${i.level === 'error' ? '✕' : i.level === 'warning' ? '!' : '✓'} ${escapeHtml(i.text)}</div>`).join('')
 					: `<div class="issue pass">✓ 长度差、阻抗与间距均在阈值内。</div>`;
@@ -1555,7 +1698,10 @@
 						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
+					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}</div>
 					<div class="issues">${issues}</div>
+					<div class="grade-note">高风险：建议改后再投 · 需关注：结合工艺/接口复核后可接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
+					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>
 					${rec}
 					<div class="detail-actions">
 						<button class="btn small" data-highlight="pos">定位正网络</button>
@@ -1765,14 +1911,16 @@
 					'差分对合规报告',
 					'生成时间：' + new Date().toLocaleString('zh-CN'),
 					`叠层：h=${fmtMm(state.hMm)}mm, εr=${state.er}, t=${fmtMm(state.tMm)}mm；等长阈值=${fmt(state.tol)}mil；间距突变阈值=${fmt(state.swingTol)}mil`,
+					'判定：高风险=建议改后再投；需关注=可复核后接受；通过=当前参数未触发硬伤。阻抗为 IPC-2141 近似，约 ±10% 不确定度。',
 					'',
 				];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
 					lines.push(
-						`[${p.status.toUpperCase()}] ${p.name}  ${p.pos} / ${p.neg}`,
-						`  接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
+						`[${({ pass: '通过', warn: '需关注', fail: '高风险' })[p.status]}] ${p.name}  ${p.pos} / ${p.neg}`,
+						`  类别 ${p.group || '通用'} · 接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
 						`  长度差 ${p.delta == null ? '—' : fmt(p.delta) + 'mil'} / 阈值 ${fmt(p.tol)}mil · 间距 ${p.spacing.typ == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max) + 'mil'}`,
+					`  依据：${p.standard || '通用差分规则'}`,
 					);
 					for (const issue of p.issues) lines.push(`  - ${issue.text}`);
 					if (p.rec) lines.push(`  建议：线宽 ${p.rec.w.toFixed(1)}mil / 间距 ${p.rec.s.toFixed(1)}mil，预估 ${p.rec.z.toFixed(1)}Ω`);
@@ -1795,7 +1943,7 @@
 			}
 
 			function exportCsv() {
-				const rows = [['差分对', '正网络', '负网络', '接口', '目标阻抗', '估算阻抗', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题']];
+				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题']];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? '' : (((p.z - p.target) / p.target) * 100).toFixed(2);
 					rows.push([
@@ -1803,13 +1951,15 @@
 						p.pos,
 						p.neg,
 						p.interface,
+						p.group || '通用',
+						p.standard || '',
 						p.target,
 						p.z == null ? '' : p.z.toFixed(2),
 						impErr,
 						p.delta == null ? '' : p.delta.toFixed(2),
 						p.spacing.min == null ? '' : p.spacing.min.toFixed(2),
 						p.spacing.max == null ? '' : p.spacing.max.toFixed(2),
-						p.status,
+						({ pass: '通过', warn: '需关注', fail: '高风险' })[p.status],
 						p.issues.map((i) => i.text).join(' | '),
 					]);
 				}
@@ -1993,16 +2143,25 @@
 					for (const [layer, layerSegs] of byLayer.entries()) {
 						const refLayer = chooseReferenceLayer(layer, stackLayers, new Set(poursByLayer.keys()));
 						const refName = refLayer == null ? '未找到 GND 参考层' : layerName.get(refLayer) || 'Layer ' + refLayer;
+						const totalLen = layerSegs.reduce((sum, seg) => {
+							const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+							return sum + (len >= 30 ? len : 0);
+						}, 0);
+						if (!totalLen) continue;
 						let total = 0;
 						let covered = 0;
 						let maxGap = 0;
 						let splitGap = 0;
+						const gaps = [];
+						let offset = 0;
 						for (const seg of layerSegs) {
 							const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
 							if (len < 30) continue;
+							const segStartOffset = offset;
 							const steps = Math.max(2, Math.min(220, Math.ceil(len / 20)));
 							let run = 0;
 							let runStart = null;
+							let gapStartIdx = 0;
 							let hasCovered = false;
 							for (let i = 0; i <= steps; i++) {
 								const t = i / steps;
@@ -2012,22 +2171,48 @@
 								total += 1;
 								if (hit) {
 									covered += 1;
-									hasCovered = true;
 									if (run > 0) {
-										const gap = (run / steps) * len;
-										maxGap = Math.max(maxGap, gap);
-										if (hasCovered && i < steps) splitGap = Math.max(splitGap, gap);
+										const gapLen = (run / steps) * len;
+										const at = (segStartOffset + (gapStartIdx / steps) * len) / totalLen;
+										gaps.push({
+											len: gapLen,
+											x1: runStart.x,
+											y1: runStart.y,
+											x2: x,
+											y2: y,
+											at: Math.max(0, Math.min(1, at)),
+										});
+										maxGap = Math.max(maxGap, gapLen);
+										if (hasCovered && i < steps) splitGap = Math.max(splitGap, gapLen);
 										run = 0;
 										runStart = null;
 									}
+									hasCovered = true;
 								} else {
+									if (run === 0) {
+										runStart = { x, y };
+										gapStartIdx = i;
+									}
 									run += 1;
-									if (runStart == null) runStart = { x, y };
 								}
 							}
-							if (run > 0) maxGap = Math.max(maxGap, (run / steps) * len);
+							if (run > 0) {
+								const gapLen = (run / steps) * len;
+								const at = (segStartOffset + (gapStartIdx / steps) * len) / totalLen;
+								gaps.push({
+									len: gapLen,
+									x1: runStart.x,
+									y1: runStart.y,
+									x2: seg.x2,
+									y2: seg.y2,
+									at: Math.max(0, Math.min(1, at)),
+								});
+								maxGap = Math.max(maxGap, gapLen);
+							}
+							offset += len;
 						}
 						if (!total) continue;
+						gaps.sort((a, b) => b.len - a.len);
 						const ratio = covered / total;
 						let level = 'pass';
 						if (refLayer == null || ratio < 0.85 || splitGap >= 50) level = 'fail';
@@ -2041,6 +2226,8 @@
 							ratio,
 							maxGap,
 							splitGap,
+							totalLen,
+							gaps: gaps.slice(0, 5),
 							level,
 						});
 					}
@@ -2069,16 +2256,32 @@
 				const fail = results.filter((r) => r.level === 'fail').length;
 				const rows = results.slice(0, 60).map((r) => {
 					const pct = Math.round(r.ratio * 1000) / 10;
-					const detail = r.refLayer == null
-						? '没有可用的 GND 参考层'
-						: `参考 ${r.refName} · 最大连续缺口 ${fmt(r.maxGap)} mil`;
+					const gap = r.gaps && r.gaps[0];
+					const refText = r.refLayer == null
+						? '找不到 GND 参考层'
+						: `下方参考：${r.refName}`;
+					const gapText = gap
+						? `参考铜在 ${fmt(gap.len)}mil 内断开`
+						: '沿走线参考铜连续';
+					const advice = gap ? '回流要绕过缺口' : '回流路径连续';
+					const bars = (r.gaps || []).slice(0, 4).map((g) => {
+						const left = Math.max(0, Math.min(100, g.at * 100));
+						const width = Math.max(0.9, Math.min(100 - left, (g.len / Math.max(1, r.totalLen)) * 100));
+						return `<span class="cov-gap" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%" title="缺口 ${fmt(g.len)}mil"></span>`;
+					}).join('');
 					return `<div class="ref-row ${r.level}">
 						<i></i>
-						<div><b>${escapeHtml(r.net)}</b><small>${escapeHtml(r.layerName)} · ${escapeHtml(detail)}</small></div>
-						<div class="num">覆盖 <b>${pct}%</b><small>${r.splitGap ? '检测到跨分割 ' + fmt(r.splitGap) + ' mil' : '未发现明显跨分割'}</small></div>
-						<div class="num ref-hide">${fmt(r.maxGap)} mil<small>最大缺口</small></div>
-						<div class="num ref-hide">${r.level === 'pass' ? '通过' : r.level === 'warn' ? '关注' : '风险'}<small>预判</small></div>
-						<button class="btn" data-ref-net="${escapeHtml(r.net)}">定位</button>
+						<div class="ref-main">
+							<b>${escapeHtml(r.net)} <span class="ref-layer">${escapeHtml(r.layerName)}</span></b>
+							<small>${escapeHtml(refText)} · ${escapeHtml(gapText)}</small>
+							<div class="covbar" title="绿色=有 GND 参考铜，红色=铜皮断开">${bars}<span class="cov-good" style="width:${Math.max(0, pct)}%"></span></div>
+						</div>
+						<div class="num">覆盖 <b>${pct}%</b><small>最大缺口 ${fmt(r.maxGap)}mil</small></div>
+						<div class="num ${r.level}">${r.level === 'pass' ? '通过' : r.level === 'warn' ? '关注' : '风险'}<small>${advice}</small></div>
+						<div class="ref-actions">
+							<button class="btn" data-ref-net="${escapeHtml(r.net)}">看网络</button>
+							${gap ? `<button class="btn danger" data-gap-net="${escapeHtml(r.net)}" data-gap-x="${gap.x1.toFixed(2)}" data-gap-y="${gap.y1.toFixed(2)}">看缺口</button>` : ''}
+						</div>
 					</div>`;
 				}).join('');
 				body.innerHTML = `
@@ -2089,7 +2292,7 @@
 						<div class="ref-metric"><span>跨分割/无参考</span><b style="color:#b91c1c">${fail}</b></div>
 					</div>
 					${results.length ? `<div class="ref-list">${rows}</div>` : '<div class="ref-empty"><b>没有可分析的高速网络</b>当前网络名未命中 USB/TX/RX/ETH/PCIE/DDR 等高速关键词。</div>'}
-					<p class="hint" style="margin:10px 2px 0">判定口径：沿走线每 20mil 采样，看点正下方参考层 GND 铜是否覆盖；连续缺口 ≥25mil 标“关注”，≥50mil 或覆盖率 &lt;85% 标“风险”。这是几何预判，不是电磁场求解。</p>
+					<p class="hint" style="margin:10px 2px 0">颜色条：绿色=正下方有 GND 参考铜，红色=铜皮断开。点“看缺口”会缩放到断开位置，点“看网络”高亮整条线。判定：沿走线每 20mil 采样，连续缺口 ≥25mil 标“关注”，≥50mil 或覆盖率 &lt;85% 标“风险”。这是几何预判，不是电磁场求解。</p>
 				`;
 				$('refMask').classList.add('show');
 			}
@@ -2121,11 +2324,22 @@
 					if (event.target === $('refMask')) $('refMask').classList.remove('show');
 				});
 				$('refBody').addEventListener('click', async (event) => {
+					const gapButton = event.target.closest('[data-gap-x]');
 					const button = event.target.closest('[data-ref-net]');
-					if (!button) return;
+					if (!gapButton && !button) return;
 					try {
 						if (eda.pcb_Net.unhighlightNet) {
 							for (const old of state.highlighted) await eda.pcb_Net.unhighlightNet(old).catch(() => {});
+						}
+						if (gapButton) {
+							const x = Number(gapButton.dataset.gapX);
+							const y = Number(gapButton.dataset.gapY);
+							const net = gapButton.dataset.gapNet;
+							await eda.pcb_Document.navigateToRegion(x - 80, x + 80, y - 80, y + 80);
+							await eda.pcb_Net.highlightNet(net);
+							state.highlighted = [net];
+							toast(`已缩放到 ${net} 的参考铜缺口（${x.toFixed(0)}, ${y.toFixed(0)}）`);
+							return;
 						}
 						await eda.pcb_Net.highlightNet(button.dataset.refNet);
 						state.highlighted = [button.dataset.refNet];

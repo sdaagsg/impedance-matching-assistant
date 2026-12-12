@@ -24,7 +24,7 @@
 - 长度：逐段中心线求和；与 `eda.pcb_Net.getAllNets().length` 对照，DP2 差 0.84mil、DP4 差 0.97mil、DP3 差 3.14mil，量级一致。
 - 间距：同层、方向余弦 ≥cos15°、投影重叠 ≥1mil，边到边计算；统计 min/typ/max。
 - 阻抗：IPC-2141 单端 + 边耦合修正 `Zdiff = 2*Z0*(1-0.48*exp(-0.96*s/h))`。
-- 判级：长度差、间距突变/过窄、阻抗 ±10%/±20%、未布线。
+- 判级：长度差、间距突变/过窄、阻抗 ±10%/±25%、未布线。
 
 **关键教训**：EDA 坐标单位是 **mil**，不是 mm；早期把 1040 当 mm 导致阻抗荒谬。所有 UI 参数统一标单位并在内部换算。
 
@@ -54,8 +54,10 @@
 - 版本迭代到 1.0.5：修保存 API（`pnl_Document` → `pcb_Document`）、报告导出（替代不可靠的剪贴板复制）、报告头 mm 精度、按钮启用时序。
 - 版本 1.0.6：新增默认差分规则写入（线宽/间距/等长公差），首次扫描读取 EDA 实际线宽/间距（等长阈值保留用户设置），写前确认、写后回读并保存；修正规则行取值（`defaultValue` 而不是 `value`）。
 - 版本 1.0.7：补充无下划线的 `P/N` 后缀识别（如 `TXP/TXN`、`RXP/RXN`），与 EDA 自带“正/负网络特征 P/N”对齐；排除 `DP/DN` 这类以 D 结尾的前缀，避免误配。
-- 版本 1.1.0：新增“回流检查”。读取 GND `pcb_PrimitivePour` 的 `complexPolygon`，按层建立参考铜，对高速网络每 20mil 采样，输出覆盖率、最大连续缺口、跨分割/无参考风险，并支持定位；新增 `ref_split` 测试工程（GND 平面中央 100mil 缺口），实测 TEST_TX 覆盖率 68.6%、检测到 100mil 跨分割。
-- 文档：README、tests/README、ACCEPTANCE、APPLICATION、DEMO_SCRIPT、COMPETITION、本记录。
+- 版本 1.2.0：新增“回流检查”。读取 GND `pcb_PrimitivePour` 的 `complexPolygon`，按层建立参考铜，对高速网络每 20mil 采样，输出覆盖率、最大连续缺口、跨分割/无参考风险，并支持定位；新增 `ref_split` 测试工程（GND 平面中央 100mil 缺口），实测 TEST_TX 覆盖率 68.6%、检测到 100mil 跨分割。
+- 版本 1.2.0（续）：回流报告加入绿/红覆盖条和“看缺口”缩放；差分对按 USB/Thunderbolt、显示/摄像头、存储/高速总线、网络、内存、工业总线分组，逐组给标准依据与目标阻抗；问题提示改为“对工程意味着什么”的后果说明。
+- 判级校准：长度差 >阈值仅需关注、>2 倍才高风险；阻抗 10%–25% 需关注、>25% 高风险；间距 <35% 规则值才高风险。左栏新增“第一次用？”解释，详情新增“为什么这样判？”与判级尺度，避免一超阈值就红。
+- 文档：README、tests/README、ACCEPTANCE、APPLICATION、DEMO_SCRIPT、COMPETITION、HIGH_SPEED_GUIDE、本记录。
 - 本地 7 个分阶段提交完成；待办：GitHub 公开仓库、演示视频。
 
 ## 实际本地提交
@@ -71,13 +73,15 @@
 e33060d feat: 增加默认差分规则写入，发布 v1.0.6
 6a5114e fix: 支持无下划线 P/N 差分对命名，发布 v1.0.7
 b0d27e5 feat: 增加参考平面/回流路径预判，发布 v1.1.0
+dfd18be docs: 记录 v1.1.0 提交
+（本条）feat: 增加缺口可视化、接口分类与新手判定说明，发布 v1.2.0
 ```
 
 ## 复现命令
 
 ```bash
 python build.py
-# 生成 dist/diffpair-inspector_v1.1.0.eext
+# 生成 dist/diffpair-inspector_v1.2.0.eext
 ```
 
 ```bash
