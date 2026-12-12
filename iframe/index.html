@@ -1032,7 +1032,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.4</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.5</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1064,7 +1064,7 @@
 						</select>
 					</div>
 					<div class="field" id="jlcField" style="display:none">
-						<label><b>JLC 叠层型号</b><span>官方 4 层</span></label>
+						<label><b>JLC 叠层型号</b><span>内置 20 个</span></label>
 						<select id="jlcStack" class="input"></select>
 					</div>
 
@@ -1212,7 +1212,7 @@
 			'use strict';
 
 			const $ = (id) => document.getElementById(id);
-			const JLC_STACKUPS = [{"name":"JLC04161H-3313A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2064,"er1":4.1,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2064,"er3":4.1,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2944,"er1":4.273,"h2Mm":0.865,"er2":4.55,"h3Mm":0.2944,"er3":4.273,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.5524,"er1":4.349,"h2Mm":0.4,"er2":4.36,"h3Mm":0.5524,"er3":4.349,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.6464,"er1":4.4,"h2Mm":0.15,"er2":4.36,"h3Mm":0.6464,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628E","thicknessMm":1.6,"layerCount":4,"h1Mm":0.4284,"er1":4.4,"h2Mm":0.6,"er2":4.36,"h3Mm":0.4284,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628F","thicknessMm":1.6,"layerCount":4,"h1Mm":0.6464,"er1":4.4,"h2Mm":0.25,"er2":4.23,"h3Mm":0.6464,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628G","thicknessMm":1.6,"layerCount":4,"h1Mm":0.5124,"er1":4.327,"h2Mm":0.5,"er2":4.48,"h3Mm":0.5124,"er3":4.327,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.4584,"er1":4.274,"h2Mm":0.6,"er2":4.36,"h3Mm":0.4584,"er3":4.274,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.3344,"er1":4.311,"h2Mm":0.865,"er2":4.55,"h3Mm":0.3344,"er3":4.311,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2004,"er1":4.065,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2004,"er3":4.065,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1164,"er1":4.16,"h2Mm":1.265,"er2":4.42,"h3Mm":0.1164,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116D","thicknessMm":1.6,"layerCount":4,"h1Mm":0.3344,"er1":4.311,"h2Mm":0.7,"er2":4.53,"h3Mm":0.3344,"er3":4.311,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116E","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2404,"er1":4.16,"h2Mm":0.865,"er2":4.55,"h3Mm":0.2404,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080","thicknessMm":1.6,"layerCount":4,"h1Mm":0.0764,"er1":3.91,"h2Mm":1.265,"er2":4.42,"h3Mm":0.0764,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1604,"er1":3.91,"h2Mm":1.065,"er2":4.38,"h3Mm":0.1604,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2444,"er1":3.91,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2444,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1604,"er1":3.91,"h2Mm":1.265,"er2":4.42,"h3Mm":0.1604,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-3313","thicknessMm":1.6,"layerCount":4,"h1Mm":0.0994,"er1":4.1,"h2Mm":1.265,"er2":4.42,"h3Mm":0.0994,"er3":4.1,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2104,"er1":4.4,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2104,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152}];
+			const JLC_STACKUPS = [{"name":"JLC04161H-3313A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2064,"er1":4.1,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2064,"er3":4.1,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2944,"er1":4.273,"h2Mm":0.865,"er2":4.55,"h3Mm":0.2944,"er3":4.273,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.5524,"er1":4.349,"h2Mm":0.4,"er2":4.36,"h3Mm":0.5524,"er3":4.349,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.6464,"er1":4.4,"h2Mm":0.15,"er2":4.36,"h3Mm":0.6464,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628E","thicknessMm":1.6,"layerCount":4,"h1Mm":0.4284,"er1":4.4,"h2Mm":0.6,"er2":4.36,"h3Mm":0.4284,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628F","thicknessMm":1.6,"layerCount":4,"h1Mm":0.6464,"er1":4.4,"h2Mm":0.25,"er2":4.23,"h3Mm":0.6464,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628G","thicknessMm":1.6,"layerCount":4,"h1Mm":0.5124,"er1":4.327,"h2Mm":0.5,"er2":4.48,"h3Mm":0.5124,"er3":4.327,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.4584,"er1":4.274,"h2Mm":0.6,"er2":4.36,"h3Mm":0.4584,"er3":4.274,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.3344,"er1":4.311,"h2Mm":0.865,"er2":4.55,"h3Mm":0.3344,"er3":4.311,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2004,"er1":4.065,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2004,"er3":4.065,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1164,"er1":4.16,"h2Mm":1.265,"er2":4.42,"h3Mm":0.1164,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116D","thicknessMm":1.6,"layerCount":4,"h1Mm":0.3344,"er1":4.311,"h2Mm":0.7,"er2":4.53,"h3Mm":0.3344,"er3":4.311,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-2116E","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2404,"er1":4.16,"h2Mm":0.865,"er2":4.55,"h3Mm":0.2404,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080","thicknessMm":1.6,"layerCount":4,"h1Mm":0.0764,"er1":3.91,"h2Mm":1.265,"er2":4.42,"h3Mm":0.0764,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080A","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1604,"er1":3.91,"h2Mm":1.065,"er2":4.38,"h3Mm":0.1604,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080B","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2444,"er1":3.91,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2444,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-1080C","thicknessMm":1.6,"layerCount":4,"h1Mm":0.1604,"er1":3.91,"h2Mm":1.265,"er2":4.42,"h3Mm":0.1604,"er3":3.91,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-3313","thicknessMm":1.6,"layerCount":4,"h1Mm":0.0994,"er1":4.1,"h2Mm":1.265,"er2":4.42,"h3Mm":0.0994,"er3":4.1,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC04161H-7628","thicknessMm":1.6,"layerCount":4,"h1Mm":0.2104,"er1":4.4,"h2Mm":1.065,"er2":4.38,"h3Mm":0.2104,"er3":4.4,"copperOuterMm":0.035,"copperInnerMm":0.0152},{"name":"JLC06161H-3313","thicknessMm":1.6,"layerCount":6,"h1Mm":0.0994,"er1":4.1,"h2Mm":0.55,"er2":4.6,"h3Mm":0.1088,"er3":4.16,"copperOuterMm":0.035,"copperInnerMm":0.0152,"h4Mm":0.55,"er4":4.6,"h5Mm":0.0994,"er5":4.1}];
 
 			const state = {
 				nets: [],
@@ -1850,19 +1850,27 @@
 			function populateJlcStacks() {
 				const sel = $('jlcStack');
 				if (!sel) return;
-				sel.innerHTML = JLC_STACKUPS.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · 4 层 · ${s.thicknessMm}mm</option>`).join('');
+				sel.innerHTML = JLC_STACKUPS.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · ${s.layerCount} 层 · ${s.thicknessMm}mm</option>`).join('');
 			}
 
 			function buildJlcLayerInfo(stack) {
 				const map = new Map();
 				if (!stack) return map;
 				const MIL = 39.3700787;
-				const h1 = stack.h1Mm * MIL, h2 = stack.h2Mm * MIL, h3 = stack.h3Mm * MIL;
-				const tOut = stack.copperOuterMm * MIL, tIn = stack.copperInnerMm * MIL;
-				map.set(1, { layerNo: 1, zIndex: 1, inner: false, hMil: h1, er: stack.er1, h1Mil: h1, h2Mil: h2, er1: stack.er1, er2: stack.er2, tMil: tOut });
-				map.set(2, { layerNo: 2, zIndex: 2, inner: true, hMil: (h1 + h2) / 2, er: (stack.er1 + stack.er2) / 2, h1Mil: h1, h2Mil: h2, er1: stack.er1, er2: stack.er2, tMil: tIn });
-				map.set(3, { layerNo: 3, zIndex: 3, inner: true, hMil: (h2 + h3) / 2, er: (stack.er2 + stack.er3) / 2, h1Mil: h2, h2Mil: h3, er1: stack.er2, er2: stack.er3, tMil: tIn });
-				map.set(4, { layerNo: 4, zIndex: 4, inner: false, hMil: h3, er: stack.er3, h1Mil: h2, h2Mil: h3, er1: stack.er2, er2: stack.er3, tMil: tOut });
+				const hs = [stack.h1Mm, stack.h2Mm, stack.h3Mm, stack.h4Mm, stack.h5Mm].filter((v) => v > 0);
+				const ers = [stack.er1, stack.er2, stack.er3, stack.er4, stack.er5].filter((v) => v > 1);
+				const total = Math.min(stack.layerCount || hs.length + 1, hs.length + 1);
+				for (let layer = 1; layer <= total; layer++) {
+					const inner = layer > 1 && layer < total;
+					const tMil = inner ? stack.copperInnerMm * MIL : stack.copperOuterMm * MIL;
+					if (!inner) {
+						const idx = layer === 1 ? 0 : hs.length - 1;
+						map.set(layer, { layerNo: layer, zIndex: layer, inner: false, hMil: hs[idx] * MIL, er: ers[idx], h1Mil: hs[idx] * MIL, h2Mil: hs[idx] * MIL, er1: ers[idx], er2: ers[idx], tMil });
+					} else {
+						const above = hs[layer - 2], below = hs[layer - 1];
+						map.set(layer, { layerNo: layer, zIndex: layer, inner: true, hMil: (above + below) / 2 * MIL, er: (ers[layer - 2] + ers[layer - 1]) / 2, h1Mil: above * MIL, h2Mil: below * MIL, er1: ers[layer - 2], er2: ers[layer - 1], tMil });
+					}
+				}
 				return map;
 			}
 
@@ -1888,8 +1896,8 @@
 				let detail = '';
 				if (state.stackSrc === 'jlc') {
 					const stack = selectedJlcStack();
-					label = 'JLC · 4层';
-					detail = stack ? `JLC 官方叠层 ${stack.name} · L1 h=${(stack.h1Mm*39.3701).toFixed(1)}mil εr=${stack.er1} · L2 带状线 h1=${(stack.h1Mm*39.3701).toFixed(1)}/h2=${(stack.h2Mm*39.3701).toFixed(1)}mil` : 'JLC 官方叠层';
+					label = `JLC · ${stack ? stack.layerCount : 4}层`;
+					detail = stack ? `JLC 官方叠层 ${stack.name} · ${stack.layerCount} 层 · L1 h=${(stack.h1Mm*39.3701).toFixed(1)}mil εr=${stack.er1}` : 'JLC 官方叠层';
 				} else if (state.stackSrc === 'eda' && state.layerInfo && state.layerInfo.size) {
 					const layers = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex);
 					const total = layers.length;

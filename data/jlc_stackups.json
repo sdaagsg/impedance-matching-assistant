@@ -380,5 +380,29 @@
   "outerPrepreg": [
    "7628 RC49% 8.6mil"
   ]
+ },
+ {
+  "name": "JLC06161H-3313",
+  "thicknessMm": 1.6,
+  "totalRange": "1.5mm ~ 1.7mm",
+  "layerCount": 6,
+  "h1Mm": 0.0994,
+  "er1": 4.1,
+  "h2Mm": 0.55,
+  "er2": 4.6,
+  "h3Mm": 0.1088,
+  "er3": 4.16,
+  "h4Mm": 0.55,
+  "er4": 4.6,
+  "h5Mm": 0.0994,
+  "er5": 4.1,
+  "copperOuterMm": 0.035,
+  "copperInnerMm": 0.0152,
+  "official50Wmil": null,
+  "coreMaterial": "0.55mm H/H without copper",
+  "outerPrepreg": [
+   "3313 RC57% 4.2mil"
+  ],
+  "source": "https://github.com/jlcjak/astra_piNas/blob/d2dad5a96c908151756394357d890433f906065a/docs/STACKUP.md"
  }
 ]
