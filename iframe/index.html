@@ -944,13 +944,12 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.1</span></h1>
-						<p>自动识别 · 阻抗估算 · 长度差 · 回流路径 · 一键建对</p>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.2</span></h1>
+						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
 				<div class="top-right">
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
-					<button id="refBtn" class="btn ghost" disabled>回流检查</button>
 					<button id="rescanBtn" class="btn primary">重新扫描</button>
 				</div>
 			</header>
@@ -1078,19 +1077,6 @@
 			</div>
 		</div>
 
-		<div id="refMask" class="modal-mask">
-			<div class="modal ref-modal">
-				<div class="ref-head">
-					<div>
-						<h3>参考平面 / 回流路径检查</h3>
-						<p>镜像回流近似：检查高速线正下方 GND 铜是否连续，标出跨分割与无参考风险。</p>
-					</div>
-					<button id="refClose" class="ref-close" title="关闭">×</button>
-				</div>
-				<div id="refBody" class="ref-body"></div>
-			</div>
-		</div>
-
 		<script>
 			'use strict';
 
@@ -1153,7 +1139,6 @@
 				$('statusDot').classList.toggle('busy', busy);
 				$('rescanBtn').disabled = busy;
 				$('ruleBtn').disabled = busy || !state.pairs.length;
-				$('refBtn').disabled = busy || !state.pairs.length;
 				if (!busy) {
 					const pending = state.pairs.filter((p) => !p.existing).length;
 					$('applyBtn').disabled = pending === 0;
@@ -1583,7 +1568,6 @@
 				$('applyBtn').disabled = pending === 0 || state.busy;
 				$('applyBtn').textContent = pending ? `写入缺失差分对 (${pending})` : '差分对已齐全';
 				$('ruleBtn').disabled = state.busy || !state.pairs.length;
-				$('refBtn').disabled = state.busy || !state.pairs.length;
 				$('applyNote').textContent = pending ? '识别结果不会自动写入，确认后再执行' : '所有识别结果均已存在于工程中';
 				$('csvBtn').disabled = !state.pairs.length;
 				$('copyBtn').disabled = !state.pairs.length;
@@ -2117,237 +2101,10 @@
 				return candidates[0].layer;
 			}
 
-			async function analyzeReturnPaths() {
-				const poursByLayer = await collectGroundGeometry();
-				if (!poursByLayer.size) {
-					return { empty: true, results: [] };
-				}
-				let stackLayers = [];
-				try {
-					const stack = await eda.pcb_Layer.getStackup();
-					stackLayers = (stack.layers || [])
-						.filter((l) => l.kind === 'copper' || l.layerType === 'TOP' || l.layerType === 'BOTTOM' || l.layerType === 'INNER')
-						.sort((a, b) => a.zIndex - b.zIndex);
-				} catch (err) {
-					stackLayers = [...poursByLayer.keys()].map((layer, i) => ({ layerId: layer, zIndex: i, layerName: 'Layer ' + layer }));
-				}
-				const layerName = new Map(stackLayers.map((l) => [l.layerId, l.layerName || 'Layer ' + l.layerId]));
-				const results = [];
-				for (const [net, segs] of state.segments.entries()) {
-					if (!isHighSpeedNet(net)) continue;
-					const byLayer = new Map();
-					for (const seg of segs) {
-						if (!byLayer.has(seg.layer)) byLayer.set(seg.layer, []);
-						byLayer.get(seg.layer).push(seg);
-					}
-					for (const [layer, layerSegs] of byLayer.entries()) {
-						const refLayer = chooseReferenceLayer(layer, stackLayers, new Set(poursByLayer.keys()));
-						const refName = refLayer == null ? '未找到 GND 参考层' : layerName.get(refLayer) || 'Layer ' + refLayer;
-						const totalLen = layerSegs.reduce((sum, seg) => {
-							const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
-							return sum + (len >= 30 ? len : 0);
-						}, 0);
-						if (!totalLen) continue;
-						let total = 0;
-						let covered = 0;
-						let maxGap = 0;
-						let splitGap = 0;
-						const gaps = [];
-						let offset = 0;
-						for (const seg of layerSegs) {
-							const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
-							if (len < 30) continue;
-							const segStartOffset = offset;
-							const steps = Math.max(2, Math.min(220, Math.ceil(len / 20)));
-							let run = 0;
-							let runStart = null;
-							let gapStartIdx = 0;
-							let hasCovered = false;
-							for (let i = 0; i <= steps; i++) {
-								const t = i / steps;
-								const x = seg.x1 + (seg.x2 - seg.x1) * t;
-								const y = seg.y1 + (seg.y2 - seg.y1) * t;
-								const hit = refLayer != null && pointInRings(x, y, (poursByLayer.get(refLayer) || []).flatMap((p) => p.rings));
-								total += 1;
-								if (hit) {
-									covered += 1;
-									if (run > 0) {
-										const gapLen = (run / steps) * len;
-										const at = (segStartOffset + (gapStartIdx / steps) * len) / totalLen;
-										gaps.push({
-											len: gapLen,
-											x1: runStart.x,
-											y1: runStart.y,
-											x2: x,
-											y2: y,
-											at: Math.max(0, Math.min(1, at)),
-										});
-										maxGap = Math.max(maxGap, gapLen);
-										if (hasCovered && i < steps) splitGap = Math.max(splitGap, gapLen);
-										run = 0;
-										runStart = null;
-									}
-									hasCovered = true;
-								} else {
-									if (run === 0) {
-										runStart = { x, y };
-										gapStartIdx = i;
-									}
-									run += 1;
-								}
-							}
-							if (run > 0) {
-								const gapLen = (run / steps) * len;
-								const at = (segStartOffset + (gapStartIdx / steps) * len) / totalLen;
-								gaps.push({
-									len: gapLen,
-									x1: runStart.x,
-									y1: runStart.y,
-									x2: seg.x2,
-									y2: seg.y2,
-									at: Math.max(0, Math.min(1, at)),
-								});
-								maxGap = Math.max(maxGap, gapLen);
-							}
-							offset += len;
-						}
-						if (!total) continue;
-						gaps.sort((a, b) => b.len - a.len);
-						const ratio = covered / total;
-						let level = 'pass';
-						if (refLayer == null || ratio < 0.85 || splitGap >= 50) level = 'fail';
-						else if (ratio < 0.995 || maxGap >= 25) level = 'warn';
-						results.push({
-							net,
-							layer,
-							layerName: layerName.get(layer) || 'Layer ' + layer,
-							refLayer,
-							refName,
-							ratio,
-							maxGap,
-							splitGap,
-							totalLen,
-							gaps: gaps.slice(0, 5),
-							level,
-						});
-					}
-				}
-				results.sort((a, b) => {
-					const rank = { fail: 0, warn: 1, pass: 2 };
-					if (rank[a.level] !== rank[b.level]) return rank[a.level] - rank[b.level];
-					return a.ratio - b.ratio;
-				});
-				return { empty: false, results };
-			}
-
-			function renderReturnReport(data) {
-				const body = $('refBody');
-				if (data.empty) {
-					body.innerHTML =
-						'<div class="ref-empty"><b>当前 PCB 未发现 GND 覆铜/平面</b>' +
-						'回流路径检查需要 GND 覆铜或内层平面作为参考。请先在 PCB 中铺 GND 铜，或确认当前文档是 PCB 而不是原理图。<br><br>' +
-						'本功能只做“镜像回流”几何预判，不替代 SI 场求解。</div>';
-					$('refMask').classList.add('show');
-					return;
-				}
-				const results = data.results;
-				const pass = results.filter((r) => r.level === 'pass').length;
-				const warn = results.filter((r) => r.level === 'warn').length;
-				const fail = results.filter((r) => r.level === 'fail').length;
-				const rows = results.slice(0, 60).map((r) => {
-					const pct = Math.round(r.ratio * 1000) / 10;
-					const gap = r.gaps && r.gaps[0];
-					const refText = r.refLayer == null
-						? '找不到 GND 参考层'
-						: `下方参考：${r.refName}`;
-					const gapText = gap
-						? `参考铜在 ${fmt(gap.len)}mil 内断开`
-						: '沿走线参考铜连续';
-					const advice = gap ? '回流要绕过缺口' : '回流路径连续';
-					const bars = (r.gaps || []).slice(0, 4).map((g) => {
-						const left = Math.max(0, Math.min(100, g.at * 100));
-						const width = Math.max(0.9, Math.min(100 - left, (g.len / Math.max(1, r.totalLen)) * 100));
-						return `<span class="cov-gap" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%" title="缺口 ${fmt(g.len)}mil"></span>`;
-					}).join('');
-					return `<div class="ref-row ${r.level}">
-						<i></i>
-						<div class="ref-main">
-							<b>${escapeHtml(r.net)} <span class="ref-layer">${escapeHtml(r.layerName)}</span></b>
-							<small>${escapeHtml(refText)} · ${escapeHtml(gapText)}</small>
-							<div class="covbar" title="绿色=有 GND 参考铜，红色=铜皮断开">${bars}<span class="cov-good" style="width:${Math.max(0, pct)}%"></span></div>
-						</div>
-						<div class="num">覆盖 <b>${pct}%</b><small>最大缺口 ${fmt(r.maxGap)}mil</small></div>
-						<div class="num ${r.level}">${r.level === 'pass' ? '通过' : r.level === 'warn' ? '需关注' : '高风险'}<small>${advice}</small></div>
-						<div class="ref-actions">
-							<button class="btn" data-ref-net="${escapeHtml(r.net)}">看网络</button>
-							${gap ? `<button class="btn danger" data-gap-net="${escapeHtml(r.net)}" data-gap-x="${gap.x1.toFixed(2)}" data-gap-y="${gap.y1.toFixed(2)}">看缺口</button>` : ''}
-						</div>
-					</div>`;
-				}).join('');
-				body.innerHTML = `
-					<div class="ref-metrics">
-						<div class="ref-metric"><span>参与检查</span><b>${results.length}</b></div>
-						<div class="ref-metric"><span>覆盖良好</span><b style="color:#15803d">${pass}</b></div>
-						<div class="ref-metric"><span>需关注</span><b style="color:#b45309">${warn}</b></div>
-						<div class="ref-metric"><span>高风险/跨分割</span><b style="color:#b91c1c">${fail}</b></div>
-					</div>
-					${results.length ? `<div class="ref-list">${rows}</div>` : '<div class="ref-empty"><b>没有可分析的高速网络</b>当前网络名未命中 USB/TX/RX/ETH/PCIE/DDR 等高速关键词。</div>'}
-					<p class="hint" style="margin:10px 2px 0">颜色条：绿色=正下方有 GND 参考铜，红色=铜皮断开。点“看缺口”会缩放到断开位置，点“看网络”高亮整条线。判定：沿走线每 20mil 采样，连续缺口 ≥25mil 标“需关注”，≥50mil 或覆盖率 &lt;85% 标“高风险”。这是几何预判，不是电磁场求解。</p>
-				`;
-				$('refMask').classList.add('show');
-			}
-
-			async function openReturnReport() {
-				if (state.busy) return;
-				$('refBtn').disabled = true;
-				const old = $('refBtn').textContent;
-				$('refBtn').textContent = '分析中…';
-				try {
-					const data = await analyzeReturnPaths();
-					renderReturnReport(data);
-				} catch (err) {
-					console.error(err);
-					toast('回流检查失败：' + (err.message || err));
-				} finally {
-					$('refBtn').disabled = state.busy || !state.pairs.length;
-					$('refBtn').textContent = old;
-				}
-			}
-
 			function bind() {
 				$('rescanBtn').addEventListener('click', scan);
 				$('applyBtn').addEventListener('click', applyPairs);
 				$('ruleBtn').addEventListener('click', applyRule);
-				$('refBtn').addEventListener('click', openReturnReport);
-				$('refClose').addEventListener('click', () => $('refMask').classList.remove('show'));
-				$('refMask').addEventListener('click', (event) => {
-					if (event.target === $('refMask')) $('refMask').classList.remove('show');
-				});
-				$('refBody').addEventListener('click', async (event) => {
-					const gapButton = event.target.closest('[data-gap-x]');
-					const button = event.target.closest('[data-ref-net]');
-					if (!gapButton && !button) return;
-					try {
-						if (eda.pcb_Net.unhighlightNet) {
-							for (const old of state.highlighted) await eda.pcb_Net.unhighlightNet(old).catch(() => {});
-						}
-						if (gapButton) {
-							const x = Number(gapButton.dataset.gapX);
-							const y = Number(gapButton.dataset.gapY);
-							const net = gapButton.dataset.gapNet;
-							await eda.pcb_Document.navigateToRegion(x - 80, x + 80, y - 80, y + 80);
-							await eda.pcb_Net.highlightNet(net);
-							state.highlighted = [net];
-							toast(`已缩放到 ${net} 的参考铜缺口（${x.toFixed(0)}, ${y.toFixed(0)}）`);
-							return;
-						}
-						await eda.pcb_Net.highlightNet(button.dataset.refNet);
-						state.highlighted = [button.dataset.refNet];
-						toast('已定位 ' + button.dataset.refNet);
-					} catch (err) {
-						toast('定位失败：' + (err.message || err));
-					}
-				});
 				$('copyBtn').addEventListener('click', exportReport);
 				$('csvBtn').addEventListener('click', exportCsv);
 				$('onlyBad').addEventListener('change', renderAll);

@@ -9,7 +9,7 @@
 
 | 编号 | 验收项 | 验收标准 | 结果 | 证据 |
 | --- | --- | --- | --- | --- |
-| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.2.1.eext` 实测导入；菜单「高级 → 差分对合规」 |
+| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.2.2.eext` 实测导入；菜单「高级 → 差分对合规」 |
 | F-02 | 读取当前工程 | 不选文件，直接读取当前打开的 PCB | 通过 | 读取 `pcb_Net.getAllNetsName` / `pcb_PrimitiveLine.getAll` / `pcb_Drc.getAllDifferentialPairs` |
 | F-03 | 差分对识别 | 覆盖 `_P/_N`、`P/N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-` | 通过 | `case1` 识别 USB/DP-DM 与 USB3 TX/RX；`case2` ETH；`case3` RS485/PCIE；另在真实「蓝桥14」工程验证 `TXP/TXN`、`RXP/RXN` 识别为 TX/RX 两对 |
 | F-04 | 电源地排除 | `GND/VCC/VBUS/3V3...` 不参与配对 | 通过 | `case1` 中 VCC/GND 未配对；`case3` 中 VBUS/GND 未配对 |
@@ -28,8 +28,6 @@
 | F-17 | 报告导出 | 文本报告 / CSV 可保存、可读 | 通过 | 实测保存 `diffpair-report.txt`（报告头叠层正确）与 `diffpair-compliance.csv`（BOM，Excel 不乱码） |
 | F-18 | 性能 | 20 网络 / 6 对扫描 + 渲染 < 2s | 通过 | tryd 实板扫描即时返回 |
 | F-19 | 规则写入 | 可写默认差分线宽/间距/等长公差，写后回读校验并保存 | 通过 | case3 读取默认线宽/间距 10/6mil，分析阈值 5mil；改为 8/7/5mil 后 toast“规则已写入并保存”；回读 0.2032/0.1778/0.127mm；`main.epcb2` 落盘；测试后从 Git 恢复初始状态 |
-| F-20 | 回流路径预判 | 读取 GND 覆铜，沿高速线采样，输出覆盖率、最大连续缺口、跨分割/无参考风险并可定位 | 通过 | `ref_split`：TEST_TX 覆盖率 68.6%、检测到 100mil 跨分割、最大缺口 220mil；USB_OK 覆盖率 100% 判通过 |
-| F-21 | 缺口可视化 | 报告用绿/红覆盖条标出连续铜与断开段，可缩放到缺口 | 通过 | `ref_split` 报告 TXP 行红色缺口条；点“看缺口”调用 `navigateToRegion` 缩放并高亮对应网络 |
 | F-22 | 接口分类与目标阻抗 | 按 USB/Thunderbolt、显示/摄像头、存储/高速总线、网络、内存、工业总线分组，组内给出适用标准与目标阻抗 | 通过 | `ui_v13` 截图：USB3_TX/USB/USB3_RX 归入 USB/Thunderbolt；PCIe、ETH、RS485、DDR 各自分组；标准依据随行显示 |
 | F-23 | 工程师可读提示 | 长度差/间距/阻抗/未布线均给出后果与修改方向，而非只给术语 | 通过 | TX 长度差 20mil 显示“接收端两个边沿会错开，眼图裕量变小；先做蛇形等长”；间距/阻抗提示含反射与共模后果 |
 | F-24 | 初级工程师引导 | 左栏解释 h/εr/t 与阈值含义；详情提供“为什么这样判”理论说明和判级尺度 | 通过 | `ui_v14`：左栏“第一次用？”提示；详情折叠“为什么这样判？”；明确 ±10% 模型不确定度与高风险/需关注/通过边界 |
@@ -40,7 +38,7 @@
 | 编号 | 验收项 | 验收标准 | 结果 | 证据 |
 | --- | --- | --- | --- | --- |
 | R-01 | 真实 EDA 打开 | 3 套 `.eprj3` 可被 4.1.128 打开 | 通过 | case1/case2/case3 均实际打开并显示走线 |
-| R-02 | 记录流格式 | `validate-source.js` 返回 ok | 通过 | 4 份 PCB 文档 0 error / 0 warning（含 ref_split） |
+| R-02 | 记录流格式 | `validate-source.js` 返回 ok | 通过 | 3 份 PCB 文档 0 error / 0 warning |
 | R-03 | API 兼容 | 兼容 4.1.128 的 BETA 差分对 API | 通过 | `getAllDifferentialPairs` / `createDifferentialPair` 实测 |
 | R-04 | 保存失败处理 | 保存失败不静默，写入结果逐对提示 | 通过 | 代码 catch 并显示“保存失败: ...” |
 | R-05 | 空板/无网络 | 不崩溃，显示空状态 | 通过 | 15.eprj2 空 PCB 显示 0 对 |
@@ -52,11 +50,11 @@
 
 | 编号 | 交付物 | 状态 | 位置/说明 |
 | --- | --- | --- | --- |
-| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.2.1.eext` |
+| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.2.2.eext` |
 | D-02 | 源码 | 完成 | `extension.json`、`dist/index.js`、`iframe/index.html` |
 | D-03 | 中文 README | 完成 | `README.md` |
 | D-04 | 目标验收表 | 完成 | 本文件 |
-| D-05 | 4 个测试案例 | 完成 | `tests/cases/`（含 `ref_split` 回流测试） |
+| D-05 | 3 个测试案例 | 完成 | `tests/cases/` |
 | D-06 | 立项申报文案 | 完成 | `docs/APPLICATION.md` |
 | D-07 | 演示视频脚本 | 完成 | `docs/DEMO_SCRIPT.md` |
 | D-08 | 开发记录 | 完成 | `docs/DEVELOPMENT_LOG.md` |
@@ -71,7 +69,6 @@
 3. 规则写入只作用于“默认差分规则”，不处理已单独指定规则的差分对，也不做逐对规则覆盖。
 4. `createDifferentialPair` 为 BETA；不同 4.1.x 小版本如字段变化需适配。
 5. 未做多语言；界面为中文。
-6. 回流检查是几何预判，不计算真实电流密度；GND 覆铜未重建、铜皮未连 GND、复杂圆弧挖空可能漏判，投产前仍需 SI/PI 复核。
 
 ## 五、结论
 
