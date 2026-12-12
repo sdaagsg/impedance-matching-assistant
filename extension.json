@@ -1,0 +1,43 @@
+{
+	"name": "diffpair-inspector",
+	"uuid": "4d742a4e35a548b3a982bf31fb0fc724",
+	"displayName": "差分对合规官",
+	"description": "面向高速 PCB 的差分对自动识别、阻抗估算与合规审查仪表盘",
+	"version": "1.0.3",
+	"publisher": "DiffPair Inspector",
+	"engines": {
+		"eda": "^4.1.0"
+	},
+	"license": "MIT",
+	"categories": "PCB",
+	"keywords": [
+		"Differential Pair",
+		"Impedance",
+		"SI",
+		"PCB",
+		"Compliance"
+	],
+	"activationEvents": {},
+	"entry": "./dist/index",
+	"dependentExtensions": {},
+	"headerMenus": {
+		"pcb": [
+			{
+				"id": "DiffPairInspector",
+				"title": "差分对合规",
+				"menuItems": [
+					{
+						"id": "OpenInspector",
+						"title": "打开合规仪表盘",
+						"registerFn": "openDiffPairInspector"
+					},
+					{
+						"id": "AboutInspector",
+						"title": "关于",
+						"registerFn": "aboutDiffPairInspector"
+					}
+				]
+			}
+		]
+	}
+}
