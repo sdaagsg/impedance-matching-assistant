@@ -1854,7 +1854,7 @@
 				const opt = (s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · ${s.layerCount} 层 · ${s.thicknessMm}mm</option>`;
 				const main = JLC_STACKUPS.filter((s) => common.includes(s.name));
 				const rest = JLC_STACKUPS.filter((s) => !common.includes(s.name));
-				sel.innerHTML = `<optgroup label="常用推荐（已校准）">${main.map(opt).join('')}</optgroup><optgroup label="其他叠层（未单独校准，误差略大）">${rest.map(opt).join('')}</optgroup>`;
+				sel.innerHTML = `<optgroup label="常用推荐（优先适配）">${main.map(opt).join('')}</optgroup><optgroup label="其他叠层（按同一模型估算）">${rest.map(opt).join('')}</optgroup>`;
 			}
 
 			function buildJlcLayerInfo(stack) {
