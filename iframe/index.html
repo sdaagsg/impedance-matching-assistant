@@ -715,7 +715,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.0.6</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.0.7</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 间距一致性 · 一键建对</p>
 					</div>
 				</div>
@@ -1006,6 +1006,10 @@
 					if (/TX$/i.test(m[1])) rule = 'TX_P/TX_N';
 					else if (/RX$/i.test(m[1])) rule = 'RX_P/RX_N';
 					return { base: m[1], pol: m[2].toUpperCase() === '_P' ? 'P' : 'N', rule, display: m[1].replace(/[_\-.]$/, '') };
+				}
+				m = /^(.+?)([PN])$/i.exec(net);
+				if (m && m[1].length >= 2 && !/D$/i.test(m[1]) && !/[_\-.]$/.test(m[1])) {
+					return { base: m[1], pol: m[2].toUpperCase() === 'P' ? 'P' : 'N', rule: 'P/N', display: m[1] };
 				}
 				m = /^(.+?)(DP|DM)$/i.exec(net);
 				if (m) return { base: m[1], pol: m[2].toUpperCase() === 'DP' ? 'P' : 'N', rule: 'DP/DM', display: m[1].replace(/[_\-.]$/, '') || net };
@@ -1321,7 +1325,7 @@
 			function renderTable(pairs) {
 				if (!pairs.length) {
 					$('tableWrap').innerHTML = `<div class="empty"><div><b>没有可显示的差分对</b>${
-						state.pairs.length ? '当前筛选条件下没有结果，试试取消“只看异常项”' : '请确认当前 PCB 已布线，或网络命名符合 _P/_N、+/-、DP/DM 等规则'
+						state.pairs.length ? '当前筛选条件下没有结果，试试取消“只看异常项”' : '请确认当前 PCB 已布线，或网络命名符合 _P/_N、P/N、+/-、DP/DM 等规则'
 					}</div></div>`;
 					return;
 				}

@@ -58,6 +58,12 @@
 
 实测：写后 `getCurrentRuleConfiguration()` 回读 `defaultValue=0.2032/0.1778mm`、`differentailPairLenTolerMax=0.127mm`；`pcb/main.epcb2` mtime 更新；随后已从 Git 恢复。
 
+## 无下划线 P/N 命名
+
+EDA 自带“自动生成差分对”允许把正/负网络特征设为 `P` / `N`，因此真实工程里常见 `TXP/TXN`、`RXP/RXN`。v1.0.7 已支持这种写法：按末尾单字符 P/N 配对，前缀必须一致；`DP/DN` 这类前缀以 D 结尾的命名会被排除，避免与 `DP/DM` 混淆。
+
+已在真实「蓝桥14」工程的 PCB 上验证：`TXP/TXN` → TX、`RXP/RXN` → RX，均显示为 `P/N` 规则；连同 `USB3_RX_P/N` 共识别 3 对。
+
 ## 格式校验
 
 ```bash

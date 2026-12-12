@@ -5,7 +5,7 @@
 
 ## 0. 录制准备（不录）
 
-- 安装 `dist/diffpair-inspector_v1.0.6.eext`，重启 EDA。
+- 安装 `dist/diffpair-inspector_v1.0.7.eext`，重启 EDA。
 - 打开 `tests/cases/case1_usb_clean/case1_usb_clean.eprj3`，展开 `Board1 → main`。
 - 确认三套用例位于 `tests/cases/`，CSV 输出目录可写。
 - 录屏软件分辨率 1080p，鼠标移动放慢。
@@ -116,7 +116,7 @@
 
 - 项目名：差分对合规官 · DiffPair Inspector
 - 仓库：【填写】
-- 安装包：`dist/diffpair-inspector_v1.0.6.eext`
+- 安装包：`dist/diffpair-inspector_v1.0.7.eext`
 - 许可：MIT
 
 ## 录制清单

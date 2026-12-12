@@ -9,9 +9,9 @@
 
 | 编号 | 验收项 | 验收标准 | 结果 | 证据 |
 | --- | --- | --- | --- | --- |
-| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.0.6.eext` 实测导入；菜单「高级 → 差分对合规」 |
+| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.0.7.eext` 实测导入；菜单「高级 → 差分对合规」 |
 | F-02 | 读取当前工程 | 不选文件，直接读取当前打开的 PCB | 通过 | 读取 `pcb_Net.getAllNetsName` / `pcb_PrimitiveLine.getAll` / `pcb_Drc.getAllDifferentialPairs` |
-| F-03 | 差分对识别 | 覆盖 `_P/_N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-` | 通过 | `case1` 识别 USB/DP-DM 与 USB3 TX/RX；`case2` ETH；`case3` RS485/PCIE |
+| F-03 | 差分对识别 | 覆盖 `_P/_N`、`P/N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-` | 通过 | `case1` 识别 USB/DP-DM 与 USB3 TX/RX；`case2` ETH；`case3` RS485/PCIE；另在真实「蓝桥14」工程验证 `TXP/TXN`、`RXP/RXN` 识别为 TX/RX 两对 |
 | F-04 | 电源地排除 | `GND/VCC/VBUS/3V3...` 不参与配对 | 通过 | `case1` 中 VCC/GND 未配对；`case3` 中 VBUS/GND 未配对 |
 | F-05 | 接口与目标阻抗 | 按接口映射 90/100/120/85Ω | 通过 | USB 90、ETH 100、RS485 120、PCIE 85 |
 | F-06 | 阻抗估算 | 根据 h/εr/t/w/s 估算差分阻抗 | 通过 | case3：h=0.12mm、w=6mil、s=6mil → 95.8Ω |
@@ -46,7 +46,7 @@
 
 | 编号 | 交付物 | 状态 | 位置/说明 |
 | --- | --- | --- | --- |
-| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.0.6.eext` |
+| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.0.7.eext` |
 | D-02 | 源码 | 完成 | `extension.json`、`dist/index.js`、`iframe/index.html` |
 | D-03 | 中文 README | 完成 | `README.md` |
 | D-04 | 目标验收表 | 完成 | 本文件 |

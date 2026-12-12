@@ -27,7 +27,7 @@
 
 ## 二、功能
 
-- **自动识别**：`_P/_N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-`；前缀必须一致；自动排除 `GND/VCC/VBUS/3V3...` 等电源地网络。
+- **自动识别**：`_P/_N`、`P/N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-`；前缀必须一致；自动排除 `GND/VCC/VBUS/3V3...` 等电源地网络。
 - **接口识别**：按网络名推断 USB、以太网、DDR、LVDS、RS-485、CAN、PCIe、HDMI、SATA、MIPI，并给出目标阻抗。
 - **阻抗估算**：介质厚度 h、介电常数 εr、铜厚 t、线宽、间距 → 单端阻抗 + 边耦合差分阻抗。
 - **合规检查**：长度差（默认 5mil）、间距突变（默认 2mil）、间距过窄、阻抗偏差（±10% 警告 / ±20% 错误）、未布线。
@@ -57,7 +57,7 @@
 
 1. 打开嘉立创EDA专业版，打开任意 PCB 文档。
 2. 顶部菜单 **高级 → 扩展管理器(E)...**。
-3. 点击 **导入**，选择 `dist/diffpair-inspector_v1.0.6.eext`。
+3. 点击 **导入**，选择 `dist/diffpair-inspector_v1.0.7.eext`。
 4. 导入成功即启用；重启 EDA 后可在顶部 **高级 → 差分对合规 → 打开合规仪表盘** 打开。
 5. 若菜单未出现，确认当前打开的是 **PCB 文档**（不是开始页）。
 
@@ -122,7 +122,7 @@ docs/                    验收表、申报文案、演示脚本、开发记录
 python build.py
 ```
 
-生成 `dist/diffpair-inspector_v1.0.6.eext`。
+生成 `dist/diffpair-inspector_v1.0.7.eext`。
 
 调试技巧：浏览器直接打开 `iframe/index.html` 会注入 `mockEda()` 演示数据，无需 EDA 即可查看 UI；真实 EDA 中则走 `eda.*` API。
 
