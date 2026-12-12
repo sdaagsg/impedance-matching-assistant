@@ -962,7 +962,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.4</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.0</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -982,6 +982,13 @@
 							<option value="2">2 层 · 1.6mm</option>
 							<option value="4">4 层 · 1.6mm</option>
 							<option value="custom">自定义</option>
+						</select>
+					</div>
+					<div class="field">
+						<label><b>叠层来源</b></label>
+						<select id="stackSrc" class="input">
+							<option value="manual">手填参数（默认）</option>
+							<option value="eda">EDA 叠层（自动 h/εr）</option>
 						</select>
 					</div>
 
@@ -1029,7 +1036,7 @@
 					<label class="check"><input id="showConfigured" type="checkbox" checked />显示已配置差分对</label>
 
 					<p class="hint">
-						阻抗按 IPC-2141 微带线 + 边耦合修正估算，用于前期筛查；投产前请用场求解器复核。
+						阻抗按 IPC-2141 微带线 / 带状线 + 边耦合修正估算，适用约 10GHz 以内，用于前期筛查；投产前请用场求解器复核。
 					</p>
 
 					<p class="junior-tip">
@@ -1348,17 +1355,52 @@
 
 			function buildLayerInfo(stackup) {
 				const map = new Map();
-				const copper = ((stackup && stackup.layers) || [])
-					.filter((l) => l.kind === 'copper')
-					.slice()
-					.sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+				const layers = ((stackup && stackup.layers) || []).slice().sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+				const copper = layers.filter((l) => l.kind === 'copper');
+				const diel = layers.filter((l) => l.kind === 'dielectric');
 				copper.forEach((l, index) => {
+					let hMil = null;
+					let er = null;
+					if (index === 0) {
+						const below = diel.find((d) => d.zIndex > l.zIndex);
+						if (below) { hMil = Number(below.thickness) || null; er = Number(below.permittivity) || null; }
+					} else if (index === copper.length - 1) {
+						const above = diel.filter((d) => d.zIndex < l.zIndex).pop();
+						if (above) { hMil = Number(above.thickness) || null; er = Number(above.permittivity) || null; }
+					} else {
+						const above = diel.filter((d) => d.zIndex < l.zIndex).pop();
+						const below = diel.find((d) => d.zIndex > l.zIndex);
+						if (above && below) {
+							const ha = Number(above.thickness) || 0;
+							const hb = Number(below.thickness) || 0;
+							const ea = Number(above.permittivity) || 4.2;
+							const eb = Number(below.permittivity) || 4.2;
+							hMil = (ha + hb) / 2;
+							er = (ea * ha + eb * hb) / (ha + hb || 1);
+						}
+					}
 					map.set(l.layerId, {
 						inner: index > 0 && index < copper.length - 1,
 						name: l.layerName || l.layerType || 'Copper',
+						hMil,
+						er,
+						tMil: Number(l.thickness) || null,
 					});
 				});
 				return map;
+			}
+
+			function layerParams(layer) {
+				const meta = layer != null ? state.layerInfo.get(layer) : null;
+				if (state.stackSrc === 'eda' && meta && meta.hMil > 0 && meta.er > 1) {
+					return {
+						hMil: meta.hMil,
+						er: meta.er,
+						tMil: meta.tMil > 0 ? meta.tMil : state.tMil,
+						source: 'EDA叠层',
+					};
+				}
+				return { hMil: state.hMil, er: state.er, tMil: state.tMil, source: '手填' };
 			}
 
 			function dominantLayer(segs) {
@@ -1520,7 +1562,8 @@
 				const layerMeta = layer != null ? state.layerInfo.get(layer) : null;
 				const model = layerMeta ? (layerMeta.inner ? 'stripline' : 'microstrip') : (layer === 1 || layer === 2 ? 'microstrip' : 'stripline');
 				const modelLabel = model === 'stripline' ? '内层带状线' : '表层微带';
-				const z = zDiff(state.hMil, width, sForZ, state.tMil, state.er, model);
+				const lp = layerParams(layer);
+				const z = zDiff(lp.hMil, width, sForZ, lp.tMil, lp.er, model);
 				const pair = {
 					name,
 					pos,
@@ -1552,12 +1595,16 @@
 					delta,
 					spacing,
 					z,
+					hMil: lp.hMil,
+					er: lp.er,
+					tMil: lp.tMil,
+					paramsSource: lp.source,
 					posSegs,
 					negSegs,
 				};
 				pair.issues = issuesFor(pair);
 				pair.status = statusFor(pair.issues);
-				pair.rec = pair.z == null ? null : recommend(pair.target, state.hMil, state.er, state.tMil, pair.model);
+				pair.rec = pair.z == null ? null : recommend(pair.target, pair.hMil, pair.er, pair.tMil, pair.model);
 				return pair;
 			}
 
@@ -1780,7 +1827,7 @@
 						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
-					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · h=${fmt(state.hMil)} mil · εr=${state.er} · 手填叠层约 ±10–15%</div>
+					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · h=${fmt(p.hMil)} mil · εr=${p.er} · ${p.paramsSource === 'EDA叠层' ? 'EDA叠层（单层近似）' : '手填叠层约 ±10–15%'}</div>
 					<div class="issues">${issues}</div>
 					<div class="grade-note">高风险：建议改后再投 · 需关注：结合工艺/接口复核后可接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
 					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>
@@ -1824,10 +1871,12 @@
 						$('ruleGap').value = String(Math.round(rule.gap * 100) / 100);
 						state.ruleLoaded = true;
 					}
+					state.stackup = data.stackup;
+					state.boardThicknessMil = Number(data.stackup && data.stackup.totalThickness) || 63;
+					state.layerInfo = buildLayerInfo(data.stackup);
 					readParams();
 					state.segments = buildSegments(state.lines);
 					state.viaByNet = groupViasByNet(data.vias);
-					state.layerInfo = buildLayerInfo(data.stackup);
 					state.pairs = detectPairs();
 					state.selected = state.pairs.find((p) => p.status !== 'pass') || state.pairs[0] || null;
 					state.scannedAt = new Date();
@@ -1861,7 +1910,10 @@
 				const swing = Number($('swing').value);
 				const width = Number($('ruleWidth').value);
 				const gap = Number($('ruleGap').value);
-				if (!(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
+				const autoStack = $('stackSrc').value === 'eda';
+				state.stackSrc = autoStack ? 'eda' : 'manual';
+				['h', 'er', 't'].forEach((id) => { $(id).disabled = autoStack; });
+				if (!autoStack && !(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
 					throw new Error('参数必须为正数：h、εr、铜厚、等长阈值、突变阈值');
 				}
 				if (!(width >= 2 && width <= 30 && gap >= 2 && gap <= 30)) {
@@ -2211,6 +2263,14 @@
 				$('csvBtn').addEventListener('click', exportCsv);
 				$('onlyBad').addEventListener('change', renderAll);
 				$('showConfigured').addEventListener('change', renderAll);
+				$('stackSrc').addEventListener('change', () => {
+					try {
+						readParams();
+						recompute();
+					} catch (err) {
+						toast(err.message);
+					}
+				});
 				$('preset').addEventListener('change', () => {
 					const preset = $('preset').value;
 					if (preset === '2') {
@@ -2323,6 +2383,7 @@
 			async function init() {
 				state.hMm = 0.12;
 				state.tMm = 0.035;
+				state.stackSrc = 'manual';
 				state.hMil = state.hMm / 0.0254;
 				state.tMil = state.tMm / 0.0254;
 				state.er = 4.2;
