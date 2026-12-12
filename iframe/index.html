@@ -619,6 +619,18 @@
 				font-size: 9px;
 				vertical-align: 1px;
 			}
+			.stack-tag {
+				font-size: 10px;
+				color: #476a52;
+				background: #eef8f0;
+				border-radius: 5px;
+				padding: 2px 6px;
+				max-width: 155px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
 			.std-note {
 				font-size: 10px;
 				line-height: 1.5;
@@ -962,7 +974,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.1</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.2</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -985,7 +997,7 @@
 						</select>
 					</div>
 					<div class="field">
-						<label><b>叠层来源</b></label>
+						<label><b>叠层来源</b><span id="stackSummary" class="stack-tag">2层 · 微带</span></label>
 						<select id="stackSrc" class="input">
 							<option value="manual">手填参数（默认）</option>
 							<option value="eda">EDA 叠层（自动 h/εr）</option>
@@ -1383,6 +1395,8 @@
 					const belowMeta = index === copper.length - 1 ? null : diel.find((d) => d.zIndex > l.zIndex);
 					map.set(l.layerId, {
 						inner: index > 0 && index < copper.length - 1,
+						layerNo: index + 1,
+						zIndex: Number(l.zIndex) || 0,
 						name: l.layerName || l.layerType || 'Copper',
 						hMil,
 						er,
@@ -1731,6 +1745,31 @@
 				});
 			}
 
+			function refreshStackSummary() {
+				const el = $('stackSummary');
+				if (!el) return;
+				let label = '';
+				let detail = '';
+				if (state.stackSrc === 'eda' && state.layerInfo && state.layerInfo.size) {
+					const layers = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex);
+					const total = layers.length;
+					const parts = layers.map((lp) => `L${lp.layerNo} ${lp.inner ? '带状线' : '微带'}`);
+					label = `${total}层 · 逐层`;
+					detail = `${total} 层板 · ${parts.join(' / ')}`;
+				} else {
+					const total = Number($('preset').value) || 2;
+					if (total === 4) {
+						label = '4层 · 外微带/内带状';
+						detail = '4 层板 · L1/L4 微带、L2/L3 带状线（手填参数）';
+					} else {
+						label = `${total}层 · 外层微带`;
+						detail = `${total} 层板 · L1/L2 微带（手填参数）`;
+					}
+				}
+				el.textContent = label;
+				el.title = detail;
+			}
+
 			function renderAll() {
 				const pairs = visiblePairs();
 				const counts = { total: state.pairs.length, pass: 0, warn: 0, fail: 0 };
@@ -1739,6 +1778,7 @@
 				$('kPass').textContent = counts.pass;
 				$('kWarn').textContent = counts.warn;
 				$('kFail').textContent = counts.fail;
+				refreshStackSummary();
 				$('tableMeta').textContent = state.scannedAt
 					? `${state.nets.length} 个网络 · ${state.pairs.length} 对 · 阻抗基于 h=${fmt(state.hMil)}mil εr=${state.er}`
 					: '尚未扫描';
@@ -1912,6 +1952,7 @@
 					state.boardThicknessMil = Number(data.stackup && data.stackup.totalThickness) || 63;
 					state.layerInfo = buildLayerInfo(data.stackup);
 					readParams();
+					refreshStackSummary();
 					state.segments = buildSegments(state.lines);
 					state.viaByNet = groupViasByNet(data.vias);
 					state.pairs = detectPairs();
