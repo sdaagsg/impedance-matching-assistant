@@ -1089,7 +1089,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.9</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.10</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1289,6 +1289,7 @@
 				busy: false,
 				scannedAt: null,
 				highlighted: [],
+				manual: null,
 			};
 
 			const INTERFACES = [
@@ -1567,6 +1568,9 @@
 
 			function layerParams(layer) {
 				const meta = layer != null ? state.layerInfo.get(layer) : null;
+				const fallbackH = Number(state.hMil) > 0 ? Number(state.hMil) : 4.7;
+				const fallbackEr = Number(state.er) > 1 ? Number(state.er) : 4.2;
+				const fallbackT = Number(state.tMil) > 0 ? Number(state.tMil) : 1.4;
 				if ((state.stackSrc === 'eda' || state.stackSrc === 'jlc') && meta && meta.hMil > 0 && meta.er > 1) {
 					return {
 						hMil: meta.hMil,
@@ -1579,7 +1583,7 @@
 						source: state.stackSrc === 'jlc' ? ('JLC ' + (state.jlcName || '叠层')) : 'EDA叠层',
 					};
 				}
-				return { hMil: state.hMil, er: state.er, h1Mil: state.hMil, h2Mil: state.hMil, er1: state.er, er2: state.er, tMil: state.tMil, source: '手填' };
+				return { hMil: fallbackH, er: fallbackEr, h1Mil: fallbackH, h2Mil: fallbackH, er1: fallbackEr, er2: fallbackEr, tMil: fallbackT, source: '手填' };
 			}
 
 			function dominantLayer(segs) {
@@ -1938,7 +1942,11 @@
 					el.style.display = 'none';
 					return;
 				}
-				const chip = (label, h, er, extra) => `<span class="layer-chip"><b>${escapeHtml(label)}</b>${Number(h).toFixed(1)}mil · εr ${Number(er).toFixed(2)}${extra ? ' · ' + escapeHtml(extra) : ''}</span>`;
+				const chip = (label, h, er, extra) => {
+					const erVal = Number(er);
+					const erText = erVal > 1 ? erVal.toFixed(2) : '4.20*';
+					return `<span class="layer-chip"><b>${escapeHtml(label)}</b>${Number(h).toFixed(1)}mil · εr ${erText}${extra ? ' · ' + escapeHtml(extra) : ''}</span>`;
+				};
 				if (!state.layerInfo || !state.layerInfo.size) {
 					el.innerHTML = `<b>自动叠层</b><div class="layer-chips">${chip('主走线层', state.hMil || 0, state.er || 0, `t=${Number(state.tMil || 0).toFixed(1)}mil`)}</div>`;
 					el.style.display = '';
@@ -2230,9 +2238,12 @@
 					state.layerInfo = buildLayerInfo(data.stackup);
 					const firstLayer = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex)[0];
 					if (firstLayer) {
-						$('h').value = (Number(firstLayer.hMil || 0) * 0.0254).toFixed(4);
-						$('er').value = Number(firstLayer.er || 0).toFixed(3);
-						$('t').value = (Number(firstLayer.tMil || state.tMil) * 0.0254).toFixed(4);
+						const hMil = Number(firstLayer.hMil || 0);
+						const erVal = Number(firstLayer.er || 0);
+						const tMil = Number(firstLayer.tMil || state.tMil || 0);
+						$('h').value = hMil > 0 ? (hMil * 0.0254).toFixed(4) : '0.1200';
+						$('er').value = erVal > 1 ? erVal.toFixed(3) : '4.200';
+						$('t').value = tMil > 0 ? (tMil * 0.0254).toFixed(4) : '0.0350';
 					}
 					readParams();
 					refreshStackSummary();
@@ -2272,22 +2283,31 @@
 				const width = Number($('ruleWidth').value);
 				const gap = Number($('ruleGap').value);
 				const src = $('stackSrc').value;
+				if (state.stackSrc === 'manual') state.manual = { h: $('h').value, er: $('er').value, t: $('t').value };
 				state.stackSrc = (src === 'eda' || src === 'jlc') ? src : 'manual';
 				if (state.stackSrc === 'jlc') applyJlcStack(false);
+				if (state.stackSrc !== 'manual') {
+					if (!(Number($('h').value) > 0)) $('h').value = '0.1200';
+					if (!(Number($('er').value) > 1)) $('er').value = '4.200';
+					if (!(Number($('t').value) > 0)) $('t').value = '0.0350';
+				}
 				const autoStack = state.stackSrc !== 'manual';
 				setStackInputsLocked(autoStack);
 				updateStackDetail();
+				const h2 = Number($('h').value);
+				const er2 = Number($('er').value);
+				const t2 = Number($('t').value);
 				if (!autoStack && !(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
 					throw new Error('参数必须为正数：h、εr、铜厚、等长阈值、突变阈值');
 				}
 				if (!(width >= 2 && width <= 30 && gap >= 2 && gap <= 30)) {
 					throw new Error('规则线宽/间距需在 2–30 mil 之间');
 				}
-				state.hMil = (h / 0.0254);
-				state.tMil = (t / 0.0254);
-				state.hMm = h;
-				state.er = er;
-				state.tMm = t;
+				state.hMil = ((autoStack ? h2 : h) / 0.0254);
+				state.tMil = ((autoStack ? t2 : t) / 0.0254);
+				state.hMm = autoStack ? h2 : h;
+				state.er = autoStack ? er2 : er;
+				state.tMm = autoStack ? t2 : t;
 				state.tol = tol;
 				state.swingTol = swing;
 				state.ruleWidth = width;
@@ -2629,6 +2649,12 @@
 				$('showConfigured').addEventListener('change', renderAll);
 				$('stackSrc').addEventListener('change', () => {
 					const src = $('stackSrc').value;
+					if (state.stackSrc === 'manual') state.manual = { h: $('h').value, er: $('er').value, t: $('t').value };
+					if (src === 'manual' && state.manual) {
+						$('h').value = state.manual.h;
+						$('er').value = state.manual.er;
+						$('t').value = state.manual.t;
+					}
 					if (src === 'eda' && state.stackSrc !== 'eda') {
 						state.layerInfo = null;
 						state.stackup = null;
@@ -2775,6 +2801,7 @@
 				state.hMil = state.hMm / 0.0254;
 				state.tMil = state.tMm / 0.0254;
 				state.er = 4.2;
+				state.manual = { h: '0.1200', er: '4.200', t: '0.0350' };
 				state.tol = 5;
 				state.swingTol = 2;
 				state.segments = new Map();
