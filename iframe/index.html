@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>差分对合规官</title>
+		<style>
+			:root {
+				--bg: #f3f5f7;
+				--panel: #ffffff;
+				--ink: #16202a;
+				--muted: #6b7a88;
+				--line: #e3e8ec;
+				--soft: #f7f9fa;
+				--brand: #0f766e;
+				--brand-soft: #e6f4f1;
+				--pass: #15803d;
+				--pass-soft: #e9f7ee;
+				--warn: #b45309;
+				--warn-soft: #fff4e5;
+				--fail: #b42318;
+				--fail-soft: #fdecea;
+				--blue: #2563eb;
+				--shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.05);
+				--radius: 12px;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				height: 100%;
+			}
+			body {
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					13px/1.5 -apple-system,
+					BlinkMacSystemFont,
+					'Segoe UI',
+					'Microsoft YaHei',
+					'PingFang SC',
+					sans-serif;
+				overflow: hidden;
+			}
+			button,
+			input,
+			select {
+				font: inherit;
+			}
+			button {
+				cursor: pointer;
+			}
+			.app {
+				height: 100vh;
+				display: flex;
+				flex-direction: column;
+				padding: 16px 18px 14px;
+				gap: 12px;
+			}
+			.topbar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: var(--radius);
+				padding: 12px 16px;
+				box-shadow: var(--shadow);
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				min-width: 0;
+			}
+			.mark {
+				width: 38px;
+				height: 38px;
+				border-radius: 11px;
+				background: linear-gradient(145deg, #0f766e, #115e59);
+				color: #fff;
+				display: grid;
+				place-items: center;
+				font-weight: 800;
+				letter-spacing: 0.5px;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+			}
+			.brand h1 {
+				font-size: 17px;
+				margin: 0;
+				line-height: 1.25;
+				letter-spacing: 0.2px;
+			}
+			.brand p {
+				margin: 2px 0 0;
+				color: var(--muted);
+				font-size: 11.5px;
+			}
+			.top-right {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				flex-shrink: 0;
+			}
+			.status {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				font-size: 12px;
+				color: var(--muted);
+				white-space: nowrap;
+			}
+			.dot {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: #16a34a;
+				box-shadow: 0 0 0 3px #dcfce7;
+			}
+			.dot.busy {
+				background: #d97706;
+				box-shadow: 0 0 0 3px #fef3c7;
+				animation: pulse 1s infinite;
+			}
+			@keyframes pulse {
+				50% {
+					opacity: 0.45;
+				}
+			}
+			.btn {
+				border: 1px solid var(--line);
+				background: var(--panel);
+				color: var(--ink);
+				border-radius: 8px;
+				padding: 7px 12px;
+				font-weight: 600;
+				transition: 0.15s ease;
+				white-space: nowrap;
+			}
+			.btn:hover {
+				border-color: #c8d2da;
+				background: #fbfcfd;
+			}
+			.btn.primary {
+				background: var(--brand);
+				border-color: var(--brand);
+				color: #fff;
+			}
+			.btn.primary:hover {
+				background: #0d665f;
+			}
+			.btn.ghost {
+				background: transparent;
+			}
+			.btn:disabled {
+				opacity: 0.48;
+				cursor: not-allowed;
+			}
+			.btn.small {
+				padding: 4px 8px;
+				font-size: 11.5px;
+				border-radius: 6px;
+			}
+			.layout {
+				flex: 1;
+				min-height: 0;
+				display: grid;
+				grid-template-columns: 252px minmax(390px, 1fr) 314px;
+				gap: 12px;
+			}
+			.panel {
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: var(--radius);
+				box-shadow: var(--shadow);
+				min-height: 0;
+			}
+			.config {
+				padding: 14px;
+				overflow: auto;
+			}
+			.panel-title {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				font-size: 12px;
+				font-weight: 700;
+				color: #35424e;
+				letter-spacing: 0.3px;
+				text-transform: uppercase;
+			}
+			.panel-title span:last-child {
+				color: var(--muted);
+				font-weight: 500;
+				text-transform: none;
+				letter-spacing: 0;
+			}
+			.field {
+				margin-top: 10px;
+			}
+			.field label {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				font-size: 11.5px;
+				color: var(--muted);
+				margin-bottom: 4px;
+			}
+			.field label b {
+				color: var(--ink);
+				font-weight: 600;
+			}
+			.input {
+				width: 100%;
+				height: 32px;
+				border: 1px solid var(--line);
+				border-radius: 7px;
+				padding: 0 9px;
+				background: #fff;
+				color: var(--ink);
+				outline: none;
+				transition: 0.15s;
+			}
+			.input:focus {
+				border-color: var(--brand);
+				box-shadow: 0 0 0 3px var(--brand-soft);
+			}
+			.row2 {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+			}
+			.hint {
+				margin: 10px 0 0;
+				font-size: 11px;
+				line-height: 1.55;
+				color: var(--muted);
+				background: var(--soft);
+				border: 1px dashed var(--line);
+				border-radius: 8px;
+				padding: 8px 9px;
+			}
+			.divider {
+				height: 1px;
+				background: var(--line);
+				margin: 14px 0;
+			}
+			.check {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				font-size: 12px;
+				color: #3c4a56;
+				margin-top: 9px;
+				cursor: pointer;
+				user-select: none;
+			}
+			.check input {
+				accent-color: var(--brand);
+				width: 14px;
+				height: 14px;
+			}
+			.legend {
+				margin-top: 14px;
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				font-size: 11px;
+				color: var(--muted);
+			}
+			.legend i {
+				display: inline-block;
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+				margin-right: 6px;
+			}
+			.workspace {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				min-height: 0;
+			}
+			.kpis {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 10px;
+			}
+			.kpi {
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				padding: 9px 11px;
+				box-shadow: var(--shadow);
+			}
+			.kpi b {
+				display: block;
+				font-size: 21px;
+				line-height: 1.2;
+				letter-spacing: -0.3px;
+			}
+			.kpi span {
+				font-size: 11px;
+				color: var(--muted);
+			}
+			.kpi.pass b {
+				color: var(--pass);
+			}
+			.kpi.warn b {
+				color: var(--warn);
+			}
+			.kpi.fail b {
+				color: var(--fail);
+			}
+			.table-panel {
+				flex: 1;
+				min-height: 0;
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+			}
+			.table-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				padding: 11px 13px;
+				border-bottom: 1px solid var(--line);
+			}
+			.table-head .meta {
+				font-size: 11px;
+				color: var(--muted);
+			}
+			.table-wrap {
+				flex: 1;
+				overflow: auto;
+			}
+			table {
+				width: 100%;
+				border-collapse: separate;
+				border-spacing: 0;
+				font-size: 12px;
+			}
+			thead th {
+				position: sticky;
+				top: 0;
+				z-index: 1;
+				background: #f8fafb;
+				color: var(--muted);
+				font-size: 10.5px;
+				font-weight: 700;
+				text-align: left;
+				letter-spacing: 0.4px;
+				padding: 8px 10px;
+				border-bottom: 1px solid var(--line);
+				white-space: nowrap;
+			}
+			tbody td {
+				padding: 9px 10px;
+				border-bottom: 1px solid #eef1f4;
+				vertical-align: middle;
+				white-space: nowrap;
+			}
+			tbody tr {
+				cursor: pointer;
+				transition: background 0.12s;
+			}
+			tbody tr:hover {
+				background: #f8fbfb;
+			}
+			tbody tr.selected {
+				background: #eef7f5;
+				box-shadow: inset 3px 0 0 var(--brand);
+			}
+			tbody tr:last-child td {
+				border-bottom: 0;
+			}
+			.pair-name {
+				font-weight: 700;
+				letter-spacing: 0.1px;
+			}
+			.sub {
+				display: block;
+				font-size: 10px;
+				color: var(--muted);
+				font-weight: 400;
+				margin-top: 1px;
+			}
+			.badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 4px;
+				border-radius: 999px;
+				padding: 2px 7px;
+				font-size: 10.5px;
+				font-weight: 700;
+				line-height: 1.6;
+				white-space: nowrap;
+			}
+			.badge.pass {
+				color: var(--pass);
+				background: var(--pass-soft);
+			}
+			.badge.warn {
+				color: var(--warn);
+				background: var(--warn-soft);
+			}
+			.badge.fail {
+				color: var(--fail);
+				background: var(--fail-soft);
+			}
+			.badge.neutral {
+				color: #475569;
+				background: #eef2f5;
+			}
+			.mono {
+				font-variant-numeric: tabular-nums;
+				font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+				font-size: 11.5px;
+			}
+			.good {
+				color: var(--pass);
+			}
+			.bad {
+				color: var(--fail);
+			}
+			.warnc {
+				color: var(--warn);
+			}
+			.actions {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				padding: 8px 10px;
+				box-shadow: var(--shadow);
+			}
+			.actions .left,
+			.actions .right {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				flex-wrap: wrap;
+			}
+			.actions .note {
+				font-size: 11px;
+				color: var(--muted);
+			}
+			.detail {
+				padding: 14px;
+				overflow: auto;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+			.detail-empty {
+				color: var(--muted);
+				font-size: 12px;
+				display: grid;
+				place-items: center;
+				text-align: center;
+				min-height: 240px;
+				border: 1px dashed var(--line);
+				border-radius: 10px;
+				padding: 18px;
+				line-height: 1.8;
+			}
+			.detail-top {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 8px;
+			}
+			.detail-top h2 {
+				font-size: 16px;
+				margin: 0;
+				line-height: 1.3;
+				overflow-wrap: anywhere;
+			}
+			.detail-top .nets {
+				font-size: 10.5px;
+				color: var(--muted);
+				margin-top: 3px;
+				overflow-wrap: anywhere;
+			}
+			.gauge-wrap {
+				position: relative;
+				display: grid;
+				place-items: center;
+				padding: 4px 0 0;
+			}
+			.gauge {
+				width: 168px;
+				height: 94px;
+				position: relative;
+			}
+			.gauge svg {
+				width: 100%;
+				height: 100%;
+				overflow: visible;
+			}
+			.gauge .value {
+				position: absolute;
+				inset: 8px 0 auto;
+				text-align: center;
+			}
+			.gauge .value b {
+				font-size: 25px;
+				letter-spacing: -0.6px;
+				line-height: 1;
+			}
+			.gauge .value span {
+				font-size: 10.5px;
+				color: var(--muted);
+				display: block;
+				margin-top: 3px;
+			}
+			.target-row {
+				display: flex;
+				justify-content: center;
+				gap: 14px;
+				font-size: 11px;
+				color: var(--muted);
+				margin-top: 1px;
+			}
+			.target-row b {
+				color: var(--ink);
+			}
+			.metrics {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 7px;
+			}
+			.metric {
+				background: var(--soft);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				padding: 7px 9px;
+			}
+			.metric span {
+				display: block;
+				font-size: 10px;
+				color: var(--muted);
+			}
+			.metric b {
+				font-size: 13px;
+				font-variant-numeric: tabular-nums;
+			}
+			.issues {
+				display: flex;
+				flex-direction: column;
+				gap: 5px;
+			}
+			.issue {
+				display: flex;
+				gap: 7px;
+				font-size: 11px;
+				line-height: 1.5;
+				border-radius: 7px;
+				padding: 6px 8px;
+			}
+			.issue.error {
+				color: #7a271a;
+				background: var(--fail-soft);
+			}
+			.issue.warning {
+				color: #7a3e00;
+				background: var(--warn-soft);
+			}
+			.issue.pass {
+				color: #14532d;
+				background: var(--pass-soft);
+			}
+			.rec {
+				border: 1px solid #cfe8e2;
+				background: linear-gradient(180deg, #f4fbf9, #eef8f5);
+				border-radius: 9px;
+				padding: 9px 10px;
+				font-size: 11.5px;
+				line-height: 1.6;
+			}
+			.rec b {
+				color: var(--brand);
+			}
+			.detail-actions {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 7px;
+				margin-top: auto;
+			}
+			.toast {
+				position: fixed;
+				left: 50%;
+				bottom: 24px;
+				transform: translate(-50%, 18px);
+				background: #132a27;
+				color: #fff;
+				border-radius: 9px;
+				padding: 9px 14px;
+				font-size: 12px;
+				opacity: 0;
+				pointer-events: none;
+				transition: 0.22s ease;
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+				max-width: 80vw;
+				text-align: center;
+				z-index: 30;
+			}
+			.toast.show {
+				opacity: 1;
+				transform: translate(-50%, 0);
+			}
+			.modal-mask {
+				position: fixed;
+				inset: 0;
+				background: rgba(15, 23, 42, 0.36);
+				display: none;
+				place-items: center;
+				z-index: 40;
+				backdrop-filter: blur(2px);
+			}
+			.modal-mask.show {
+				display: grid;
+			}
+			.modal {
+				width: min(430px, 90vw);
+				background: #fff;
+				border-radius: 14px;
+				padding: 18px;
+				box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+			}
+			.modal h3 {
+				margin: 0 0 8px;
+				font-size: 15px;
+			}
+			.modal p {
+				margin: 0;
+				color: var(--muted);
+				font-size: 12px;
+				line-height: 1.7;
+				white-space: pre-line;
+			}
+			.modal .modal-actions {
+				display: flex;
+				justify-content: flex-end;
+				gap: 8px;
+				margin-top: 16px;
+			}
+			.empty {
+				display: grid;
+				place-items: center;
+				height: 100%;
+				min-height: 220px;
+				color: var(--muted);
+				text-align: center;
+				padding: 24px;
+				font-size: 12px;
+				line-height: 1.9;
+			}
+			.empty b {
+				display: block;
+				color: var(--ink);
+				font-size: 14px;
+				margin-bottom: 2px;
+			}
+			.loading {
+				display: inline-block;
+				width: 12px;
+				height: 12px;
+				border: 2px solid #cbd5e1;
+				border-top-color: var(--brand);
+				border-radius: 50%;
+				animation: spin 0.7s linear infinite;
+				vertical-align: -2px;
+				margin-right: 5px;
+			}
+			@keyframes spin {
+				to {
+					transform: rotate(360deg);
+				}
+			}
+			@media (max-width: 1120px) {
+				.layout {
+					grid-template-columns: 230px minmax(360px, 1fr) 290px;
+				}
+				.kpi b {
+					font-size: 19px;
+				}
+			}
+			@media (max-width: 980px) {
+				.layout {
+					grid-template-columns: 230px minmax(0, 1fr);
+					grid-template-rows: minmax(0, 1fr) auto;
+				}
+				.detail {
+					grid-column: 1 / -1;
+					max-height: 250px;
+				}
+				.gauge-wrap {
+					display: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="app">
+			<header class="topbar">
+				<div class="brand">
+					<div class="mark">DP</div>
+					<div>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.0.3</span></h1>
+						<p>自动识别 · 阻抗估算 · 长度差 · 间距一致性 · 一键建对</p>
+					</div>
+				</div>
+				<div class="top-right">
+					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
+					<button id="rescanBtn" class="btn primary">重新扫描</button>
+				</div>
+			</header>
+
+			<main class="layout">
+				<aside class="panel config">
+					<div class="panel-title"><span>检查参数</span><span>FR4 表层</span></div>
+
+					<div class="field">
+						<label><b>叠层预设</b></label>
+						<select id="preset" class="input">
+							<option value="2">2 层 · 1.6mm</option>
+							<option value="4">4 层 · 1.6mm</option>
+							<option value="custom">自定义</option>
+						</select>
+					</div>
+
+					<div class="row2">
+						<div class="field">
+							<label><b>介质厚度 h</b><span>mm</span></label>
+							<input id="h" class="input" type="number" min="0.02" max="3" step="0.01" value="0.12" />
+						</div>
+						<div class="field">
+							<label><b>介电常数 εr</b></label>
+							<input id="er" class="input" type="number" min="2" max="10" step="0.1" value="4.2" />
+						</div>
+					</div>
+
+					<div class="row2">
+						<div class="field">
+							<label><b>铜厚 t</b><span>mm</span></label>
+							<input id="t" class="input" type="number" min="0.005" max="0.2" step="0.005" value="0.035" />
+						</div>
+						<div class="field">
+							<label><b>等长阈值</b><span>mil</span></label>
+							<input id="tol" class="input" type="number" min="0.1" max="100" step="0.5" value="5" />
+						</div>
+					</div>
+
+					<div class="field">
+						<label><b>间距突变阈值</b><span>mil</span></label>
+						<input id="swing" class="input" type="number" min="0.5" max="50" step="0.5" value="2" />
+					</div>
+
+					<div class="divider"></div>
+					<div class="panel-title"><span>显示</span></div>
+					<label class="check"><input id="onlyBad" type="checkbox" />只看异常项</label>
+					<label class="check"><input id="showConfigured" type="checkbox" checked />显示已配置差分对</label>
+
+					<p class="hint">
+						阻抗按 IPC-2141 微带线 + 边耦合修正估算，用于前期筛查；投产前请用场求解器复核。
+					</p>
+
+					<div class="legend">
+						<div><i style="background: #16a34a"></i>通过：长度差 / 阻抗 / 间距均在阈值内</div>
+						<div><i style="background: #d97706"></i>警告：偏差接近上限或间距波动</div>
+						<div><i style="background: #dc2626"></i>错误：未布线、超差或阻抗严重偏离</div>
+					</div>
+				</aside>
+
+				<section class="workspace">
+					<div class="kpis">
+						<div class="kpi"><b id="kTotal">—</b><span>差分对</span></div>
+						<div class="kpi pass"><b id="kPass">—</b><span>通过</span></div>
+						<div class="kpi warn"><b id="kWarn">—</b><span>警告</span></div>
+						<div class="kpi fail"><b id="kFail">—</b><span>错误</span></div>
+					</div>
+
+					<div class="panel table-panel">
+						<div class="table-head">
+							<div>
+								<div class="panel-title"><span>差分对清单</span></div>
+								<div id="tableMeta" class="meta">尚未扫描</div>
+							</div>
+							<div class="meta">点击行查看详情与修改建议</div>
+						</div>
+						<div id="tableWrap" class="table-wrap">
+							<div class="empty"><div><b>尚未读取当前 PCB</b>点击右上角“重新扫描”开始检查</div></div>
+						</div>
+					</div>
+
+					<div class="actions">
+						<div class="left">
+							<button id="applyBtn" class="btn primary" disabled>写入缺失差分对</button>
+							<span id="applyNote" class="note">识别结果不会自动写入，确认后再执行</span>
+						</div>
+						<div class="right">
+							<button id="csvBtn" class="btn" disabled>导出 CSV</button>
+							<button id="copyBtn" class="btn" disabled>复制报告</button>
+						</div>
+					</div>
+				</section>
+
+				<aside id="detail" class="panel detail">
+					<div class="detail-empty">选择左侧任意差分对<br />查看阻抗、长度差与间距详情</div>
+				</aside>
+			</main>
+		</div>
+
+		<div id="toast" class="toast"></div>
+		<div id="modalMask" class="modal-mask">
+			<div class="modal">
+				<h3 id="modalTitle">确认</h3>
+				<p id="modalBody"></p>
+				<div class="modal-actions">
+					<button id="modalCancel" class="btn">取消</button>
+					<button id="modalOk" class="btn primary">确认</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			'use strict';
+
+			const $ = (id) => document.getElementById(id);
+			const state = {
+				nets: [],
+				lines: [],
+				rawPairs: [],
+				pairs: [],
+				selected: null,
+				ruleWidth: 6,
+				ruleGap: 6,
+				busy: false,
+				scannedAt: null,
+				highlighted: [],
+			};
+
+			const INTERFACES = [
+				{ re: /(^|[_\-.])(USB)([_\-.\d]|$)/i, label: 'USB 2.0 / 3.x', ohm: 90 },
+				{ re: /(^|[_\-.])(PCIE|PCIe)([_\-.\d]|$)/, label: 'PCIe', ohm: 85 },
+				{ re: /(^|[_\-.])(ETH|ENET|RJ45|MDI)([_\-.\d]|$)/i, label: '以太网', ohm: 100 },
+				{ re: /(^|[_\-.])(DDR)([_\-.\d]|$)/i, label: 'DDR', ohm: 100 },
+				{ re: /(^|[_\-.])(LVDS)([_\-.\d]|$)/i, label: 'LVDS', ohm: 100 },
+				{ re: /(^|[_\-.])(HDMI)([_\-.\d]|$)/i, label: 'HDMI', ohm: 100 },
+				{ re: /(^|[_\-.])(MIPI|CSI|DSI)([_\-.\d]|$)/i, label: 'MIPI', ohm: 100 },
+				{ re: /(^|[_\-.])(SATA)([_\-.\d]|$)/i, label: 'SATA', ohm: 100 },
+				{ re: /(^|[_\-.])(RS485|RS422|CAN)([_\-.\d]|$)/i, label: 'RS485 / CAN', ohm: 120 },
+			];
+
+			const POWER_GROUND =
+				/^(GND|AGND|DGND|PGND|EGND|SGND|GNDPWR|VCC|VDD|VSS|VBUS|VIN|VOUT|VBAT|VREF|3V3|5V|12V|24V|48V|1V8|1V2|2V5|3V0)([_\-.].*|\d.*)?$/i;
+
+			function escapeHtml(value) {
+				return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+			}
+
+			function toast(message) {
+				const el = $('toast');
+				el.textContent = message;
+				el.classList.add('show');
+				clearTimeout(toast._timer);
+				toast._timer = setTimeout(() => el.classList.remove('show'), 2800);
+			}
+
+			function setBusy(busy, text) {
+				state.busy = busy;
+				$('statusDot').classList.toggle('busy', busy);
+				$('rescanBtn').disabled = busy;
+				if (!busy) {
+					const pending = state.pairs.filter((p) => !p.existing).length;
+					$('applyBtn').disabled = pending === 0;
+				}
+				if (text) $('statusText').textContent = text;
+			}
+
+			function setStatus(text) {
+				$('statusText').textContent = text;
+			}
+
+			function confirmDialog(title, body, okText) {
+				return new Promise((resolve) => {
+					$('modalTitle').textContent = title;
+					$('modalBody').textContent = body;
+					$('modalOk').textContent = okText || '确认';
+					$('modalMask').classList.add('show');
+					const cleanup = (value) => {
+						$('modalMask').classList.remove('show');
+						$('modalOk').onclick = null;
+						$('modalCancel').onclick = null;
+						resolve(value);
+					};
+					$('modalOk').onclick = () => cleanup(true);
+					$('modalCancel').onclick = () => cleanup(false);
+				});
+			}
+
+			/* ---------- 数据读取 ---------- */
+
+			async function loadFromEda() {
+				if (!window.eda) throw new Error('未检测到 EDA 环境，请从嘉立创EDA专业版菜单打开');
+				const tasks = [eda.pcb_Net.getAllNetsName(), eda.pcb_PrimitiveLine.getAll(), eda.pcb_Drc.getAllDifferentialPairs()];
+				const [nets, lines, rawPairs] = await Promise.all(tasks);
+				let config = null;
+				if (eda.pcb_Drc.getCurrentRuleConfiguration) {
+					config = await eda.pcb_Drc.getCurrentRuleConfiguration().catch(() => null);
+				}
+				return { nets: nets || [], lines: lines || [], rawPairs: normalizePairs(rawPairs), config };
+			}
+
+			function normalizePairs(raw) {
+				if (!raw) return [];
+				const values = Array.isArray(raw) ? raw : typeof raw === 'object' ? Object.values(raw) : [];
+				return values
+					.map((item) => {
+						if (!item) return null;
+						if (Array.isArray(item)) {
+							return { name: item[0], positiveNet: item[1], negativeNet: item[2] };
+						}
+						return {
+							name: item.name || item.Name || item.pairName,
+							positiveNet: item.positiveNet || item.positive || item.posNet,
+							negativeNet: item.negativeNet || item.negative || item.negNet,
+						};
+					})
+					.filter((p) => p && p.positiveNet && p.negativeNet);
+			}
+
+			function extractRuleDefaults(config) {
+				const result = { width: 6, gap: 6 };
+				try {
+					const dp = config && config.config && config.config.Physics && config.config.Physics['Differential Pair'];
+					if (!dp) return result;
+					const first = dp[Object.keys(dp)[0]];
+					const form = first && first.form;
+					if (!form) return result;
+					const widthTable = form.strokeWidthTables && form.strokeWidthTables.data;
+					const gapTable = form.diffPairSpacingTables && form.diffPairSpacingTables.data;
+					const readTable = (table) => {
+						if (!table) return null;
+						const key = Object.keys(table)[0];
+						const row = table[key];
+						if (Array.isArray(row)) return Number(row[1]);
+						if (row && typeof row === 'object') {
+							const v = Array.isArray(row.value) ? row.value[1] : row.value;
+							if (Number.isFinite(Number(v))) return Number(v);
+						}
+						return null;
+					};
+					const w = readTable(widthTable);
+					const g = readTable(gapTable);
+					if (Number.isFinite(w) && w > 0) result.width = w;
+					if (Number.isFinite(g) && g > 0) result.gap = g;
+				} catch (err) {
+					console.warn('read rule failed', err);
+				}
+				return result;
+			}
+
+			/* ---------- 识别 ---------- */
+
+			function classifier(net) {
+				let m = /^(.+D)(\+|-)$/i.exec(net);
+				if (m) return { base: m[1], pol: m[2] === '+' ? 'P' : 'N', rule: 'D+/D-', display: m[1].replace(/[_\-.]$/, '') };
+				m = /^(.+)(\+|-)$/.exec(net);
+				if (m) return { base: m[1], pol: m[2] === '+' ? 'P' : 'N', rule: '+/-', display: m[1].replace(/[_\-.]$/, '') };
+				m = /^(.+)(_P|_N)$/i.exec(net);
+				if (m) {
+					let rule = '_P/_N';
+					if (/TX$/i.test(m[1])) rule = 'TX_P/TX_N';
+					else if (/RX$/i.test(m[1])) rule = 'RX_P/RX_N';
+					return { base: m[1], pol: m[2].toUpperCase() === '_P' ? 'P' : 'N', rule, display: m[1].replace(/[_\-.]$/, '') };
+				}
+				m = /^(.+?)(DP|DM)$/i.exec(net);
+				if (m) return { base: m[1], pol: m[2].toUpperCase() === 'DP' ? 'P' : 'N', rule: 'DP/DM', display: m[1].replace(/[_\-.]$/, '') || net };
+				return null;
+			}
+
+			function interfaceFor(name) {
+				for (const item of INTERFACES) {
+					if (item.re.test(name)) return item;
+				}
+				return { label: '通用差分', ohm: 100 };
+			}
+
+			function median(values) {
+				if (!values.length) return null;
+				const arr = values.slice().sort((a, b) => a - b);
+				const mid = Math.floor(arr.length / 2);
+				return arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+			}
+
+			function segLength(seg) {
+				return Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+			}
+
+			function buildSegments(lines) {
+				const map = new Map();
+				for (const line of lines) {
+					try {
+						const net = line.getState_Net();
+						if (!net) continue;
+						const seg = {
+							net,
+							layer: line.getState_Layer(),
+							x1: Number(line.getState_StartX()),
+							y1: Number(line.getState_StartY()),
+							x2: Number(line.getState_EndX()),
+							y2: Number(line.getState_EndY()),
+							width: Number(line.getState_LineWidth()) || 0,
+						};
+						if (![seg.x1, seg.y1, seg.x2, seg.y2].every(Number.isFinite)) continue;
+						if (!map.has(net)) map.set(net, []);
+						map.get(net).push(seg);
+					} catch (err) {
+						console.warn('line read failed', err);
+					}
+				}
+				return map;
+			}
+
+			function gapBetween(a, b) {
+				const la = segLength(a);
+				const lb = segLength(b);
+				if (la < 0.01 || lb < 0.01) return null;
+				if (a.layer !== b.layer) return null;
+				const ux = (a.x2 - a.x1) / la;
+				const uy = (a.y2 - a.y1) / la;
+				const vx = (b.x2 - b.x1) / lb;
+				const vy = (b.y2 - b.y1) / lb;
+				const cross = Math.abs(ux * vy - uy * vx);
+				if (cross > 0.26) return null; // 夹角 > 15° 不视为并行段
+				const t1 = (b.x1 - a.x1) * ux + (b.y1 - a.y1) * uy;
+				const t2 = (b.x2 - a.x1) * ux + (b.y2 - a.y1) * uy;
+				const lo = Math.max(0, Math.min(t1, t2));
+				const hi = Math.min(la, Math.max(t1, t2));
+				if (hi - lo < 1) return null;
+				const mid = (lo + hi) / 2;
+				const px = a.x1 + ux * mid;
+				const py = a.y1 + uy * mid;
+				const distance = Math.abs((px - b.x1) * -vy + (py - b.y1) * vx);
+				return distance - a.width / 2 - b.width / 2;
+			}
+
+			function measureSpacing(posSegs, negSegs) {
+				const gaps = [];
+				for (const a of posSegs) {
+					for (const b of negSegs) {
+						const gap = gapBetween(a, b);
+						if (gap != null && gap > -2) gaps.push(gap);
+					}
+				}
+				if (!gaps.length) return { min: null, max: null, typ: null, count: 0 };
+				return {
+					min: Math.min(...gaps),
+					max: Math.max(...gaps),
+					typ: median(gaps),
+					count: gaps.length,
+				};
+			}
+
+			function zSingle(h, w, t, er) {
+				const denom = 0.8 * w + t;
+				if (!(h > 0 && w > 0 && er > 1 && denom > 0)) return null;
+				const z = (87 / Math.sqrt(er + 1.41)) * Math.log((5.98 * h) / denom);
+				return Number.isFinite(z) ? z : null;
+			}
+
+			function zDiff(h, w, s, t, er) {
+				const z0 = zSingle(h, w, t, er);
+				if (z0 == null || !(s > 0) || !(h > 0)) return null;
+				return 2 * z0 * (1 - 0.48 * Math.exp((-0.96 * s) / h));
+			}
+
+			function recommend(target, h, er, t) {
+				let best = null;
+				for (let w = 4; w <= 20; w += 0.5) {
+					for (let s = 4; s <= 20; s += 0.5) {
+						const z = zDiff(h, w, s, t, er);
+						if (z == null) continue;
+						const err = Math.abs(z - target);
+						const score = err + (w < 5 ? 0.4 : 0) + (s < 5 ? 0.4 : 0);
+						if (!best || score < best.score) best = { w, s, z, err, score };
+					}
+				}
+				if (!best) return null;
+				if (best.err > target * 0.04) return null;
+				return { w: best.w, s: best.s, z: best.z };
+			}
+
+			function issuesFor(pair) {
+				const issues = [];
+				if (!pair.posSegs.length || !pair.negSegs.length) {
+					issues.push({ level: 'error', text: '存在未布线网络：无法计算真实长度差与间距。' });
+				} else {
+					if (pair.delta > pair.tol) {
+						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)} mil，超过阈值 ${fmt(pair.tol)} mil。` });
+					} else if (pair.delta > pair.tol * 0.8) {
+						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，已接近阈值 ${fmt(pair.tol)} mil。` });
+					}
+					if (pair.spacing.typ != null) {
+						const swing = pair.spacing.max - pair.spacing.min;
+						if (swing > pair.swingTol) {
+							issues.push({
+								level: 'warning',
+								text: `间距在 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)} mil 波动（Δ${fmt(swing)}），存在阻抗不连续风险。`,
+							});
+						}
+						if (pair.spacing.min < pair.ruleGap * 0.5) {
+							issues.push({ level: 'error', text: `最小间距 ${fmt(pair.spacing.min)} mil，不足规则间距的一半。` });
+						} else if (pair.spacing.min < pair.ruleGap * 0.85) {
+							issues.push({ level: 'warning', text: `最小间距 ${fmt(pair.spacing.min)} mil，小于规则间距 ${fmt(pair.ruleGap)} mil。` });
+						}
+					} else {
+						issues.push({ level: 'warning', text: '未找到并行耦合段，无法评估差分间距。' });
+					}
+				}
+				if (pair.z == null) {
+					issues.push({ level: 'warning', text: '叠层参数不足，无法估算阻抗。' });
+				} else {
+					const errPct = ((pair.z - pair.target) / pair.target) * 100;
+					if (Math.abs(errPct) > 20) {
+						issues.push({ level: 'error', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%。` });
+					} else if (Math.abs(errPct) > 10) {
+						issues.push({ level: 'warning', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%。` });
+					}
+				}
+				return issues;
+			}
+
+			function statusFor(issues) {
+				if (issues.some((i) => i.level === 'error')) return 'fail';
+				if (issues.some((i) => i.level === 'warning')) return 'warn';
+				return 'pass';
+			}
+
+			function makePair(name, pos, neg, rule, source, existing) {
+				const posSegs = state.segments.get(pos) || [];
+				const negSegs = state.segments.get(neg) || [];
+				const lenPos = posSegs.reduce((sum, s) => sum + segLength(s), 0);
+				const lenNeg = negSegs.reduce((sum, s) => sum + segLength(s), 0);
+				const delta = posSegs.length && negSegs.length ? Math.abs(lenPos - lenNeg) : null;
+				const spacing = measureSpacing(posSegs, negSegs);
+				const widths = posSegs.concat(negSegs).map((s) => s.width).filter((w) => w > 0);
+				const width = median(widths) || state.ruleWidth;
+				const iface = interfaceFor(pos + ' ' + neg + ' ' + name);
+				const sForZ = spacing.typ != null && spacing.typ > 0 ? spacing.typ : state.ruleGap;
+				const z = zDiff(state.hMil, width, sForZ, state.tMil, state.er);
+				const pair = {
+					name,
+					pos,
+					neg,
+					rule,
+					source,
+					existing: !!existing,
+					interface: iface.label,
+					target: iface.ohm,
+					width,
+					ruleGap: state.ruleGap,
+					ruleWidth: state.ruleWidth,
+					tol: state.tol,
+					swingTol: state.swingTol,
+					lenPos,
+					lenNeg,
+					delta,
+					spacing,
+					z,
+					posSegs,
+					negSegs,
+				};
+				pair.issues = issuesFor(pair);
+				pair.status = statusFor(pair.issues);
+				pair.rec = pair.z == null ? null : recommend(pair.target, state.hMil, state.er, state.tMil);
+				return pair;
+			}
+
+			function detectPairs() {
+				const buckets = new Map();
+				for (const net of state.nets) {
+					if (!net || POWER_GROUND.test(net)) continue;
+					const c = classifier(net);
+					if (!c) continue;
+					const key = c.rule + '|' + c.base.toLowerCase();
+					if (!buckets.has(key)) buckets.set(key, { pos: null, neg: null, rule: c.rule, display: c.display });
+					const bucket = buckets.get(key);
+					bucket[c.pol === 'P' ? 'pos' : 'neg'] = net;
+				}
+				const existingKeys = new Set();
+				for (const p of state.rawPairs) {
+					existingKeys.add(p.positiveNet + '\u0000' + p.negativeNet);
+				}
+				const covered = new Set();
+				for (const p of state.rawPairs) {
+					covered.add(p.positiveNet);
+					covered.add(p.negativeNet);
+				}
+				const out = [];
+				for (const p of state.rawPairs) {
+					const name = p.name || p.positiveNet.replace(/(_P|\+|-)$/i, '');
+					out.push(makePair(name, p.positiveNet, p.negativeNet, '已配置', 'existing', true));
+				}
+				const seen = new Set();
+				for (const bucket of buckets.values()) {
+					if (!bucket.pos || !bucket.neg || bucket.pos === bucket.neg) continue;
+					const key = bucket.pos + '\u0000' + bucket.neg;
+					if (seen.has(key) || covered.has(bucket.pos) || covered.has(bucket.neg)) continue;
+					seen.add(key);
+					const base = (bucket.display || bucket.pos).replace(/[_\-.]$/, '');
+					const name = uniqueName(base, out);
+					out.push(makePair(name, bucket.pos, bucket.neg, bucket.rule, 'detected', false));
+				}
+				out.sort((a, b) => {
+					const rank = { fail: 0, warn: 1, pass: 2 };
+					return rank[a.status] - rank[b.status] || a.name.localeCompare(b.name, 'zh-CN');
+				});
+				return out;
+			}
+
+			function uniqueName(base, pairs) {
+				let name = base || 'DIFF';
+				let n = 2;
+				const used = new Set(pairs.map((p) => p.name));
+				while (used.has(name)) name = base + '_' + n++;
+				return name;
+			}
+
+			/* ---------- 渲染 ---------- */
+
+			function fmt(value) {
+				if (value == null || !Number.isFinite(Number(value))) return '—';
+				const n = Number(value);
+				return Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(1);
+			}
+
+			function spacingLabel(pair) {
+				const s = pair.spacing || {};
+				if (s.typ == null) return '—';
+				if (s.max != null && s.min != null && s.max - s.min > 0.2) {
+					return `${fmt(s.min)}–${fmt(s.max)} mil`;
+				}
+				return `${fmt(s.typ)} mil`;
+			}
+
+			function statusBadge(status) {
+				const map = { pass: ['通过', 'pass'], warn: ['警告', 'warn'], fail: ['错误', 'fail'] };
+				const item = map[status] || ['—', 'neutral'];
+				return `<span class="badge ${item[1]}">${item[0]}</span>`;
+			}
+
+			function visiblePairs() {
+				return state.pairs.filter((p) => {
+					if (!$('showConfigured').checked && p.existing) return false;
+					if ($('onlyBad').checked && p.status === 'pass') return false;
+					return true;
+				});
+			}
+
+			function renderAll() {
+				const pairs = visiblePairs();
+				const counts = { total: state.pairs.length, pass: 0, warn: 0, fail: 0 };
+				for (const p of state.pairs) counts[p.status] += 1;
+				$('kTotal').textContent = counts.total;
+				$('kPass').textContent = counts.pass;
+				$('kWarn').textContent = counts.warn;
+				$('kFail').textContent = counts.fail;
+				$('tableMeta').textContent = state.scannedAt
+					? `${state.nets.length} 个网络 · ${state.pairs.length} 对 · 阻抗基于 h=${fmt(state.hMil)}mil εr=${state.er}`
+					: '尚未扫描';
+				renderTable(pairs);
+				const pending = state.pairs.filter((p) => !p.existing).length;
+				$('applyBtn').disabled = pending === 0 || state.busy;
+				$('applyBtn').textContent = pending ? `写入缺失差分对 (${pending})` : '差分对已齐全';
+				$('applyNote').textContent = pending ? '识别结果不会自动写入，确认后再执行' : '所有识别结果均已存在于工程中';
+				$('csvBtn').disabled = !state.pairs.length;
+				$('copyBtn').disabled = !state.pairs.length;
+				renderDetail();
+			}
+
+			function renderTable(pairs) {
+				if (!pairs.length) {
+					$('tableWrap').innerHTML = `<div class="empty"><div><b>没有可显示的差分对</b>${
+						state.pairs.length ? '当前筛选条件下没有结果，试试取消“只看异常项”' : '请确认当前 PCB 已布线，或网络命名符合 _P/_N、+/-、DP/DM 等规则'
+					}</div></div>`;
+					return;
+				}
+				const rows = pairs
+					.map((p, index) => {
+						const selected = state.selected && state.selected.name === p.name && state.selected.pos === p.pos;
+						const deltaClass = p.delta == null ? '' : p.delta > p.tol ? 'bad' : p.delta > p.tol * 0.8 ? 'warnc' : 'good';
+						const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
+						const impClass = impErr == null ? '' : Math.abs(impErr) > 20 ? 'bad' : Math.abs(impErr) > 10 ? 'warnc' : 'good';
+						return `<tr data-index="${index}" class="${selected ? 'selected' : ''}">
+							<td><span class="pair-name">${escapeHtml(p.name)}</span><span class="sub">${escapeHtml(p.rule)}${p.existing ? ' · 已写入' : ' · 待写入'}</span></td>
+							<td>${escapeHtml(p.interface)}</td>
+							<td class="mono">${p.target} Ω</td>
+							<td class="mono ${impClass}">${p.z == null ? '—' : p.z.toFixed(1)} Ω</td>
+							<td class="mono ${impClass}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</td>
+							<td class="mono ${deltaClass}">${p.delta == null ? '—' : fmt(p.delta) + ' mil'}</td>
+							<td class="mono">${spacingLabel(p)}</td>
+							<td>${statusBadge(p.status)}</td>
+						</tr>`;
+					})
+					.join('');
+				$('tableWrap').innerHTML = `<table><thead><tr><th>差分对 / 匹配</th><th>接口</th><th>目标</th><th>估算</th><th>偏差</th><th>长度差</th><th>间距</th><th>状态</th></tr></thead><tbody>${rows}</tbody></table>`;
+				$('tableWrap')
+					.querySelectorAll('tbody tr')
+					.forEach((tr) =>
+						tr.addEventListener('click', () => {
+							const pair = pairs[Number(tr.dataset.index)];
+							state.selected = pair;
+							renderAll();
+						}),
+					);
+			}
+
+			function gaugeSvg(pair) {
+				const max = Math.max(pair.target * 1.6, 160);
+				const pct = Math.max(0, Math.min(1, (pair.z || 0) / max));
+				const color = pair.status === 'fail' ? '#b42318' : pair.status === 'warn' ? '#b45309' : '#0f766e';
+				const arc = Math.PI * 50;
+				return `<svg viewBox="0 0 120 66" aria-hidden="true">
+					<path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#e8edf1" stroke-width="9" stroke-linecap="round"/>
+					<path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"
+						stroke-dasharray="${(pct * arc).toFixed(1)} 999"/>
+					<line x1="60" y1="60" x2="60" y2="18" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 3" transform="rotate(${(pct * 180 - 90).toFixed(1)} 60 60)"/>
+				</svg>`;
+			}
+
+			function renderDetail() {
+				const p = state.selected;
+				if (!p) {
+					$('detail').innerHTML = `<div class="detail-empty">选择左侧任意差分对<br />查看阻抗、长度差与间距详情</div>`;
+					return;
+				}
+				const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
+				const issues = p.issues.length
+					? p.issues.map((i) => `<div class="issue ${i.level}">${i.level === 'error' ? '✕' : i.level === 'warning' ? '!' : '✓'} ${escapeHtml(i.text)}</div>`).join('')
+					: `<div class="issue pass">✓ 长度差、阻抗与间距均在阈值内。</div>`;
+				let rec;
+				if (p.rec && (p.status !== 'pass' || Math.abs(p.rec.w - p.width) > 0.4)) {
+					rec = `<div class="rec">建议组合 <b>${p.rec.w.toFixed(1)} / ${p.rec.s.toFixed(1)} mil</b>（线宽 / 间距）<br/>预估 ${p.rec.z.toFixed(1)} Ω · 更接近 ${p.target} Ω 目标</div>`;
+				} else if (p.z != null && Math.abs(impErr) > 10) {
+					rec = `<div class="rec">在 4–12 mil 工艺窗口内难以达到 <b>${p.target} Ω</b>。<br/>建议调整介质厚度 h、叠层，或与板厂确认阻抗目标。</div>`;
+				} else {
+					rec = `<div class="rec">当前线宽 <b>${fmt(p.width)} mil</b>、间距 <b>${fmt(p.ruleGap)} mil</b> 已接近目标，保持即可。</div>`;
+				}
+				$('detail').innerHTML = `
+					<div class="detail-top">
+						<div><h2>${escapeHtml(p.name)}</h2><div class="nets">+ ${escapeHtml(p.pos)}<br/>− ${escapeHtml(p.neg)}</div></div>
+						${statusBadge(p.status)}
+					</div>
+					<div class="gauge-wrap">
+						<div class="gauge">
+							${gaugeSvg(p)}
+							<div class="value"><b>${p.z == null ? '—' : p.z.toFixed(1)}</b><span>估算差分阻抗 Ω</span></div>
+						</div>
+					</div>
+					<div class="target-row"><span>目标 <b>${p.target} Ω</b></span><span>偏差 <b class="${impErr == null ? '' : Math.abs(impErr) > 10 ? 'warnc' : 'good'}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</b></span></div>
+					<div class="metrics">
+						<div class="metric"><span>长度差 / 阈值</span><b>${p.delta == null ? '—' : fmt(p.delta)} / ${fmt(p.tol)} mil</b></div>
+						<div class="metric"><span>线宽（实测中位）</span><b>${fmt(p.width)} mil</b></div>
+						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
+						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
+					</div>
+					<div class="issues">${issues}</div>
+					${rec}
+					<div class="detail-actions">
+						<button class="btn small" data-highlight="pos">定位正网络</button>
+						<button class="btn small" data-highlight="neg">定位负网络</button>
+					</div>`;
+				$('detail')
+					.querySelectorAll('[data-highlight]')
+					.forEach((btn) =>
+						btn.addEventListener('click', async () => {
+							const net = btn.dataset.highlight === 'pos' ? p.pos : p.neg;
+							try {
+								if (eda.pcb_Net.unhighlightNet) {
+									for (const old of state.highlighted) await eda.pcb_Net.unhighlightNet(old).catch(() => {});
+								}
+								await eda.pcb_Net.highlightNet(net);
+								state.highlighted = [net];
+								toast('已在画布中高亮 ' + net);
+							} catch (err) {
+								toast('高亮失败：' + err.message);
+							}
+						}),
+					);
+			}
+
+			/* ---------- 动作 ---------- */
+
+			async function scan() {
+				if (state.busy) return;
+				setBusy(true, '正在读取当前 PCB…');
+				try {
+					const data = await loadFromEda();
+					state.nets = data.nets;
+					state.lines = data.lines;
+					state.rawPairs = data.rawPairs;
+					const rule = extractRuleDefaults(data.config);
+					state.ruleWidth = rule.width;
+					state.ruleGap = rule.gap;
+					state.segments = buildSegments(state.lines);
+					state.pairs = detectPairs();
+					state.selected = state.pairs.find((p) => p.status !== 'pass') || state.pairs[0] || null;
+					state.scannedAt = new Date();
+					renderAll();
+					setStatus(`已扫描 ${state.nets.length} 个网络 · ${state.pairs.length} 对`);
+					if (!state.pairs.length) toast('未发现差分对：请检查网络命名或先布线');
+				} catch (err) {
+					console.error(err);
+					setStatus('扫描失败');
+					$('tableWrap').innerHTML = `<div class="empty"><div><b>读取 PCB 失败</b>${escapeHtml(err.message || err)}</div></div>`;
+					toast('扫描失败：' + (err.message || err));
+				} finally {
+					setBusy(false);
+				}
+			}
+
+			function recompute() {
+				if (!state.segments || !state.pairs.length) return;
+				const selectedKey = state.selected ? state.selected.pos + '\u0000' + state.selected.neg : null;
+				state.pairs = detectPairs();
+				state.selected = state.pairs.find((p) => p.pos + '\u0000' + p.neg === selectedKey) || state.pairs[0] || null;
+				renderAll();
+				setStatus(`参数已更新 · ${state.pairs.length} 对`);
+			}
+
+			function readParams() {
+				const h = Number($('h').value);
+				const er = Number($('er').value);
+				const t = Number($('t').value);
+				const tol = Number($('tol').value);
+				const swing = Number($('swing').value);
+				if (!(h > 0 && er > 1 && t > 0 && tol > 0 && swing > 0)) {
+					throw new Error('参数必须为正数：h、εr、铜厚、等长阈值、突变阈值');
+				}
+				state.hMil = (h / 0.0254);
+				state.tMil = (t / 0.0254);
+				state.hMm = h;
+				state.er = er;
+				state.tMm = t;
+				state.tol = tol;
+				state.swingTol = swing;
+			}
+
+			async function applyPairs() {
+				const pending = state.pairs.filter((p) => !p.existing);
+				if (!pending.length) return;
+				if (!eda.pcb_Drc.createDifferentialPair) {
+					toast('当前版本不支持创建差分对 API');
+					return;
+				}
+				const names = pending.slice(0, 8).map((p) => `· ${p.name}  (${p.pos} / ${p.neg})`);
+				const ok = await confirmDialog(
+					`写入 ${pending.length} 对差分对？`,
+					`将在当前 PCB 中创建以下差分对，并保存工程：\n${names.join('\n')}${pending.length > 8 ? '\n…' : ''}\n\n不会修改线宽/间距规则。`,
+					'写入并保存',
+				);
+				if (!ok) return;
+				setBusy(true, '正在写入差分对…');
+				let success = 0;
+				const failed = [];
+				for (const pair of pending) {
+					try {
+						const created = await eda.pcb_Drc.createDifferentialPair(pair.name, pair.pos, pair.neg);
+						if (created === false) throw new Error('接口返回失败');
+						success += 1;
+					} catch (err) {
+						failed.push(pair.name + ': ' + (err.message || err));
+					}
+				}
+				if (success && eda.pcb_Document && eda.pcb_Document.save) {
+					await eda.pcb_Document.save().catch((err) => failed.push('保存失败: ' + err.message));
+				}
+				setBusy(false, `已写入 ${success} 对`);
+				toast(`写入完成：成功 ${success} 对${failed.length ? '，失败 ' + failed.length + ' 对' : ''}`);
+				await scan();
+			}
+
+			function reportText() {
+				const lines = [
+					'差分对合规报告',
+					'生成时间：' + new Date().toLocaleString('zh-CN'),
+					`叠层：h=${fmt(state.hMm)}mm, εr=${state.er}, t=${fmt(state.tMm)}mm；等长阈值=${fmt(state.tol)}mil；间距突变阈值=${fmt(state.swingTol)}mil`,
+					'',
+				];
+				for (const p of state.pairs) {
+					const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
+					lines.push(
+						`[${p.status.toUpperCase()}] ${p.name}  ${p.pos} / ${p.neg}`,
+						`  接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
+						`  长度差 ${p.delta == null ? '—' : fmt(p.delta) + 'mil'} / 阈值 ${fmt(p.tol)}mil · 间距 ${p.spacing.typ == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max) + 'mil'}`,
+					);
+					for (const issue of p.issues) lines.push(`  - ${issue.text}`);
+					if (p.rec) lines.push(`  建议：线宽 ${p.rec.w.toFixed(1)}mil / 间距 ${p.rec.s.toFixed(1)}mil，预估 ${p.rec.z.toFixed(1)}Ω`);
+				}
+				return lines.join('\n');
+			}
+
+			async function copyReport() {
+				const text = reportText();
+				try {
+					await navigator.clipboard.writeText(text);
+					toast('报告已复制到剪贴板');
+				} catch (err) {
+					const ta = document.createElement('textarea');
+					ta.value = text;
+					document.body.appendChild(ta);
+					ta.select();
+					document.execCommand('copy');
+					ta.remove();
+					toast('报告已复制');
+				}
+			}
+
+			function exportCsv() {
+				const rows = [['差分对', '正网络', '负网络', '接口', '目标阻抗', '估算阻抗', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题']];
+				for (const p of state.pairs) {
+					const impErr = p.z == null ? '' : (((p.z - p.target) / p.target) * 100).toFixed(2);
+					rows.push([
+						p.name,
+						p.pos,
+						p.neg,
+						p.interface,
+						p.target,
+						p.z == null ? '' : p.z.toFixed(2),
+						impErr,
+						p.delta == null ? '' : p.delta.toFixed(2),
+						p.spacing.min == null ? '' : p.spacing.min.toFixed(2),
+						p.spacing.max == null ? '' : p.spacing.max.toFixed(2),
+						p.status,
+						p.issues.map((i) => i.text).join(' | '),
+					]);
+				}
+				const csv = '\ufeff' + rows.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+				const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+				const a = document.createElement('a');
+				a.href = URL.createObjectURL(blob);
+				a.download = 'diffpair-compliance.csv';
+				a.click();
+				setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+				toast('CSV 已导出');
+			}
+
+			function bind() {
+				$('rescanBtn').addEventListener('click', scan);
+				$('applyBtn').addEventListener('click', applyPairs);
+				$('copyBtn').addEventListener('click', copyReport);
+				$('csvBtn').addEventListener('click', exportCsv);
+				$('onlyBad').addEventListener('change', renderAll);
+				$('showConfigured').addEventListener('change', renderAll);
+				$('preset').addEventListener('change', () => {
+					const preset = $('preset').value;
+					if (preset === '2') {
+						$('h').value = '0.12';
+						$('er').value = '4.2';
+					} else if (preset === '4') {
+						$('h').value = '0.10';
+						$('er').value = '4.3';
+					}
+					try {
+						readParams();
+						recompute();
+					} catch (err) {
+						toast(err.message);
+					}
+				});
+				for (const id of ['h', 'er', 't', 'tol', 'swing']) {
+					$(id).addEventListener('change', () => {
+						$('preset').value = 'custom';
+						try {
+							readParams();
+							recompute();
+						} catch (err) {
+							toast(err.message);
+						}
+					});
+				}
+			}
+
+			/* ---------- 演示数据（浏览器直接打开时） ---------- */
+
+			function mockEda() {
+				const L = (net, layer, x1, y1, x2, y2, width) => ({
+					getState_Net: () => net,
+					getState_Layer: () => layer,
+					getState_StartX: () => x1,
+					getState_StartY: () => y1,
+					getState_EndX: () => x2,
+					getState_EndY: () => y2,
+					getState_LineWidth: () => width || 6,
+				});
+				const nets = ['USB_DP', 'USB_DM', 'USB3_TX_P', 'USB3_TX_N', 'USB3_RX_P', 'USB3_RX_N', 'ETH_TX_P', 'ETH_TX_N', 'ETH_RX_P', 'ETH_RX_N', 'RS485_P', 'RS485_N', 'DDR_CLK_P', 'DDR_CLK_N', 'PCIE_TX_P', 'PCIE_TX_N', 'CAN_H', 'CAN_L', 'GND', 'VCC'];
+				const lines = [
+					L('USB_DP', 1, 1000, 1000, 1600, 1000),
+					L('USB_DM', 1, 1000, 1012, 1600, 1012),
+					L('USB3_TX_P', 1, 1000, 1100, 1600, 1100),
+					L('USB3_TX_N', 1, 1000, 1112, 1580, 1112),
+					L('USB3_RX_P', 1, 1000, 1200, 1600, 1200),
+					L('USB3_RX_N', 1, 1000, 1212, 1600, 1212),
+					L('ETH_TX_P', 1, 1000, 1300, 1800, 1300),
+					L('ETH_TX_N', 1, 1000, 1312, 1800, 1312),
+					L('ETH_RX_P', 1, 1000, 1400, 1800, 1400),
+					L('ETH_RX_N', 1, 1000, 1412, 1800, 1412),
+					L('RS485_P', 1, 1000, 1500, 1500, 1500),
+					L('RS485_N', 1, 1000, 1512, 1500, 1512),
+					L('DDR_CLK_P', 1, 1000, 1600, 1600, 1600),
+					L('DDR_CLK_N', 1, 1000, 1612, 1600, 1612),
+					L('PCIE_TX_P', 1, 1000, 1700, 1500, 1700),
+					L('PCIE_TX_N', 1, 1000, 1712, 1500, 1712),
+					L('CAN_H', 1, 1000, 1800, 1400, 1800),
+					L('CAN_L', 1, 1000, 1812, 1400, 1812),
+				];
+				const pairs = [{ name: 'USB', positiveNet: 'USB_DP', negativeNet: 'USB_DM' }];
+				return {
+					pcb_Net: {
+						getAllNetsName: async () => nets,
+						highlightNet: async () => true,
+						unhighlightNet: async () => true,
+					},
+					pcb_PrimitiveLine: { getAll: async () => lines },
+					pcb_Drc: {
+						getAllDifferentialPairs: async () => pairs,
+						createDifferentialPair: async (name, pos, neg) => {
+							pairs.push({ name, positiveNet: pos, negativeNet: neg });
+						},
+						getCurrentRuleConfiguration: async () => ({
+							name: '演示规则',
+							config: { Physics: { 'Differential Pair': { Default: { form: { strokeWidthTables: { data: { 1: [5, 6, 100] } }, diffPairSpacingTables: { data: { 1: [5, 6] } } } } } } },
+						}),
+					},
+					pcb_Document: { save: async () => true },
+				};
+			}
+
+			async function init() {
+				state.hMm = 0.12;
+				state.tMm = 0.035;
+				state.hMil = state.hMm / 0.0254;
+				state.tMil = state.tMm / 0.0254;
+				state.er = 4.2;
+				state.tol = 5;
+				state.swingTol = 2;
+				state.segments = new Map();
+				bind();
+				if (!window.eda) window.eda = mockEda();
+				try {
+					readParams();
+				} catch (err) {
+					/* 使用默认值 */
+				}
+				await scan();
+			}
+
+			init();
+		</script>
+	</body>
+</html>
