@@ -5,7 +5,7 @@
 
 ## 0. 录制准备（不录）
 
-- 安装 `dist/diffpair-inspector_v1.0.3.eext`，重启 EDA。
+- 安装 `dist/diffpair-inspector_v1.0.5.eext`，重启 EDA。
 - 打开 `tests/cases/case1_usb_clean/case1_usb_clean.eprj3`，展开 `Board1 → main`。
 - 确认三套用例位于 `tests/cases/`，CSV 输出目录可写。
 - 录屏软件分辨率 1080p，鼠标移动放慢。
@@ -85,7 +85,7 @@
 - RS485 行：间距 `6.0–14.0 mil`，阻抗 104.7Ω，目标 120Ω，偏差 −12.8% → 警告。
 - PCIE_TX：+12.8% → 警告；USB 通过。
 - 点 RS485，展示问题清单：“间距在 6.0–14.0mil 波动，存在阻抗不连续风险”。
-- 点“导出 CSV”，打开文件展示列。
+- 点“导出报告”，展示保存的文本；再点“导出 CSV”，打开文件展示列。
 
 **旁白**：
 
@@ -108,7 +108,7 @@
 
 - 项目名：差分对合规官 · DiffPair Inspector
 - 仓库：【填写】
-- 安装包：`dist/diffpair-inspector_v1.0.3.eext`
+- 安装包：`dist/diffpair-inspector_v1.0.5.eext`
 - 许可：MIT
 
 ## 录制清单
