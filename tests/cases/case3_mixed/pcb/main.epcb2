@@ -1,0 +1,25 @@
+{"type":"DOCHEAD","ticket":1,"id":""}||{"docType":"PCB","client":"1f0f511a4641034c","uuid":"81ace96648894616","updateTime":1797051137687,"version":"1797051137687"}|
+{"type":"CANVAS","ticket":2,"id":"CANVAS"}||{"originX":0,"originY":0,"unit":"mm","gridXSize":10,"gridYSize":10,"snapXSize":1,"snapYSize":1,"altSnapXSize":0.1,"altSnapYSize":0.1,"gridType":"NONE","multiGridType":"NONE","multiGridRatio":10,"highlightValue":0.5,"layerBrightness":"NORMAL"}|
+{"type":"META","ticket":3,"id":"META"}||{"board":"4d9c1f0a7b3e5a82","parent":"","title":"Main PCB","source":"","zIndex":null,"folder":""}|
+{"type":"NET","ticket":4,"id":"[\"NET\",\"CAN_H\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":5,"id":"[\"NET\",\"CAN_L\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":6,"id":"[\"NET\",\"GND\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":7,"id":"[\"NET\",\"PCIE_TX_N\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":8,"id":"[\"NET\",\"PCIE_TX_P\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":9,"id":"[\"NET\",\"RS485_N\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":10,"id":"[\"NET\",\"RS485_P\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":11,"id":"[\"NET\",\"USB_DM\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":12,"id":"[\"NET\",\"USB_DP\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"NET","ticket":13,"id":"[\"NET\",\"VBUS\"]"}||{"netType":null,"specialColor":null,"retLine":false,"differentialName":null,"isPositiveNet":false,"equalLengthGroupName":null}|
+{"type":"LINE","ticket":14,"id":"0000000000000001"}||{"partitionId":"","groupId":0,"netName":"RS485_P","layerId":1,"startX":0,"startY":0,"endX":700,"endY":0,"width":6,"locked":false,"zIndex":0}|
+{"type":"LINE","ticket":15,"id":"0000000000000002"}||{"partitionId":"","groupId":0,"netName":"RS485_N","layerId":1,"startX":0,"startY":12,"endX":700,"endY":12,"width":6,"locked":false,"zIndex":0}|
+{"type":"LINE","ticket":16,"id":"0000000000000003"}||{"partitionId":"","groupId":0,"netName":"RS485_P","layerId":1,"startX":700,"startY":0,"endX":800,"endY":0,"width":6,"locked":false,"zIndex":0}|
+{"type":"LINE","ticket":17,"id":"0000000000000004"}||{"partitionId":"","groupId":0,"netName":"RS485_N","layerId":1,"startX":700,"startY":20,"endX":800,"endY":20,"width":6,"locked":false,"zIndex":0}|
+{"type":"LINE","ticket":18,"id":"0000000000000011"}||{"partitionId":"","groupId":0,"netName":"USB_DP","layerId":1,"startX":0,"startY":60,"endX":500,"endY":60,"width":6,"locked":false,"zIndex":1}|
+{"type":"LINE","ticket":19,"id":"0000000000000012"}||{"partitionId":"","groupId":0,"netName":"USB_DM","layerId":1,"startX":0,"startY":72,"endX":500,"endY":72,"width":6,"locked":false,"zIndex":1}|
+{"type":"LINE","ticket":20,"id":"0000000000000021"}||{"partitionId":"","groupId":0,"netName":"PCIE_TX_P","layerId":1,"startX":0,"startY":120,"endX":600,"endY":120,"width":6,"locked":false,"zIndex":2}|
+{"type":"LINE","ticket":21,"id":"0000000000000022"}||{"partitionId":"","groupId":0,"netName":"PCIE_TX_N","layerId":1,"startX":0,"startY":132,"endX":600,"endY":132,"width":6,"locked":false,"zIndex":2}|
+{"type":"LINE","ticket":22,"id":"0000000000000031"}||{"partitionId":"","groupId":0,"netName":"CAN_H","layerId":1,"startX":0,"startY":180,"endX":400,"endY":180,"width":6,"locked":false,"zIndex":3}|
+{"type":"LINE","ticket":23,"id":"0000000000000032"}||{"partitionId":"","groupId":0,"netName":"CAN_L","layerId":1,"startX":0,"startY":192,"endX":400,"endY":192,"width":6,"locked":false,"zIndex":3}|
+{"type":"LINE","ticket":24,"id":"0000000000000041"}||{"partitionId":"","groupId":0,"netName":"GND","layerId":1,"startX":0,"startY":300,"endX":200,"endY":300,"width":6,"locked":false,"zIndex":4}|
+{"type":"LINE","ticket":25,"id":"0000000000000042"}||{"partitionId":"","groupId":0,"netName":"VBUS","layerId":1,"startX":0,"startY":320,"endX":200,"endY":320,"width":6,"locked":false,"zIndex":4}|
