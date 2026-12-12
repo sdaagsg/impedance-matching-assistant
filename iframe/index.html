@@ -953,6 +953,64 @@
 					font-size: 19px;
 				}
 			}
+			.imp-modal {
+				width: min(560px, 94vw);
+			}
+			.imp-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+			}
+			.imp-head h3 {
+				margin: 0;
+			}
+			.imp-close {
+				border: 0;
+				background: transparent;
+				color: #94a3b8;
+				font-size: 18px;
+				cursor: pointer;
+				line-height: 1;
+			}
+			.imp-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+				margin-top: 10px;
+			}
+			.imp-card {
+				border: 1px solid #e2e8f0;
+				border-radius: 10px;
+				padding: 9px 10px;
+				background: #f8fafc;
+			}
+			.imp-card b {
+				display: block;
+				font-size: 12px;
+				margin-bottom: 3px;
+			}
+			.imp-card p {
+				margin: 0;
+				font-size: 10.5px;
+				line-height: 1.55;
+				white-space: normal;
+			}
+			.imp-card .dir {
+				font-size: 11px;
+				font-weight: 600;
+				color: #0f766e;
+			}
+			.imp-note {
+				margin-top: 10px;
+				padding: 7px 9px;
+				border-radius: 8px;
+				background: #fffbeb;
+				border: 1px solid #fde68a;
+				font-size: 10.5px;
+				line-height: 1.55;
+				color: #92400e;
+			}
+
 			@media (max-width: 980px) {
 				.layout {
 					grid-template-columns: 230px minmax(0, 1fr);
@@ -974,12 +1032,13 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.3</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.4</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
 				<div class="top-right">
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
+					<button id="impBtn" class="btn">阻抗建议</button>
 					<button id="rescanBtn" class="btn primary">重新扫描</button>
 				</div>
 			</header>
@@ -1112,6 +1171,35 @@
 					<button id="modalCancel" class="btn">取消</button>
 					<button id="modalOk" class="btn primary">确认</button>
 				</div>
+			</div>
+		</div>
+
+		<div id="impMask" class="modal-mask">
+			<div class="modal imp-modal">
+				<div class="imp-head">
+					<h3>阻抗怎么调？先看这 4 个旋钮</h3>
+					<button id="impClose" class="imp-close" aria-label="关闭">×</button>
+				</div>
+				<div class="imp-grid">
+					<div class="imp-card">
+						<b>1. 叠层高度 h（影响最大）</b>
+						<p><span class="dir">h ↑ 阻抗 ↑ ｜ h ↓ 阻抗 ↓</span><br/>先看走线到参考平面的实际介质厚度，能改叠层优先改叠层。</p>
+					</div>
+					<div class="imp-card">
+						<b>2. 线宽 w（第二敏感）</b>
+						<p><span class="dir">w ↓ 阻抗 ↑ ｜ w ↑ 阻抗 ↓</span><br/>外层最常用；内层本来偏低时，加宽只会更低。</p>
+					</div>
+					<div class="imp-card">
+						<b>3. 间距 s（最后微调）</b>
+						<p><span class="dir">s ↑ 阻抗 ↑ ｜ s ↓ 阻抗 ↓</span><br/>间距从 6 拉到 12mil 通常只涨几欧，别指望它救大偏差。</p>
+					</div>
+					<div class="imp-card">
+						<b>4. 换层 / 改叠层</b>
+						<p><span class="dir">内层偏低 → 走外层 / 加 GND / 改 6 层</span><br/>4 层板内层离参考面太近时，硬拉线宽往往不可制造。</p>
+					</div>
+				</div>
+				<div class="imp-note">先确认模型是微带还是带状线；目标 ±10% 通常可接受。插件是筛查，投产以板厂叠层和阻抗测试条为准。</div>
+				<div class="modal-actions"><button id="impOk" class="btn primary">知道了</button></div>
 			</div>
 		</div>
 
@@ -2484,6 +2572,17 @@
 			}
 
 			init();
-		</script>
+		
+			const impMask = $('impMask');
+			const openImp = () => impMask.classList.add('show');
+			const closeImp = () => impMask.classList.remove('show');
+			$('impBtn').addEventListener('click', openImp);
+			$('impClose').addEventListener('click', closeImp);
+			$('impOk').addEventListener('click', closeImp);
+			impMask.addEventListener('click', (event) => {
+				if (event.target === impMask) closeImp();
+			});
+
+	</script>
 	</body>
 </html>
