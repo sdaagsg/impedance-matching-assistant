@@ -61,7 +61,7 @@
 
 1. 打开嘉立创EDA专业版，打开任意 PCB 文档。
 2. 顶部菜单 **高级 → 扩展管理器(E)...**。
-3. 点击 **导入**，选择 `dist/diffpair-inspector_v1.2.0.eext`。
+3. 点击 **导入**，选择 `dist/diffpair-inspector_v1.2.1.eext`。
 4. 导入成功即启用；重启 EDA 后可在顶部 **高级 → 差分对合规 → 打开合规仪表盘** 打开。
 5. 若菜单未出现，确认当前打开的是 **PCB 文档**（不是开始页）。
 
@@ -132,7 +132,7 @@ docs/                    验收表、申报文案、演示脚本、开发记录
 python build.py
 ```
 
-生成 `dist/diffpair-inspector_v1.2.0.eext`。
+生成 `dist/diffpair-inspector_v1.2.1.eext`。
 
 调试技巧：浏览器直接打开 `iframe/index.html` 会注入 `mockEda()` 演示数据，无需 EDA 即可查看 UI；真实 EDA 中则走 `eda.*` API。
 

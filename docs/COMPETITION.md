@@ -47,7 +47,7 @@
 ## 三、可复现性
 
 - 环境：Windows 10/11 + 嘉立创EDA专业版 4.1.128。
-- 安装：`高级 → 扩展管理器 → 导入 dist/diffpair-inspector_v1.2.0.eext`。
+- 安装：`高级 → 扩展管理器 → 导入 dist/diffpair-inspector_v1.2.1.eext`。
 - 用例：`tests/cases/` 下 4 套 `.eprj3`，步骤与预期见 `tests/README.md`。
 - 校验：4 份 `pcb/main.epcb2` 通过官方 `validate-source.js`，0 error / 0 warning。
 - 真实打开：4 套工程均已在 4.1.128 中打开并显示走线。
