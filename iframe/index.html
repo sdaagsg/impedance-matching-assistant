@@ -962,7 +962,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.3</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.4</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1105,6 +1105,7 @@
 				rawPairs: [],
 				vias: [],
 				viaByNet: new Map(),
+				layerInfo: new Map(),
 				boardThicknessMil: 63,
 				pairs: [],
 				selected: null,
@@ -1199,7 +1200,11 @@
 				if (eda.pcb_Drc.getCurrentRuleConfiguration) {
 					config = await eda.pcb_Drc.getCurrentRuleConfiguration().catch(() => null);
 				}
-				return { nets: nets || [], lines: lines || [], rawPairs: normalizePairs(rawPairs), vias: vias || [], config };
+				let stackup = null;
+				if (eda.pcb_Layer && eda.pcb_Layer.getStackup) {
+					stackup = await eda.pcb_Layer.getStackup().catch(() => null);
+				}
+				return { nets: nets || [], lines: lines || [], rawPairs: normalizePairs(rawPairs), vias: vias || [], config, stackup };
 			}
 
 			function normalizePairs(raw) {
@@ -1341,6 +1346,34 @@
 				return map;
 			}
 
+			function buildLayerInfo(stackup) {
+				const map = new Map();
+				const copper = ((stackup && stackup.layers) || [])
+					.filter((l) => l.kind === 'copper')
+					.slice()
+					.sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+				copper.forEach((l, index) => {
+					map.set(l.layerId, {
+						inner: index > 0 && index < copper.length - 1,
+						name: l.layerName || l.layerType || 'Copper',
+					});
+				});
+				return map;
+			}
+
+			function dominantLayer(segs) {
+				const weight = new Map();
+				for (const seg of segs || []) {
+					const len = segLength(seg);
+					weight.set(seg.layer, (weight.get(seg.layer) || 0) + len);
+				}
+				let best = null;
+				for (const [layer, len] of weight) {
+					if (!best || len > best.len) best = { layer, len };
+				}
+				return best ? best.layer : null;
+			}
+
 			function gapBetween(a, b) {
 				const la = segLength(a);
 				const lb = segLength(b);
@@ -1388,17 +1421,25 @@
 				return Number.isFinite(z) ? z : null;
 			}
 
-			function zDiff(h, w, s, t, er) {
-				const z0 = zSingle(h, w, t, er);
+			function zDiff(h, w, s, t, er, model) {
+				let z0;
+				if (model === 'stripline') {
+					const b = 2 * h;
+					const denom = 0.67 * Math.PI * w * (0.8 + t / w);
+					if (!(b > 0 && w > 0 && er > 1 && denom > 0)) return null;
+					z0 = (60 / Math.sqrt(er)) * Math.log((4 * b) / denom);
+				} else {
+					z0 = zSingle(h, w, t, er);
+				}
 				if (z0 == null || !(s > 0) || !(h > 0)) return null;
 				return 2 * z0 * (1 - 0.48 * Math.exp((-0.96 * s) / h));
 			}
 
-			function recommend(target, h, er, t) {
+			function recommend(target, h, er, t, model) {
 				let best = null;
 				for (let w = 4; w <= 20; w += 0.5) {
 					for (let s = 4; s <= 20; s += 0.5) {
-						const z = zDiff(h, w, s, t, er);
+						const z = zDiff(h, w, s, t, er, model);
 						if (z == null) continue;
 						const err = Math.abs(z - target);
 						const score = err + (w < 5 ? 0.4 : 0) + (s < 5 ? 0.4 : 0);
@@ -1475,7 +1516,11 @@
 				const width = median(widths) || state.ruleWidth;
 				const iface = interfaceFor(pos + ' ' + neg + ' ' + name);
 				const sForZ = spacing.typ != null && spacing.typ > 0 ? spacing.typ : state.ruleGap;
-				const z = zDiff(state.hMil, width, sForZ, state.tMil, state.er);
+				const layer = dominantLayer(posSegs.concat(negSegs));
+				const layerMeta = layer != null ? state.layerInfo.get(layer) : null;
+				const model = layerMeta ? (layerMeta.inner ? 'stripline' : 'microstrip') : (layer === 1 || layer === 2 ? 'microstrip' : 'stripline');
+				const modelLabel = model === 'stripline' ? '内层带状线' : '表层微带';
+				const z = zDiff(state.hMil, width, sForZ, state.tMil, state.er, model);
 				const pair = {
 					name,
 					pos,
@@ -1485,6 +1530,10 @@
 					existing: !!existing,
 					interface: iface.label,
 					group: iface.group,
+					layer,
+					layerName: layerMeta ? layerMeta.name : (layer === 1 || layer === 2 ? '表层' : '内层'),
+					model,
+					modelLabel,
 					standard: iface.standard,
 					target: iface.ohm,
 					width,
@@ -1508,7 +1557,7 @@
 				};
 				pair.issues = issuesFor(pair);
 				pair.status = statusFor(pair.issues);
-				pair.rec = pair.z == null ? null : recommend(pair.target, state.hMil, state.er, state.tMil);
+				pair.rec = pair.z == null ? null : recommend(pair.target, state.hMil, state.er, state.tMil, pair.model);
 				return pair;
 			}
 
@@ -1683,7 +1732,7 @@
 					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；需关注＝超出建议值，但可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
 				];
 				if (impErr != null) {
-					parts.push('阻抗用 IPC-2141 微带线 + 边耦合修正估算，模型本身约有 ±10% 不确定度。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。');
+					parts.push(`阻抗用${p.model === 'stripline' ? '带状线（b=2h 近似）' : 'IPC-2141 微带线'} + 边耦合修正估算，模型本身约有 ±10–15% 不确定度；内层叠层不对称时误差更大。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。`);
 				}
 				if (p.delta != null) {
 					parts.push(`长度差 = 铜线逐段 + 过孔×板厚(按 1.6mm 通孔估算)：P 铜线 ${fmt(p.copperLenPos)} + ${p.viaCountPos}×63 mil，N 铜线 ${fmt(p.copperLenNeg)} + ${p.viaCountNeg}×63 mil；阈值是建议值，速率越高越应收紧。`);
@@ -1731,7 +1780,7 @@
 						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
-					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}</div>
+					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · h=${fmt(state.hMil)} mil · εr=${state.er} · 手填叠层约 ±10–15%</div>
 					<div class="issues">${issues}</div>
 					<div class="grade-note">高风险：建议改后再投 · 需关注：结合工艺/接口复核后可接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
 					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>
@@ -1778,6 +1827,7 @@
 					readParams();
 					state.segments = buildSegments(state.lines);
 					state.viaByNet = groupViasByNet(data.vias);
+					state.layerInfo = buildLayerInfo(data.stackup);
 					state.pairs = detectPairs();
 					state.selected = state.pairs.find((p) => p.status !== 'pass') || state.pairs[0] || null;
 					state.scannedAt = new Date();
