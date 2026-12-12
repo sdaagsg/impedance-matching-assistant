@@ -1873,8 +1873,13 @@
 			function updateStackDetail() {
 				const el = $('stackDetail');
 				if (!el) return;
-				if (state.stackSrc === 'manual' || !state.layerInfo || !state.layerInfo.size) {
+				if (state.stackSrc === 'manual') {
 					el.style.display = 'none';
+					return;
+				}
+				if (!state.layerInfo || !state.layerInfo.size) {
+					el.textContent = `自动叠层：h=${Number(state.hMil || 0).toFixed(1)}mil · εr=${Number(state.er || 0).toFixed(2)} · t=${Number(state.tMil || 0).toFixed(1)}mil（未读到分层，按主走线层估算）`;
+					el.style.display = '';
 					return;
 				}
 				const layers = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex);
