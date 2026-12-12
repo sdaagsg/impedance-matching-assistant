@@ -298,6 +298,63 @@
 				width: 14px;
 				height: 14px;
 			}
+			.stack-note {
+				margin: 2px 0 4px;
+				padding: 6px 8px;
+				border-radius: 6px;
+				background: #f8fafc;
+				border: 1px dashed #cbd5e1;
+				font-size: 10px;
+				line-height: 1.45;
+				color: #475569;
+			}
+			.stack-note b {
+				display: block;
+				font-size: 10.5px;
+				color: #0f172a;
+				margin-bottom: 1px;
+			}
+			.stack-note span {
+				display: block;
+				color: #475569;
+			}
+			.stack-detail {
+				margin: 0 0 4px;
+				padding: 6px 8px;
+				border-radius: 6px;
+				background: #f1f5f9;
+				border: 1px solid #e2e8f0;
+				font-size: 9.5px;
+				line-height: 1.4;
+				color: #475569;
+			}
+			.stack-detail > b {
+				display: block;
+				font-size: 10px;
+				color: #0f172a;
+				margin-bottom: 3px;
+			}
+			.layer-chips {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 4px;
+			}
+			.layer-chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 3px;
+				padding: 2px 5px;
+				border-radius: 4px;
+				background: #fff;
+				border: 1px solid #dbe4ee;
+				font-size: 9px;
+				color: #334155;
+				white-space: nowrap;
+			}
+			.layer-chip b {
+				font-weight: 600;
+				color: #0f172a;
+			}
 			.legend {
 				margin-top: 14px;
 				display: flex;
@@ -1032,7 +1089,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.8</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.9</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1845,29 +1902,33 @@
 
 
 			const JLC_NOTES = {
-				'JLC04161H-7628': '7628 通用 4 层：成本低、交期快，普通数字/电源/一般高速首选。',
-				'JLC04161H-3313': '3313 薄介质 4 层：L1-L2 更近，适合 USB 90Ω、常规差分。',
-				'JLC04161H-3313A': '3313A 4 层：官方常见“方案一”，介质略厚，通用高速。',
-				'JLC06161H-3313': '3313 常用 6 层：3313+2116 混压，适合多层参考/更多布线。',
+				'JLC04161H-7628': { title: '7628 · 通用 4 层', desc: '成本低、交期快，普通数字/电源/一般高速首选。' },
+				'JLC04161H-3313': { title: '3313 · 薄介质 4 层', desc: 'L1-L2 更近，适合 USB 90Ω、常规差分。' },
+				'JLC04161H-3313A': { title: '3313A · 4 层', desc: '官方常见“方案一”，介质略厚，通用高速。' },
+				'JLC06161H-3313': { title: '3313 · 常用 6 层', desc: '3313+2116 混压，适合多层参考/更多布线。' },
 			};
 
-			function updateStackNote() {
+			function setStackNote(title, desc) {
 				const el = $('stackNote');
 				if (!el) return;
+				el.innerHTML = `<b>${escapeHtml(title)}</b><span>${escapeHtml(desc)}</span>`;
+				el.style.display = '';
+			}
+
+			function updateStackNote() {
 				const src = $('stackSrc').value;
 				if (src === 'manual') {
-					el.textContent = '手填：按板厂实际叠层填 h/εr/t；不确定时优先选 JLC 常用叠层。';
-					el.style.display = '';
+					setStackNote('手填参数', '按板厂实际叠层填 h/εr/t；不确定时优先选 JLC 常用叠层。');
 					return;
 				}
 				if (src === 'eda') {
-					el.textContent = 'EDA：按当前 PCB 的物理叠层自动读取；读不到时回退手填。';
-					el.style.display = '';
+					setStackNote('EDA 自动叠层', '按当前 PCB 的物理叠层逐层读取；读不到时回退主走线层估算。');
 					return;
 				}
 				const stack = selectedJlcStack();
-				el.textContent = stack ? (JLC_NOTES[stack.name] || '非主推叠层：按同一公式估算，建议用嘉立创阻抗神器复核，或切手填按实测叠层调整。') : '';
-				el.style.display = '';
+				const info = stack ? JLC_NOTES[stack.name] : null;
+				if (info) setStackNote(info.title, info.desc);
+				else setStackNote('非主推叠层', '按同一公式估算；建议用嘉立创阻抗神器复核，或切手填按实测叠层调整。');
 			}
 
 			function updateStackDetail() {
@@ -1877,14 +1938,15 @@
 					el.style.display = 'none';
 					return;
 				}
+				const chip = (label, h, er, extra) => `<span class="layer-chip"><b>${escapeHtml(label)}</b>${Number(h).toFixed(1)}mil · εr ${Number(er).toFixed(2)}${extra ? ' · ' + escapeHtml(extra) : ''}</span>`;
 				if (!state.layerInfo || !state.layerInfo.size) {
-					el.textContent = `自动叠层：h=${Number(state.hMil || 0).toFixed(1)}mil · εr=${Number(state.er || 0).toFixed(2)} · t=${Number(state.tMil || 0).toFixed(1)}mil（未读到分层，按主走线层估算）`;
+					el.innerHTML = `<b>自动叠层</b><div class="layer-chips">${chip('主走线层', state.hMil || 0, state.er || 0, `t=${Number(state.tMil || 0).toFixed(1)}mil`)}</div>`;
 					el.style.display = '';
 					return;
 				}
 				const layers = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex);
-				const parts = layers.map((lp) => `L${lp.layerNo}${lp.inner ? '内' : '外'} h=${Number(lp.hMil || 0).toFixed(1)}mil εr=${Number(lp.er || 0).toFixed(2)}`);
-				el.textContent = '自动叠层：' + parts.join(' · ');
+				const chips = layers.map((lp) => chip(`L${lp.layerNo}${lp.inner ? '内' : '外'}`, lp.hMil || 0, lp.er || 0)).join('');
+				el.innerHTML = `<b>自动叠层 · 逐层参数</b><div class="layer-chips">${chips}</div>`;
 				el.style.display = '';
 			}
 
