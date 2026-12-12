@@ -1032,7 +1032,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.5</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.6</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1850,7 +1850,11 @@
 			function populateJlcStacks() {
 				const sel = $('jlcStack');
 				if (!sel) return;
-				sel.innerHTML = JLC_STACKUPS.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · ${s.layerCount} 层 · ${s.thicknessMm}mm</option>`).join('');
+				const common = ['JLC04161H-7628', 'JLC04161H-3313', 'JLC04161H-3313A', 'JLC06161H-3313'];
+				const opt = (s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · ${s.layerCount} 层 · ${s.thicknessMm}mm</option>`;
+				const main = JLC_STACKUPS.filter((s) => common.includes(s.name));
+				const rest = JLC_STACKUPS.filter((s) => !common.includes(s.name));
+				sel.innerHTML = `<optgroup label="常用推荐（已校准）">${main.map(opt).join('')}</optgroup><optgroup label="其他叠层（未单独校准，误差略大）">${rest.map(opt).join('')}</optgroup>`;
 			}
 
 			function buildJlcLayerInfo(stack) {
