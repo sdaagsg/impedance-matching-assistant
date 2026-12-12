@@ -16,7 +16,7 @@ var edaEsbuildExportName = (() => {
 
 	function aboutDiffPairInspector() {
 		eda.sys_Dialog.showInformationMessage(
-			'差分对合规官 v1.2.2\n识别 · 阻抗 · 长度差 · 回流路径 · 规则写入\n\n识别只是入口，合规才是目的。',
+			'差分对合规官 v1.2.3\n识别 · 阻抗 · 长度差 · 规则写入\n\n识别只是入口，合规才是目的。',
 			'关于差分对合规官',
 		);
 	}

@@ -9,7 +9,7 @@
 
 | 编号 | 验收项 | 验收标准 | 结果 | 证据 |
 | --- | --- | --- | --- | --- |
-| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.2.2.eext` 实测导入；菜单「高级 → 差分对合规」 |
+| F-01 | 扩展安装 | 扩展管理器导入 `.eext` 成功，菜单出现 | 通过 | `dist/diffpair-inspector_v1.2.3.eext` 实测导入；菜单「高级 → 差分对合规」 |
 | F-02 | 读取当前工程 | 不选文件，直接读取当前打开的 PCB | 通过 | 读取 `pcb_Net.getAllNetsName` / `pcb_PrimitiveLine.getAll` / `pcb_Drc.getAllDifferentialPairs` |
 | F-03 | 差分对识别 | 覆盖 `_P/_N`、`P/N`、`+/-`、`DP/DM`、`TX_P/TX_N`、`RX_P/RX_N`、`D+/D-` | 通过 | `case1` 识别 USB/DP-DM 与 USB3 TX/RX；`case2` ETH；`case3` RS485/PCIE；另在真实「蓝桥14」工程验证 `TXP/TXN`、`RXP/RXN` 识别为 TX/RX 两对 |
 | F-04 | 电源地排除 | `GND/VCC/VBUS/3V3...` 不参与配对 | 通过 | `case1` 中 VCC/GND 未配对；`case3` 中 VBUS/GND 未配对 |
@@ -17,7 +17,7 @@
 | F-06 | 阻抗估算 | 根据 h/εr/t/w/s 估算差分阻抗 | 通过 | case3：h=0.12mm、w=6mil、s=6mil → 95.8Ω |
 | F-07 | 阻抗判级 | 偏差 >±10% 需关注，>±25% 高风险 | 通过 | case3 RS485 −12.8% 需关注；case2 −4.2% 通过 |
 | F-08 | 线宽/间距建议 | 给出可执行的 w/s 组合与预估阻抗 | 通过 | case1 建议 8.5/18.0mil → 89.9Ω；case2 建议 6.0/7.5mil → 99.9Ω |
-| F-09 | 长度差检查 | 逐段求和，默认阈值 5mil；超过阈值需关注，超过 2 倍判高风险 | 通过 | case2 ETH_TX 25.0mil → 高风险；case1 0.0mil → 通过 |
+| F-09 | 长度差检查 | 铜线逐段 + 过孔×1.6mm 估算，默认阈值 5mil；超过阈值需关注，超过 2 倍判高风险 | 通过 | case2 ETH_TX 25.0mil → 高风险；case1 0.0mil → 通过；表格/详情标注“含过孔”及 P/N 过孔数 |
 | F-10 | 间距一致性 | 统计 min/typ/max，突变/过窄告警 | 通过 | case3 RS485 6.0–14.0mil → 需关注 |
 | F-11 | 未布线检查 | 识别到差分对但无走线时告警 | 通过 | 空 PCB 显示 0 对；无走线网络标记“未布线” |
 | F-12 | 一键写入 | 只创建缺失差分对，逐对报告成功/失败 | 通过 | case1 写入 3 对成功；`NET.differentialName` 落盘 |
@@ -50,7 +50,7 @@
 
 | 编号 | 交付物 | 状态 | 位置/说明 |
 | --- | --- | --- | --- |
-| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.2.2.eext` |
+| D-01 | 可安装扩展 | 完成 | `dist/diffpair-inspector_v1.2.3.eext` |
 | D-02 | 源码 | 完成 | `extension.json`、`dist/index.js`、`iframe/index.html` |
 | D-03 | 中文 README | 完成 | `README.md` |
 | D-04 | 目标验收表 | 完成 | 本文件 |

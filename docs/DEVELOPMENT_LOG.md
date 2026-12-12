@@ -77,13 +77,17 @@ b0d27e5 feat: 增加参考平面/回流路径预判，发布 v1.1.0
 dfd18be docs: 记录 v1.1.0 提交
 2a51dbb docs: 增加新手高速三概念并重打包 v1.2.1
 （本条）refactor: 移除遮挡画布的回流检查入口，发布 v1.2.2
+（本条）feat: 长度差计入过孔并标注估算口径，发布 v1.2.3
+- 实测 4.1.128 `pcb_Net.getNetLength()` 返回 0，暂不能直接采用 EDA 长度；改为“铜线逐段 + 过孔数 × 1.6mm 板厚”估算，并在表格/详情标注“含过孔”。
+- 过孔通过 `pcb_PrimitiveVia.getAll()` 读取，按 net 分组；P/N 过孔数量不一致时可在长度差中体现，避免“线看等长、实板因过孔不等长”。
+- 明确边：盲埋孔按通孔近似，焊盘内部长度未计，阻抗不把过孔硬塞进 Zdiff。
 ```
 
 ## 复现命令
 
 ```bash
 python build.py
-# 生成 dist/diffpair-inspector_v1.2.1.eext
+# 生成 dist/diffpair-inspector_v1.2.3.eext
 ```
 
 ```bash

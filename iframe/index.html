@@ -601,6 +601,24 @@
 				font-size: 13px;
 				font-variant-numeric: tabular-nums;
 			}
+			.metric-note {
+				display: block;
+				margin-top: 3px;
+				font-size: 9px;
+				line-height: 1.35;
+				color: var(--muted);
+			}
+			.len-badge {
+				display: inline-block;
+				margin-left: 4px;
+				padding: 0 4px;
+				border-radius: 4px;
+				background: #eef6f4;
+				color: #0f766e;
+				font-family: inherit;
+				font-size: 9px;
+				vertical-align: 1px;
+			}
 			.std-note {
 				font-size: 10px;
 				line-height: 1.5;
@@ -944,7 +962,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.2</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.2.3</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1085,6 +1103,9 @@
 				nets: [],
 				lines: [],
 				rawPairs: [],
+				vias: [],
+				viaByNet: new Map(),
+				boardThicknessMil: 63,
 				pairs: [],
 				selected: null,
 				ruleWidth: 6,
@@ -1171,13 +1192,14 @@
 
 			async function loadFromEda() {
 				if (!window.eda) throw new Error('未检测到 EDA 环境，请从嘉立创EDA专业版菜单打开');
-				const tasks = [eda.pcb_Net.getAllNetsName(), eda.pcb_PrimitiveLine.getAll(), eda.pcb_Drc.getAllDifferentialPairs()];
-				const [nets, lines, rawPairs] = await Promise.all(tasks);
+				const viaTask = eda.pcb_PrimitiveVia && eda.pcb_PrimitiveVia.getAll ? eda.pcb_PrimitiveVia.getAll() : Promise.resolve([]);
+				const tasks = [eda.pcb_Net.getAllNetsName(), eda.pcb_PrimitiveLine.getAll(), eda.pcb_Drc.getAllDifferentialPairs(), viaTask];
+				const [nets, lines, rawPairs, vias] = await Promise.all(tasks);
 				let config = null;
 				if (eda.pcb_Drc.getCurrentRuleConfiguration) {
 					config = await eda.pcb_Drc.getCurrentRuleConfiguration().catch(() => null);
 				}
-				return { nets: nets || [], lines: lines || [], rawPairs: normalizePairs(rawPairs), config };
+				return { nets: nets || [], lines: lines || [], rawPairs: normalizePairs(rawPairs), vias: vias || [], config };
 			}
 
 			function normalizePairs(raw) {
@@ -1304,6 +1326,21 @@
 				return map;
 			}
 
+			function groupViasByNet(vias) {
+				const map = new Map();
+				for (const via of vias || []) {
+					try {
+						const net = via.getState_Net ? via.getState_Net() : via.net;
+						if (!net) continue;
+						if (!map.has(net)) map.set(net, []);
+						map.get(net).push(via);
+					} catch (err) {
+						console.warn('via read failed', err);
+					}
+				}
+				return map;
+			}
+
 			function gapBetween(a, b) {
 				const la = segLength(a);
 				const lb = segLength(b);
@@ -1424,8 +1461,14 @@
 			function makePair(name, pos, neg, rule, source, existing) {
 				const posSegs = state.segments.get(pos) || [];
 				const negSegs = state.segments.get(neg) || [];
-				const lenPos = posSegs.reduce((sum, s) => sum + segLength(s), 0);
-				const lenNeg = negSegs.reduce((sum, s) => sum + segLength(s), 0);
+				const copperLenPos = posSegs.reduce((sum, s) => sum + segLength(s), 0);
+				const copperLenNeg = negSegs.reduce((sum, s) => sum + segLength(s), 0);
+				const viaPos = state.viaByNet.get(pos) || [];
+				const viaNeg = state.viaByNet.get(neg) || [];
+				const viaLenPos = viaPos.length * state.boardThicknessMil;
+				const viaLenNeg = viaNeg.length * state.boardThicknessMil;
+				const lenPos = copperLenPos + viaLenPos;
+				const lenNeg = copperLenNeg + viaLenNeg;
 				const delta = posSegs.length && negSegs.length ? Math.abs(lenPos - lenNeg) : null;
 				const spacing = measureSpacing(posSegs, negSegs);
 				const widths = posSegs.concat(negSegs).map((s) => s.width).filter((w) => w > 0);
@@ -1449,6 +1492,12 @@
 					ruleWidth: state.ruleWidth,
 					tol: state.tol,
 					swingTol: state.swingTol,
+					copperLenPos,
+					copperLenNeg,
+					viaCountPos: viaPos.length,
+					viaCountNeg: viaNeg.length,
+					viaLenPos,
+					viaLenNeg,
 					lenPos,
 					lenNeg,
 					delta,
@@ -1598,7 +1647,7 @@
 							<td class="mono">${p.target} Ω</td>
 							<td class="mono ${impClass}">${p.z == null ? '—' : p.z.toFixed(1)} Ω</td>
 							<td class="mono ${impClass}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</td>
-							<td class="mono ${deltaClass}">${p.delta == null ? '—' : fmt(p.delta) + ' mil'}</td>
+							<td class="mono ${deltaClass}" title="铜线 P ${fmt(p.copperLenPos)} + 过孔 ${p.viaCountPos}×63 mil；N ${fmt(p.copperLenNeg)} + ${p.viaCountNeg}×63 mil">${p.delta == null ? '—' : fmt(p.delta) + ' mil'}${(p.viaCountPos || 0) + (p.viaCountNeg || 0) ? '<span class="len-badge">含过孔</span>' : ''}</td>
 							<td class="mono">${spacingLabel(p)}</td>
 							<td>${statusBadge(p.status)}</td>
 						</tr>`;
@@ -1637,7 +1686,7 @@
 					parts.push('阻抗用 IPC-2141 微带线 + 边耦合修正估算，模型本身约有 ±10% 不确定度。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。');
 				}
 				if (p.delta != null) {
-					parts.push('长度差来自 P/N 每段走线长度求和，阈值是建议值而不是绝对标准；速率越高、接收端裕量越小，越应该收紧。');
+					parts.push(`长度差 = 铜线逐段 + 过孔×板厚(按 1.6mm 通孔估算)：P 铜线 ${fmt(p.copperLenPos)} + ${p.viaCountPos}×63 mil，N 铜线 ${fmt(p.copperLenNeg)} + ${p.viaCountNeg}×63 mil；阈值是建议值，速率越高越应收紧。`);
 				}
 				if (p.spacing.min != null) {
 					parts.push('间距变小时，两根线的边耦合增强，差分阻抗会下降；间距突变会让局部阻抗不连续，产生反射和共模分量。所以这里看 min–max 波动，而不只看平均值。');
@@ -1677,7 +1726,7 @@
 					</div>
 					<div class="target-row"><span>目标 <b>${p.target} Ω</b></span><span>偏差 <b class="${impErr == null ? '' : Math.abs(impErr) > 10 ? 'warnc' : 'good'}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</b></span></div>
 					<div class="metrics">
-						<div class="metric"><span>长度差 / 阈值</span><b>${p.delta == null ? '—' : fmt(p.delta)} / ${fmt(p.tol)} mil</b></div>
+						<div class="metric"><span>长度差 / 阈值</span><b>${p.delta == null ? '—' : fmt(p.delta)} / ${fmt(p.tol)} mil</b><small class="metric-note">P/N 过孔 ${p.viaCountPos}/${p.viaCountNeg} 个 · 按 1.6mm 通孔估算</small></div>
 						<div class="metric"><span>线宽（实测中位）</span><b>${fmt(p.width)} mil</b></div>
 						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
@@ -1728,6 +1777,7 @@
 					}
 					readParams();
 					state.segments = buildSegments(state.lines);
+					state.viaByNet = groupViasByNet(data.vias);
 					state.pairs = detectPairs();
 					state.selected = state.pairs.find((p) => p.status !== 'pass') || state.pairs[0] || null;
 					state.scannedAt = new Date();
@@ -1776,6 +1826,8 @@
 				state.swingTol = swing;
 				state.ruleWidth = width;
 				state.ruleGap = gap;
+				// 2/4 层默认 1.6mm 板厚；自定义叠层暂按同一通孔长度估算。
+				state.boardThicknessMil = 63;
 			}
 
 			async function applyPairs() {
