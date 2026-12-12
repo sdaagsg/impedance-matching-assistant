@@ -1032,7 +1032,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.6</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.7</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1067,6 +1067,7 @@
 						<label><b>JLC 叠层型号</b><span>内置 20 个</span></label>
 						<select id="jlcStack" class="input"></select>
 					</div>
+					<div id="stackNote" class="stack-note"></div>
 
 					<div class="row2">
 						<div class="field">
@@ -1842,6 +1843,32 @@
 			}
 
 
+			const JLC_NOTES = {
+				'JLC04161H-7628': '7628 通用 4 层：成本低、交期快，普通数字/电源/一般高速首选。',
+				'JLC04161H-3313': '3313 薄介质 4 层：L1-L2 更近，适合 USB 90Ω、常规差分。',
+				'JLC04161H-3313A': '3313A 4 层：官方常见“方案一”，介质略厚，通用高速。',
+				'JLC06161H-3313': '3313 常用 6 层：3313+2116 混压，适合多层参考/更多布线。',
+			};
+
+			function updateStackNote() {
+				const el = $('stackNote');
+				if (!el) return;
+				const src = $('stackSrc').value;
+				if (src === 'manual') {
+					el.textContent = '手填：按板厂实际叠层填 h/εr/t；不确定时优先选 JLC 常用叠层。';
+					el.style.display = '';
+					return;
+				}
+				if (src === 'eda') {
+					el.textContent = 'EDA：按当前 PCB 的物理叠层自动读取；读不到时回退手填。';
+					el.style.display = '';
+					return;
+				}
+				const stack = selectedJlcStack();
+				el.textContent = stack ? (JLC_NOTES[stack.name] || '非主推叠层：按同一公式估算，建议用嘉立创阻抗神器复核，或切手填按实测叠层调整。') : '';
+				el.style.display = '';
+			}
+
 			function selectedJlcStack() {
 				const name = $('jlcStack') ? $('jlcStack').value : '';
 				return JLC_STACKUPS.find((s) => s.name === name) || null;
@@ -1886,6 +1913,7 @@
 				state.hMm = stack.h1Mm;
 				state.er = stack.er1;
 				state.tMm = stack.copperOuterMm;
+				updateStackNote();
 				if (resetFields) {
 					$('h').value = stack.h1Mm.toFixed(4);
 					$('er').value = stack.er1.toFixed(3);
@@ -2504,6 +2532,7 @@
 					$('jlcField').style.display = src === 'jlc' ? '' : 'none';
 					$('presetField').style.display = src === 'manual' ? '' : 'none';
 					if (src === 'jlc') applyJlcStack();
+					updateStackNote();
 					try {
 						readParams();
 						recompute();
@@ -2516,6 +2545,7 @@
 					$('jlcField').style.display = '';
 					$('presetField').style.display = 'none';
 					applyJlcStack();
+					updateStackNote();
 					try {
 						readParams();
 						recompute();
@@ -2637,6 +2667,7 @@
 				state.tMm = 0.035;
 				state.stackSrc = 'manual';
 				populateJlcStacks();
+				updateStackNote();
 				state.hMil = state.hMm / 0.0254;
 				state.tMil = state.tMm / 0.0254;
 				state.er = 4.2;
