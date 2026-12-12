@@ -1089,7 +1089,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.10</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.11</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1567,7 +1567,7 @@
 			}
 
 			function layerParams(layer) {
-				const meta = layer != null ? state.layerInfo.get(layer) : null;
+				const meta = layer != null && state.layerInfo ? state.layerInfo.get(layer) : null;
 				const fallbackH = Number(state.hMil) > 0 ? Number(state.hMil) : 4.7;
 				const fallbackEr = Number(state.er) > 1 ? Number(state.er) : 4.2;
 				const fallbackT = Number(state.tMil) > 0 ? Number(state.tMil) : 1.4;
@@ -2656,7 +2656,7 @@
 						$('t').value = state.manual.t;
 					}
 					if (src === 'eda' && state.stackSrc !== 'eda') {
-						state.layerInfo = null;
+						state.layerInfo = new Map();
 						state.stackup = null;
 					}
 					$('jlcField').style.display = src === 'jlc' ? '' : 'none';

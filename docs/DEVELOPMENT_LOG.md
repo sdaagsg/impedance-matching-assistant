@@ -168,3 +168,11 @@ python scripts/check_official_samples.py
 - 手填模式保留独立快照，从 EDA/JLC 切回时恢复原手填 h/εr/t；
 - 层参数计算增加安全回退：h>0、εr>1、t>0，避免 0 参与阻抗公式；
 - 回归：手填 0.1111/4.333/0.0333 → JLC → 手填，值完整恢复。
+
+
+## 2026-12-12 · 阶段 18：修复切 EDA 叠层后空指针（v1.3.11）
+
+- 现象：切到“EDA 叠层”但还没重新扫描时，改参数会弹 `Cannot read properties of null (reading 'get')`；
+- 原因：为避免显示旧叠层，切换时把 `state.layerInfo` 置成 `null`，但 `layerParams()` 仍直接调用 `.get()`；
+- 修复：切换时置为空 `Map`，并在 `layerParams()` 增加 `state.layerInfo` 判空；
+- 回归：切 EDA 后直接改等长阈值，无报错，参数卡显示“主走线层”回退值；重新扫描后显示逐层参数。
