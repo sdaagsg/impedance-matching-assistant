@@ -653,6 +653,137 @@
 				gap: 8px;
 				margin-top: 16px;
 			}
+			.ref-modal {
+				width: min(860px, 94vw);
+				max-height: 86vh;
+				display: flex;
+				flex-direction: column;
+				padding: 0;
+				overflow: hidden;
+			}
+			.ref-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 15px 18px 12px;
+				border-bottom: 1px solid var(--line);
+			}
+			.ref-head h3 {
+				margin: 0;
+				font-size: 15px;
+			}
+			.ref-head p {
+				margin: 3px 0 0;
+				color: var(--muted);
+				font-size: 11px;
+			}
+			.ref-close {
+				border: 0;
+				background: #f1f5f9;
+				color: #475569;
+				width: 26px;
+				height: 26px;
+				border-radius: 7px;
+				cursor: pointer;
+				font-size: 16px;
+				line-height: 1;
+			}
+			.ref-body {
+				overflow: auto;
+				padding: 14px 18px 18px;
+			}
+			.ref-metrics {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 8px;
+				margin-bottom: 12px;
+			}
+			.ref-metric {
+				background: #f8fafc;
+				border: 1px solid var(--line);
+				border-radius: 9px;
+				padding: 9px 11px;
+			}
+			.ref-metric span {
+				display: block;
+				font-size: 10px;
+				color: var(--muted);
+				margin-bottom: 2px;
+			}
+			.ref-metric b {
+				font-size: 17px;
+				color: var(--ink);
+			}
+			.ref-list {
+				display: grid;
+				gap: 6px;
+			}
+			.ref-row {
+				display: grid;
+				grid-template-columns: 7px 1.3fr 1fr 0.8fr 0.8fr auto;
+				gap: 10px;
+				align-items: center;
+				padding: 9px 10px;
+				border: 1px solid var(--line);
+				border-radius: 9px;
+				font-size: 11px;
+			}
+			.ref-row i {
+				width: 7px;
+				height: 28px;
+				border-radius: 99px;
+				background: #16a34a;
+			}
+			.ref-row.warn i {
+				background: #d97706;
+			}
+			.ref-row.fail i {
+				background: #dc2626;
+			}
+			.ref-row b {
+				font-size: 12px;
+			}
+			.ref-row small {
+				display: block;
+				color: var(--muted);
+				font-size: 10px;
+				margin-top: 2px;
+			}
+			.ref-row .num {
+				font-variant-numeric: tabular-nums;
+				color: #334155;
+			}
+			.ref-row .btn {
+				padding: 4px 9px;
+				font-size: 10px;
+			}
+			.ref-empty {
+				border: 1px dashed #cbd5e1;
+				border-radius: 10px;
+				padding: 22px 18px;
+				color: var(--muted);
+				font-size: 12px;
+				line-height: 1.8;
+				background: #fbfdff;
+			}
+			.ref-empty b {
+				display: block;
+				color: var(--ink);
+				font-size: 13px;
+				margin-bottom: 3px;
+			}
+			@media (max-width: 780px) {
+				.ref-metrics {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+				.ref-row {
+					grid-template-columns: 7px 1fr 0.9fr auto;
+				}
+				.ref-row .ref-hide {
+					display: none;
+				}
+			}
 			.empty {
 				display: grid;
 				place-items: center;
@@ -715,12 +846,13 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.0.7</span></h1>
-						<p>自动识别 · 阻抗估算 · 长度差 · 间距一致性 · 一键建对</p>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.1.0</span></h1>
+						<p>自动识别 · 阻抗估算 · 长度差 · 回流路径 · 一键建对</p>
 					</div>
 				</div>
 				<div class="top-right">
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
+					<button id="refBtn" class="btn ghost" disabled>回流检查</button>
 					<button id="rescanBtn" class="btn primary">重新扫描</button>
 				</div>
 			</header>
@@ -844,6 +976,19 @@
 			</div>
 		</div>
 
+		<div id="refMask" class="modal-mask">
+			<div class="modal ref-modal">
+				<div class="ref-head">
+					<div>
+						<h3>参考平面 / 回流路径检查</h3>
+						<p>镜像回流近似：检查高速线正下方 GND 铜是否连续，标出跨分割与无参考风险。</p>
+					</div>
+					<button id="refClose" class="ref-close" title="关闭">×</button>
+				</div>
+				<div id="refBody" class="ref-body"></div>
+			</div>
+		</div>
+
 		<script>
 			'use strict';
 
@@ -894,6 +1039,7 @@
 				$('statusDot').classList.toggle('busy', busy);
 				$('rescanBtn').disabled = busy;
 				$('ruleBtn').disabled = busy || !state.pairs.length;
+				$('refBtn').disabled = busy || !state.pairs.length;
 				if (!busy) {
 					const pending = state.pairs.filter((p) => !p.existing).length;
 					$('applyBtn').disabled = pending === 0;
@@ -1316,6 +1462,7 @@
 				$('applyBtn').disabled = pending === 0 || state.busy;
 				$('applyBtn').textContent = pending ? `写入缺失差分对 (${pending})` : '差分对已齐全';
 				$('ruleBtn').disabled = state.busy || !state.pairs.length;
+				$('refBtn').disabled = state.busy || !state.pairs.length;
 				$('applyNote').textContent = pending ? '识别结果不会自动写入，确认后再执行' : '所有识别结果均已存在于工程中';
 				$('csvBtn').disabled = !state.pairs.length;
 				$('copyBtn').disabled = !state.pairs.length;
@@ -1676,10 +1823,317 @@
 				toast('CSV 已导出');
 			}
 
+			/* ---------- 参考平面 / 回流路径检查 ---------- */
+
+			const GROUND_RE = /^(A?GND|DGND|PGND|EGND|SGND|GNDPWR|GNDA|GNDD|GND)$/i;
+			const HIGH_SPEED_RE = /(USB|TX|RX|DP|DM|PCIE|PCIE|ETH|ENET|MDI|HDMI|LVDS|MIPI|CSI|DSI|SATA|DDR|CLK|CAN|RS485|RS422)/i;
+
+			function isGroundName(name) {
+				return GROUND_RE.test(String(name || '').trim());
+			}
+
+			function isHighSpeedNet(name) {
+				if (!name || isGroundName(name)) return false;
+				if (POWER_GROUND.test(name)) return false;
+				return HIGH_SPEED_RE.test(name);
+			}
+
+			function normGeomPoint(value) {
+				return Number(value) / 10;
+			}
+
+			function extractRings(raw) {
+				let p = raw;
+				if (p && p.complexPolygon) p = p.complexPolygon;
+				if (p && p.polygon) p = p.polygon;
+				if (p && p.path) p = p.path;
+				if (!Array.isArray(p) || !p.length) return [];
+				if (Array.isArray(p[0])) return p.filter((ring) => Array.isArray(ring) && ring.length >= 2);
+				return [p];
+			}
+
+			function ringToPoints(ring) {
+				const points = [];
+				if (!Array.isArray(ring) || !ring.length) return points;
+				if (ring[0] === 'R') {
+					const x = normGeomPoint(ring[1]);
+					const y = normGeomPoint(ring[2]);
+					const w = normGeomPoint(ring[3]);
+					const h = normGeomPoint(ring[4]);
+					const rot = (Number(ring[5]) || 0) * Math.PI / 180;
+					const cx = x + w / 2;
+					const cy = y + h / 2;
+					const corners = [
+						[x, y],
+						[x + w, y],
+						[x + w, y + h],
+						[x, y + h],
+					];
+					for (const [px, py] of corners) {
+						const dx = px - cx;
+						const dy = py - cy;
+						points.push([cx + dx * Math.cos(rot) - dy * Math.sin(rot), cy + dx * Math.sin(rot) + dy * Math.cos(rot)]);
+					}
+					return points;
+				}
+				let i = 0;
+				while (i < ring.length) {
+					const token = ring[i];
+					if (typeof token === 'number') {
+						if (Number.isFinite(ring[i + 1])) points.push([normGeomPoint(token), normGeomPoint(ring[i + 1])]);
+						i += 2;
+					} else if (token === 'L' || token === 'M') {
+						i += 1;
+						if (Number.isFinite(ring[i]) && Number.isFinite(ring[i + 1])) points.push([normGeomPoint(ring[i]), normGeomPoint(ring[i + 1])]);
+						i += 2;
+					} else {
+						i += 1;
+					}
+				}
+				return points;
+			}
+
+			function pointInRing(x, y, ring) {
+				let inside = false;
+				for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+					const xi = ring[i][0];
+					const yi = ring[i][1];
+					const xj = ring[j][0];
+					const yj = ring[j][1];
+					if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-9) + xi) inside = !inside;
+				}
+				return inside;
+			}
+
+			function pointInRings(x, y, rings) {
+				let inside = false;
+				for (const ring of rings) {
+					if (ring.length >= 3 && pointInRing(x, y, ring)) inside = !inside;
+				}
+				return inside;
+			}
+
+			async function collectGroundGeometry() {
+				const pours = await eda.pcb_PrimitivePour.getAll().catch(() => []);
+				const poured = await eda.pcb_PrimitivePoured.getAll().catch(() => []);
+				const pourById = new Map();
+				for (const p of pours) {
+					if (p && p.primitiveId) pourById.set(p.primitiveId, p);
+				}
+				const byLayer = new Map();
+				const add = (layer, rings, label) => {
+					if (!rings.length) return;
+					if (!byLayer.has(layer)) byLayer.set(layer, []);
+					byLayer.get(layer).push({ rings, label });
+				};
+				for (const item of poured) {
+					const source = pourById.get(item.pourPrimitiveId);
+					if (!source || !isGroundName(source.net)) continue;
+					const fills = Array.isArray(item.pourFills) ? item.pourFills : [];
+					for (const fill of fills) {
+						if (fill && fill.fill === false) continue;
+						const raw = fill && fill.path ? fill.path : fill;
+						const rings = extractRings(raw).map(ringToPoints).filter((r) => r.length >= 3);
+						add(source.layer, rings, source.pourName || source.net);
+					}
+				}
+				if (!poured.length) {
+					for (const source of pours) {
+						if (!source || !isGroundName(source.net)) continue;
+						const rings = extractRings(source.complexPolygon).map(ringToPoints).filter((r) => r.length >= 3);
+						add(source.layer, rings, source.pourName || source.net);
+					}
+				}
+				return byLayer;
+			}
+
+			function chooseReferenceLayer(signalLayer, stackLayers, groundLayers) {
+				if (!groundLayers.size) return null;
+				const index = stackLayers.findIndex((l) => l.layerId === signalLayer);
+				if (index < 0) return groundLayers.values().next().value;
+				const candidates = [];
+				for (const layer of groundLayers) {
+					const gi = stackLayers.findIndex((l) => l.layerId === layer);
+					if (gi < 0) continue;
+					candidates.push({ layer, gi, delta: gi - index });
+				}
+				if (!candidates.length) return groundLayers.values().next().value;
+				candidates.sort((a, b) => {
+					const da = Math.abs(a.delta);
+					const db = Math.abs(b.delta);
+					if (da !== db) return da - db;
+					return (a.delta < 0 ? 1 : 0) - (b.delta < 0 ? 1 : 0);
+				});
+				return candidates[0].layer;
+			}
+
+			async function analyzeReturnPaths() {
+				const poursByLayer = await collectGroundGeometry();
+				if (!poursByLayer.size) {
+					return { empty: true, results: [] };
+				}
+				let stackLayers = [];
+				try {
+					const stack = await eda.pcb_Layer.getStackup();
+					stackLayers = (stack.layers || [])
+						.filter((l) => l.kind === 'copper' || l.layerType === 'TOP' || l.layerType === 'BOTTOM' || l.layerType === 'INNER')
+						.sort((a, b) => a.zIndex - b.zIndex);
+				} catch (err) {
+					stackLayers = [...poursByLayer.keys()].map((layer, i) => ({ layerId: layer, zIndex: i, layerName: 'Layer ' + layer }));
+				}
+				const layerName = new Map(stackLayers.map((l) => [l.layerId, l.layerName || 'Layer ' + l.layerId]));
+				const results = [];
+				for (const [net, segs] of state.segments.entries()) {
+					if (!isHighSpeedNet(net)) continue;
+					const byLayer = new Map();
+					for (const seg of segs) {
+						if (!byLayer.has(seg.layer)) byLayer.set(seg.layer, []);
+						byLayer.get(seg.layer).push(seg);
+					}
+					for (const [layer, layerSegs] of byLayer.entries()) {
+						const refLayer = chooseReferenceLayer(layer, stackLayers, new Set(poursByLayer.keys()));
+						const refName = refLayer == null ? '未找到 GND 参考层' : layerName.get(refLayer) || 'Layer ' + refLayer;
+						let total = 0;
+						let covered = 0;
+						let maxGap = 0;
+						let splitGap = 0;
+						for (const seg of layerSegs) {
+							const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+							if (len < 30) continue;
+							const steps = Math.max(2, Math.min(220, Math.ceil(len / 20)));
+							let run = 0;
+							let runStart = null;
+							let hasCovered = false;
+							for (let i = 0; i <= steps; i++) {
+								const t = i / steps;
+								const x = seg.x1 + (seg.x2 - seg.x1) * t;
+								const y = seg.y1 + (seg.y2 - seg.y1) * t;
+								const hit = refLayer != null && pointInRings(x, y, (poursByLayer.get(refLayer) || []).flatMap((p) => p.rings));
+								total += 1;
+								if (hit) {
+									covered += 1;
+									hasCovered = true;
+									if (run > 0) {
+										const gap = (run / steps) * len;
+										maxGap = Math.max(maxGap, gap);
+										if (hasCovered && i < steps) splitGap = Math.max(splitGap, gap);
+										run = 0;
+										runStart = null;
+									}
+								} else {
+									run += 1;
+									if (runStart == null) runStart = { x, y };
+								}
+							}
+							if (run > 0) maxGap = Math.max(maxGap, (run / steps) * len);
+						}
+						if (!total) continue;
+						const ratio = covered / total;
+						let level = 'pass';
+						if (refLayer == null || ratio < 0.85 || splitGap >= 50) level = 'fail';
+						else if (ratio < 0.995 || maxGap >= 25) level = 'warn';
+						results.push({
+							net,
+							layer,
+							layerName: layerName.get(layer) || 'Layer ' + layer,
+							refLayer,
+							refName,
+							ratio,
+							maxGap,
+							splitGap,
+							level,
+						});
+					}
+				}
+				results.sort((a, b) => {
+					const rank = { fail: 0, warn: 1, pass: 2 };
+					if (rank[a.level] !== rank[b.level]) return rank[a.level] - rank[b.level];
+					return a.ratio - b.ratio;
+				});
+				return { empty: false, results };
+			}
+
+			function renderReturnReport(data) {
+				const body = $('refBody');
+				if (data.empty) {
+					body.innerHTML =
+						'<div class="ref-empty"><b>当前 PCB 未发现 GND 覆铜/平面</b>' +
+						'回流路径检查需要 GND 覆铜或内层平面作为参考。请先在 PCB 中铺 GND 铜，或确认当前文档是 PCB 而不是原理图。<br><br>' +
+						'本功能只做“镜像回流”几何预判，不替代 SI 场求解。</div>';
+					$('refMask').classList.add('show');
+					return;
+				}
+				const results = data.results;
+				const pass = results.filter((r) => r.level === 'pass').length;
+				const warn = results.filter((r) => r.level === 'warn').length;
+				const fail = results.filter((r) => r.level === 'fail').length;
+				const rows = results.slice(0, 60).map((r) => {
+					const pct = Math.round(r.ratio * 1000) / 10;
+					const detail = r.refLayer == null
+						? '没有可用的 GND 参考层'
+						: `参考 ${r.refName} · 最大连续缺口 ${fmt(r.maxGap)} mil`;
+					return `<div class="ref-row ${r.level}">
+						<i></i>
+						<div><b>${escapeHtml(r.net)}</b><small>${escapeHtml(r.layerName)} · ${escapeHtml(detail)}</small></div>
+						<div class="num">覆盖 <b>${pct}%</b><small>${r.splitGap ? '检测到跨分割 ' + fmt(r.splitGap) + ' mil' : '未发现明显跨分割'}</small></div>
+						<div class="num ref-hide">${fmt(r.maxGap)} mil<small>最大缺口</small></div>
+						<div class="num ref-hide">${r.level === 'pass' ? '通过' : r.level === 'warn' ? '关注' : '风险'}<small>预判</small></div>
+						<button class="btn" data-ref-net="${escapeHtml(r.net)}">定位</button>
+					</div>`;
+				}).join('');
+				body.innerHTML = `
+					<div class="ref-metrics">
+						<div class="ref-metric"><span>参与检查</span><b>${results.length}</b></div>
+						<div class="ref-metric"><span>覆盖良好</span><b style="color:#15803d">${pass}</b></div>
+						<div class="ref-metric"><span>需要关注</span><b style="color:#b45309">${warn}</b></div>
+						<div class="ref-metric"><span>跨分割/无参考</span><b style="color:#b91c1c">${fail}</b></div>
+					</div>
+					${results.length ? `<div class="ref-list">${rows}</div>` : '<div class="ref-empty"><b>没有可分析的高速网络</b>当前网络名未命中 USB/TX/RX/ETH/PCIE/DDR 等高速关键词。</div>'}
+					<p class="hint" style="margin:10px 2px 0">判定口径：沿走线每 20mil 采样，看点正下方参考层 GND 铜是否覆盖；连续缺口 ≥25mil 标“关注”，≥50mil 或覆盖率 &lt;85% 标“风险”。这是几何预判，不是电磁场求解。</p>
+				`;
+				$('refMask').classList.add('show');
+			}
+
+			async function openReturnReport() {
+				if (state.busy) return;
+				$('refBtn').disabled = true;
+				const old = $('refBtn').textContent;
+				$('refBtn').textContent = '分析中…';
+				try {
+					const data = await analyzeReturnPaths();
+					renderReturnReport(data);
+				} catch (err) {
+					console.error(err);
+					toast('回流检查失败：' + (err.message || err));
+				} finally {
+					$('refBtn').disabled = state.busy || !state.pairs.length;
+					$('refBtn').textContent = old;
+				}
+			}
+
 			function bind() {
 				$('rescanBtn').addEventListener('click', scan);
 				$('applyBtn').addEventListener('click', applyPairs);
 				$('ruleBtn').addEventListener('click', applyRule);
+				$('refBtn').addEventListener('click', openReturnReport);
+				$('refClose').addEventListener('click', () => $('refMask').classList.remove('show'));
+				$('refMask').addEventListener('click', (event) => {
+					if (event.target === $('refMask')) $('refMask').classList.remove('show');
+				});
+				$('refBody').addEventListener('click', async (event) => {
+					const button = event.target.closest('[data-ref-net]');
+					if (!button) return;
+					try {
+						if (eda.pcb_Net.unhighlightNet) {
+							for (const old of state.highlighted) await eda.pcb_Net.unhighlightNet(old).catch(() => {});
+						}
+						await eda.pcb_Net.highlightNet(button.dataset.refNet);
+						state.highlighted = [button.dataset.refNet];
+						toast('已定位 ' + button.dataset.refNet);
+					} catch (err) {
+						toast('定位失败：' + (err.message || err));
+					}
+				});
 				$('copyBtn').addEventListener('click', exportReport);
 				$('csvBtn').addEventListener('click', exportCsv);
 				$('onlyBad').addEventListener('change', renderAll);
