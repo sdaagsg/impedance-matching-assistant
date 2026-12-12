@@ -962,7 +962,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.0</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.1</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1379,11 +1379,17 @@
 							er = (ea * ha + eb * hb) / (ha + hb || 1);
 						}
 					}
+					const aboveMeta = index === 0 ? null : diel.filter((d) => d.zIndex < l.zIndex).pop();
+					const belowMeta = index === copper.length - 1 ? null : diel.find((d) => d.zIndex > l.zIndex);
 					map.set(l.layerId, {
 						inner: index > 0 && index < copper.length - 1,
 						name: l.layerName || l.layerType || 'Copper',
 						hMil,
 						er,
+						h1Mil: aboveMeta ? (Number(aboveMeta.thickness) || null) : null,
+						h2Mil: belowMeta ? (Number(belowMeta.thickness) || null) : null,
+						er1: aboveMeta ? (Number(aboveMeta.permittivity) || null) : null,
+						er2: belowMeta ? (Number(belowMeta.permittivity) || null) : null,
 						tMil: Number(l.thickness) || null,
 					});
 				});
@@ -1396,11 +1402,15 @@
 					return {
 						hMil: meta.hMil,
 						er: meta.er,
+						h1Mil: meta.h1Mil || meta.hMil,
+						h2Mil: meta.h2Mil || meta.hMil,
+						er1: meta.er1 || meta.er,
+						er2: meta.er2 || meta.er,
 						tMil: meta.tMil > 0 ? meta.tMil : state.tMil,
 						source: 'EDA叠层',
 					};
 				}
-				return { hMil: state.hMil, er: state.er, tMil: state.tMil, source: '手填' };
+				return { hMil: state.hMil, er: state.er, h1Mil: state.hMil, h2Mil: state.hMil, er1: state.er, er2: state.er, tMil: state.tMil, source: '手填' };
 			}
 
 			function dominantLayer(segs) {
@@ -1463,25 +1473,41 @@
 				return Number.isFinite(z) ? z : null;
 			}
 
-			function zDiff(h, w, s, t, er, model) {
+			function striplineZ0(h, w, t, er) {
+				const b = 2 * h + t;
+				const denom = 0.67 * Math.PI * w * (0.8 + t / w);
+				if (!(b > 0 && w > 0 && er > 1 && denom > 0)) return null;
+				const z = (60 / Math.sqrt(er)) * Math.log((4 * b) / denom);
+				return Number.isFinite(z) ? z : null;
+			}
+
+			function striplineZ0Asym(h1, h2, w, t, er1, er2) {
+				const z1 = striplineZ0(h1, w, t, er1);
+				const z2 = striplineZ0(h2, w, t, er2);
+				if (z1 == null || z2 == null) return null;
+				return (2 * z1 * z2) / (z1 + z2);
+			}
+
+			function zDiff(h, w, s, t, er, model, h2, er2) {
 				let z0;
+				let hCoupling = h;
 				if (model === 'stripline') {
-					const b = 2 * h;
-					const denom = 0.67 * Math.PI * w * (0.8 + t / w);
-					if (!(b > 0 && w > 0 && er > 1 && denom > 0)) return null;
-					z0 = (60 / Math.sqrt(er)) * Math.log((4 * b) / denom);
+					const hb = h2 > 0 ? h2 : h;
+					const erb = er2 > 1 ? er2 : er;
+					z0 = striplineZ0Asym(h, hb, w, t, er, erb);
+					hCoupling = (h + hb) / 2;
 				} else {
 					z0 = zSingle(h, w, t, er);
 				}
-				if (z0 == null || !(s > 0) || !(h > 0)) return null;
-				return 2 * z0 * (1 - 0.48 * Math.exp((-0.96 * s) / h));
+				if (z0 == null || !(s > 0) || !(hCoupling > 0)) return null;
+				return 2 * z0 * (1 - 0.48 * Math.exp((-0.96 * s) / hCoupling));
 			}
 
-			function recommend(target, h, er, t, model) {
+			function recommend(target, h, er, t, model, h2, er2) {
 				let best = null;
 				for (let w = 4; w <= 20; w += 0.5) {
 					for (let s = 4; s <= 20; s += 0.5) {
-						const z = zDiff(h, w, s, t, er, model);
+						const z = zDiff(h, w, s, t, er, model, h2, er2);
 						if (z == null) continue;
 						const err = Math.abs(z - target);
 						const score = err + (w < 5 ? 0.4 : 0) + (s < 5 ? 0.4 : 0);
@@ -1563,7 +1589,10 @@
 				const model = layerMeta ? (layerMeta.inner ? 'stripline' : 'microstrip') : (layer === 1 || layer === 2 ? 'microstrip' : 'stripline');
 				const modelLabel = model === 'stripline' ? '内层带状线' : '表层微带';
 				const lp = layerParams(layer);
-				const z = zDiff(lp.hMil, width, sForZ, lp.tMil, lp.er, model);
+				const asym = model === 'stripline' && (Math.abs(lp.h1Mil - lp.h2Mil) > 0.01 || Math.abs(lp.er1 - lp.er2) > 0.01);
+				const zH = model === 'stripline' ? lp.h1Mil : lp.hMil;
+				const zEr = model === 'stripline' ? lp.er1 : lp.er;
+				const z = zDiff(zH, width, sForZ, lp.tMil, zEr, model, lp.h2Mil, lp.er2);
 				const pair = {
 					name,
 					pos,
@@ -1576,7 +1605,7 @@
 					layer,
 					layerName: layerMeta ? layerMeta.name : (layer === 1 || layer === 2 ? '表层' : '内层'),
 					model,
-					modelLabel,
+					modelLabel: model === 'stripline' && asym ? '内层偏置带状线' : modelLabel,
 					standard: iface.standard,
 					target: iface.ohm,
 					width,
@@ -1597,6 +1626,11 @@
 					z,
 					hMil: lp.hMil,
 					er: lp.er,
+					h1Mil: lp.h1Mil,
+					h2Mil: lp.h2Mil,
+					er1: lp.er1,
+					er2: lp.er2,
+					stackAsym: asym,
 					tMil: lp.tMil,
 					paramsSource: lp.source,
 					posSegs,
@@ -1604,7 +1638,7 @@
 				};
 				pair.issues = issuesFor(pair);
 				pair.status = statusFor(pair.issues);
-				pair.rec = pair.z == null ? null : recommend(pair.target, pair.hMil, pair.er, pair.tMil, pair.model);
+				pair.rec = pair.z == null ? null : recommend(pair.target, pair.model === 'stripline' ? pair.h1Mil : pair.hMil, pair.model === 'stripline' ? pair.er1 : pair.er, pair.tMil, pair.model, pair.h2Mil, pair.er2);
 				return pair;
 			}
 
@@ -1779,7 +1813,10 @@
 					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；需关注＝超出建议值，但可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
 				];
 				if (impErr != null) {
-					parts.push(`阻抗用${p.model === 'stripline' ? '带状线（b=2h 近似）' : 'IPC-2141 微带线'} + 边耦合修正估算，模型本身约有 ±10–15% 不确定度；内层叠层不对称时误差更大。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。`);
+					const modelText = p.model === 'stripline'
+						? (p.stackAsym ? '上下介质分别算对称带状线，再按偏置/谐波组合' : '对称带状线（b=2h+t）')
+						: 'IPC-2141 微带线';
+					parts.push(`阻抗用${modelText} + 边耦合修正估算，模型本身约有 ±10–15% 不确定度；偏置叠层、阻焊和频率更高时误差会更大。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。`);
 				}
 				if (p.delta != null) {
 					parts.push(`长度差 = 铜线逐段 + 过孔×板厚(按 1.6mm 通孔估算)：P 铜线 ${fmt(p.copperLenPos)} + ${p.viaCountPos}×63 mil，N 铜线 ${fmt(p.copperLenNeg)} + ${p.viaCountNeg}×63 mil；阈值是建议值，速率越高越应收紧。`);
@@ -1827,7 +1864,7 @@
 						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
-					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · h=${fmt(p.hMil)} mil · εr=${p.er} · ${p.paramsSource === 'EDA叠层' ? 'EDA叠层（单层近似）' : '手填叠层约 ±10–15%'}</div>
+					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · ${p.stackAsym ? `h上=${fmt(p.h1Mil)} / h下=${fmt(p.h2Mil)} mil · εr上=${fmt(p.er1)} / εr下=${fmt(p.er2)}` : `h=${fmt(p.hMil)} mil · εr=${fmt(p.er)}`} · ${p.paramsSource === 'EDA叠层' ? (p.stackAsym ? 'EDA叠层（偏置）' : 'EDA叠层（单层近似）') : '手填叠层约 ±10–15%'}</div>
 					<div class="issues">${issues}</div>
 					<div class="grade-note">高风险：建议改后再投 · 需关注：结合工艺/接口复核后可接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
 					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>

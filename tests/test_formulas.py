@@ -13,6 +13,7 @@ from scripts.impedance_reference import (
     recommend,
     spacing_level,
     stripline_z0,
+    stripline_z0_asymmetric,
     total_length,
 )
 
@@ -36,6 +37,25 @@ class FormulaReferenceTest(unittest.TestCase):
         zm = differential_z(self.h, 6.0, 6.0, self.t, 4.2, "microstrip")
         zs = differential_z(self.h, 6.0, 6.0, self.t, 4.2, "stripline")
         self.assertLess(zs, zm)
+
+    def test_asymmetric_stripline_continuity(self):
+        zs = stripline_z0(self.h, 6.0, self.t, 4.2)
+        za = stripline_z0_asymmetric(self.h, self.h, 6.0, self.t, 4.2, 4.2)
+        self.assertAlmostEqual(zs, za, places=6)
+
+    def test_asymmetric_stripline_closer_plane_lowers_z(self):
+        h1 = mm_to_mil(0.08)
+        h2 = mm_to_mil(0.16)
+        z_asym = stripline_z0_asymmetric(h1, h2, 6.0, self.t, 4.2, 4.2)
+        z_sym = stripline_z0((h1 + h2) / 2.0, 6.0, self.t, 4.2)
+        self.assertLess(z_asym, z_sym)
+
+    def test_asymmetric_differential_stripline(self):
+        h1 = mm_to_mil(0.08)
+        h2 = mm_to_mil(0.16)
+        z = differential_z(h1, 6.0, 6.0, self.t, 4.2, "stripline", h2, 4.5)
+        self.assertIsNotNone(z)
+        self.assertTrue(45.0 < z < 65.0)
 
     def test_recommend_90(self):
         rec = recommend(90.0, self.h, 4.2, self.t, "microstrip")

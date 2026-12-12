@@ -37,13 +37,34 @@ def microstrip_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Option
 
 
 def stripline_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Optional[float]:
-    """对称带状线近似，b = 2h，单位 mil。"""
-    b = 2.0 * h_mil
+    """对称带状线，b = 2h + t，单位 mil。"""
+    b = 2.0 * h_mil + t_mil
     denom = 0.67 * math.pi * w_mil * (0.8 + t_mil / w_mil)
     if not (b > 0 and w_mil > 0 and er > 1 and denom > 0):
         return None
     z = (60.0 / math.sqrt(er)) * math.log((4.0 * b) / denom)
     return z if math.isfinite(z) else None
+
+
+def stripline_z0_asymmetric(
+    h1_mil: float,
+    h2_mil: float,
+    w_mil: float,
+    t_mil: float,
+    er1: float,
+    er2: float,
+) -> Optional[float]:
+    """偏置带状线近似：两侧各算对称带状线，再按谐波组合。
+
+    参考 Johnson & Graham 的 offset stripline 工程近似；h1/h2 分别为
+    走线到上/下参考平面的介质厚度，er1/er2 为对应介电常数。
+    h1=h2 且 er1=er2 时严格退化为对称带状线。
+    """
+    z1 = stripline_z0(h1_mil, w_mil, t_mil, er1)
+    z2 = stripline_z0(h2_mil, w_mil, t_mil, er2)
+    if z1 is None or z2 is None:
+        return None
+    return 2.0 * z1 * z2 / (z1 + z2)
 
 
 def differential_z(
@@ -53,15 +74,24 @@ def differential_z(
     t_mil: float,
     er: float,
     model: str = "microstrip",
+    h2_mil: Optional[float] = None,
+    er2: Optional[float] = None,
 ) -> Optional[float]:
-    """边耦合差分阻抗；model = microstrip | stripline。"""
+    """边耦合差分阻抗；model = microstrip | stripline。
+
+    stripline 时可传 h2_mil / er2，按偏置带状线计算；不传则退化为对称。
+    """
     if model == "stripline":
-        z0 = stripline_z0(h_mil, w_mil, t_mil, er)
+        h2 = h2_mil if h2_mil and h2_mil > 0 else h_mil
+        e2 = er2 if er2 and er2 > 1 else er
+        z0 = stripline_z0_asymmetric(h_mil, h2, w_mil, t_mil, er, e2)
+        h_eff = (h_mil + h2) / 2.0
     else:
         z0 = microstrip_z0(h_mil, w_mil, t_mil, er)
-    if z0 is None or not (s_mil > 0 and h_mil > 0):
+        h_eff = h_mil
+    if z0 is None or not (s_mil > 0 and h_eff > 0):
         return None
-    return 2.0 * z0 * (1.0 - 0.48 * math.exp((-0.96 * s_mil) / h_mil))
+    return 2.0 * z0 * (1.0 - 0.48 * math.exp((-0.96 * s_mil) / h_eff))
 
 
 def recommend(
@@ -70,6 +100,8 @@ def recommend(
     er: float,
     t_mil: float,
     model: str = "microstrip",
+    h2_mil: Optional[float] = None,
+    er2: Optional[float] = None,
 ) -> Optional[Dict[str, float]]:
     """在 w/s = 4..20 mil、步长 0.5 的网格中搜索推荐组合。"""
     best: Optional[Dict[str, float]] = None
@@ -77,7 +109,7 @@ def recommend(
     while w <= 20.0001:
         s = 4.0
         while s <= 20.0001:
-            z = differential_z(h_mil, w, s, t_mil, er, model)
+            z = differential_z(h_mil, w, s, t_mil, er, model, h2_mil, er2)
             if z is not None:
                 err = abs(z - target_ohm)
                 score = err + (0.4 if w < 5 else 0.0) + (0.4 if s < 5 else 0.0)
@@ -139,16 +171,18 @@ def spacing_level(min_gap: Optional[float], rule_gap: float, swing: Optional[flo
 
 def _demo() -> None:
     cases = [
-        ("case3 表层 PCIe 6/6", "microstrip", 0.12, 4.2, 0.035, 6.0, 6.0, 85.0),
-        ("case3 内层 6/6（同 h）", "stripline", 0.12, 4.2, 0.035, 6.0, 6.0, 85.0),
-        ("USB 8.5/18 目标 90", "microstrip", 0.12, 4.2, 0.035, 8.5, 18.0, 90.0),
-        ("RS485 6/6 目标 120", "microstrip", 0.12, 4.2, 0.035, 6.0, 6.0, 120.0),
+        ("case3 表层 PCIe 6/6", "microstrip", 0.12, 4.2, 0.035, 6.0, 6.0, 85.0, None, None),
+        ("case3 内层 6/6（同 h）", "stripline", 0.12, 4.2, 0.035, 6.0, 6.0, 85.0, None, None),
+        ("case3 内层偏置 h1=0.08/h2=0.16", "stripline", 0.08, 4.2, 0.035, 6.0, 6.0, 85.0, 0.16, 4.5),
+        ("USB 8.5/18 目标 90", "microstrip", 0.12, 4.2, 0.035, 8.5, 18.0, 90.0, None, None),
+        ("RS485 6/6 目标 120", "microstrip", 0.12, 4.2, 0.035, 6.0, 6.0, 120.0, None, None),
     ]
-    for name, model, h_mm, er, t_mm, w, s, target in cases:
+    for name, model, h_mm, er, t_mm, w, s, target, h2_mm, er2 in cases:
         h_mil, t_mil = mm_to_mil(h_mm), mm_to_mil(t_mm)
-        z = differential_z(h_mil, w, s, t_mil, er, model)
+        h2_mil = mm_to_mil(h2_mm) if h2_mm else None
+        z = differential_z(h_mil, w, s, t_mil, er, model, h2_mil, er2)
         level, dev = impedance_level(z, target)
-        rec = recommend(target, h_mil, er, t_mil, model)
+        rec = recommend(target, h_mil, er, t_mil, model, h2_mil, er2)
         print(
             json.dumps(
                 {
@@ -173,8 +207,10 @@ def _demo() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="差分阻抗/长度/间距公式参考实现")
     parser.add_argument("--model", choices=["microstrip", "stripline"], default="microstrip")
-    parser.add_argument("--h-mm", type=float, default=0.12)
+    parser.add_argument("--h-mm", type=float, default=0.12, help="走线到上参考面的介质厚度")
+    parser.add_argument("--h2-mm", type=float, default=None, help="走线到下参考面的介质厚度（偏置带状线）")
     parser.add_argument("--er", type=float, default=4.2)
+    parser.add_argument("--er2", type=float, default=None, help="下侧介质介电常数（偏置带状线）")
     parser.add_argument("--t-mm", type=float, default=0.035)
     parser.add_argument("--w-mil", type=float, default=6.0)
     parser.add_argument("--s-mil", type=float, default=6.0)
@@ -187,10 +223,17 @@ def main() -> int:
         return 0
 
     h_mil = mm_to_mil(args.h_mm)
+    h2_mil = mm_to_mil(args.h2_mm) if args.h2_mm else None
     t_mil = mm_to_mil(args.t_mm)
-    z = differential_z(h_mil, args.w_mil, args.s_mil, t_mil, args.er, args.model)
+    z = differential_z(h_mil, args.w_mil, args.s_mil, t_mil, args.er, args.model, h2_mil, args.er2)
     level, dev = impedance_level(z, args.target)
-    rec = recommend(args.target, h_mil, args.er, t_mil, args.model)
+    rec = recommend(args.target, h_mil, args.er, t_mil, args.model, h2_mil, args.er2)
+    if args.model == "stripline" and h2_mil:
+        z0 = stripline_z0_asymmetric(h_mil, h2_mil, args.w_mil, t_mil, args.er, args.er2 or args.er)
+    elif args.model == "stripline":
+        z0 = stripline_z0(h_mil, args.w_mil, t_mil, args.er)
+    else:
+        z0 = microstrip_z0(h_mil, args.w_mil, t_mil, args.er)
     print(
         json.dumps(
             {
@@ -198,20 +241,16 @@ def main() -> int:
                     "model": args.model,
                     "h_mm": args.h_mm,
                     "h_mil": round(h_mil, 3),
+                    "h2_mm": args.h2_mm,
+                    "h2_mil": None if h2_mil is None else round(h2_mil, 3),
                     "er": args.er,
+                    "er2": args.er2,
                     "t_mm": args.t_mm,
                     "w_mil": args.w_mil,
                     "s_mil": args.s_mil,
                     "target_ohm": args.target,
                 },
-                "z0_ohm": None
-                if (stripline_z0(h_mil, args.w_mil, t_mil, args.er) if args.model == "stripline" else microstrip_z0(h_mil, args.w_mil, t_mil, args.er)) is None
-                else round(
-                    stripline_z0(h_mil, args.w_mil, t_mil, args.er)
-                    if args.model == "stripline"
-                    else microstrip_z0(h_mil, args.w_mil, t_mil, args.er),
-                    2,
-                ),
+                "z0_ohm": None if z0 is None else round(z0, 2),
                 "zdiff_ohm": None if z is None else round(z, 2),
                 "deviation_pct": None if dev is None else round(dev, 2),
                 "level": level,
