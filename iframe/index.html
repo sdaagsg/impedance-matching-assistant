@@ -1089,7 +1089,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.3.11</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.4.0</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1181,7 +1181,7 @@
 
 					<div class="legend">
 						<div><i style="background: #16a34a"></i>通过：长度差 / 阻抗 / 间距均在阈值内</div>
-						<div><i style="background: #d97706"></i>需关注：超出建议值，但可结合工艺复核</div>
+						<div><i style="background: #d97706"></i>建议复核：超出建议值，但不是不合格，可结合工艺复核</div>
 						<div><i style="background: #dc2626"></i>高风险：硬伤或严重偏离，建议改后再投</div>
 					</div>
 				</aside>
@@ -1190,7 +1190,7 @@
 					<div class="kpis">
 						<div class="kpi"><b id="kTotal">—</b><span>差分对</span></div>
 						<div class="kpi pass"><b id="kPass">—</b><span>通过</span></div>
-						<div class="kpi warn"><b id="kWarn">—</b><span>需关注</span></div>
+						<div class="kpi warn"><b id="kWarn">—</b><span>建议复核</span></div>
 						<div class="kpi fail"><b id="kFail">—</b><span>高风险</span></div>
 					</div>
 
@@ -1622,7 +1622,7 @@
 				return distance - a.width / 2 - b.width / 2;
 			}
 
-			function measureSpacing(posSegs, negSegs) {
+			function measureSpacing(posSegs, negSegs, ruleGap) {
 				const gaps = [];
 				for (const a of posSegs) {
 					for (const b of negSegs) {
@@ -1631,11 +1631,17 @@
 					}
 				}
 				if (!gaps.length) return { min: null, max: null, typ: null, count: 0 };
+				const med = median(gaps);
+				// 只看“真正靠近”的耦合段；端点发散/绕线会把 max 拉爆，不能据此判定整对线。
+				const cap = Math.max(Number(ruleGap || 0) * 4, 20);
+				const near = gaps.filter((g) => g <= cap);
+				const use = near.length ? near : gaps.filter((g) => g <= med * 2 + 2);
+				if (!use.length) return { min: null, max: null, typ: null, count: 0 };
 				return {
-					min: Math.min(...gaps),
-					max: Math.max(...gaps),
-					typ: median(gaps),
-					count: gaps.length,
+					min: Math.min(...use),
+					max: Math.max(...use),
+					typ: median(use),
+					count: use.length,
 				};
 			}
 
@@ -1692,6 +1698,27 @@
 				return { w: best.w, s: best.s, z: best.z };
 			}
 
+			function solveWidth(target, gap, h, er, t, model, h2, er2) {
+				const calc = (w) => zDiff(h, w, gap, t, er, model, h2, er2);
+				const zMinW = calc(1);
+				const zMaxW = calc(80);
+				if (zMinW == null || zMaxW == null) return null;
+				// 线宽越大，差分阻抗越低；目标超出 1–80mil 可达范围时给出限幅结果。
+				if (target >= zMinW) return { w: 1, z: zMinW, gap, clamped: true };
+				if (target <= zMaxW) return { w: 80, z: zMaxW, gap, clamped: true };
+				let lo = 1;
+				let hi = 80;
+				for (let i = 0; i < 60; i++) {
+					const mid = (lo + hi) / 2;
+					const z = calc(mid);
+					if (z == null) return null;
+					if (z > target) lo = mid;
+					else hi = mid;
+				}
+				const w = (lo + hi) / 2;
+				return { w: Number(w.toFixed(2)), z: calc(w), gap, clamped: false };
+			}
+
 			function issuesFor(pair) {
 				const issues = [];
 				if (!pair.posSegs.length || !pair.negSegs.length) {
@@ -1699,14 +1726,12 @@
 				} else {
 					if (pair.delta > pair.tol * 2) {
 						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)} mil，已超过阈值 ${fmt(pair.tol)} mil 的 2 倍：接收端两个边沿明显错开，眼图裕量变小；先做蛇形等长。` });
-					} else if (pair.delta > pair.tol) {
+					} else if (pair.delta > pair.tol + 0.5) {
 						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，超过建议阈值 ${fmt(pair.tol)} mil：可能压缩眼图裕量，结合接口速率和接收端容忍度复核；必要时做蛇形等长。` });
-					} else if (pair.delta > pair.tol * 0.8) {
-						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，已接近阈值 ${fmt(pair.tol)} mil：再走长一点就可能超差，提前留等长空间。` });
 					}
 					if (pair.spacing.typ != null) {
 						const swing = pair.spacing.max - pair.spacing.min;
-						if (swing > pair.swingTol) {
+						if (swing > pair.swingTol + 0.5) {
 							issues.push({
 								level: 'warning',
 								text: `间距在 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)} mil 波动（Δ${fmt(swing)}）：差分阻抗会跟着跳，反射和共模噪声变大；把间距拉回规则值。`,
@@ -1752,13 +1777,13 @@
 				const lenPos = copperLenPos + viaLenPos;
 				const lenNeg = copperLenNeg + viaLenNeg;
 				const delta = posSegs.length && negSegs.length ? Math.abs(lenPos - lenNeg) : null;
-				const spacing = measureSpacing(posSegs, negSegs);
+				const spacing = measureSpacing(posSegs, negSegs, rule.gap);
 				const widths = posSegs.concat(negSegs).map((s) => s.width).filter((w) => w > 0);
 				const width = median(widths) || state.ruleWidth;
 				const iface = interfaceFor(pos + ' ' + neg + ' ' + name);
 				const sForZ = spacing.typ != null && spacing.typ > 0 ? spacing.typ : state.ruleGap;
 				const layer = dominantLayer(posSegs.concat(negSegs));
-				const layerMeta = layer != null ? state.layerInfo.get(layer) : null;
+				const layerMeta = layer != null && state.layerInfo ? state.layerInfo.get(layer) : null;
 				const model = layerMeta ? (layerMeta.inner ? 'stripline' : 'microstrip') : (layer === 1 || layer === 2 ? 'microstrip' : 'stripline');
 				const modelLabel = model === 'stripline' ? '内层带状线' : '表层微带';
 				const lp = layerParams(layer);
@@ -1812,6 +1837,8 @@
 				pair.issues = issuesFor(pair);
 				pair.status = statusFor(pair.issues);
 				pair.rec = pair.z == null ? null : recommend(pair.target, pair.model === 'stripline' ? pair.h1Mil : pair.hMil, pair.model === 'stripline' ? pair.er1 : pair.er, pair.tMil, pair.model, pair.h2Mil, pair.er2);
+				pair.solveGap = sForZ;
+				pair.solve = pair.z == null ? null : solveWidth(pair.target, sForZ, zH, zEr, lp.tMil, pair.model, lp.h2Mil, lp.er2);
 				return pair;
 			}
 
@@ -1891,7 +1918,7 @@
 			}
 
 			function statusBadge(status) {
-				const map = { pass: ['通过', 'pass'], warn: ['需关注', 'warn'], fail: ['高风险', 'fail'] };
+				const map = { pass: ['通过', 'pass'], warn: ['建议复核', 'warn'], fail: ['高风险', 'fail'] };
 				const item = map[status] || ['—', 'neutral'];
 				return `<span class="badge ${item[1]}">${item[0]}</span>`;
 			}
@@ -2131,7 +2158,7 @@
 
 			function whyFor(p, impErr) {
 				const parts = [
-					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；需关注＝超出建议值，但可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
+					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；建议复核＝超出建议值，但不是不合格，可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
 				];
 				const layerText = p.model === 'stripline'
 					? `这条线在 ${p.layerName}（内层），按带状线公式；2 层板没有内层，只有外层微带。`
@@ -2171,6 +2198,10 @@
 				} else {
 					rec = `<div class="rec">当前线宽 <b>${fmt(p.width)} mil</b>、间距 <b>${fmt(p.ruleGap)} mil</b> 已接近目标，保持即可。</div>`;
 				}
+				const solveLine = p.solve
+					? `<div class="rec">反推线宽：固定间距 <b>${fmt(p.solveGap)} mil</b> → <b>${p.solve.w.toFixed(2)} mil</b><br/>估算 ${p.solve.z.toFixed(1)} Ω${p.solve.clamped ? '（受 1–80 mil 限幅，需改叠层/间距）' : ''}</div>`
+					: '';
+				rec += solveLine;
 				$('detail').innerHTML = `
 					<div class="detail-top">
 						<div><h2>${escapeHtml(p.name)}</h2><div class="nets">+ ${escapeHtml(p.pos)}<br/>− ${escapeHtml(p.neg)}</div></div>
@@ -2191,7 +2222,7 @@
 					</div>
 					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · ${p.stackAsym ? `h上=${fmt(p.h1Mil)} / h下=${fmt(p.h2Mil)} mil · εr上=${fmt(p.er1)} / εr下=${fmt(p.er2)}` : `h=${fmt(p.hMil)} mil · εr=${fmt(p.er)}`} · ${p.paramsSource === 'EDA叠层' ? (p.stackAsym ? 'EDA叠层（偏置）' : 'EDA叠层（单层近似）') : '手填叠层约 ±10–15%'}</div>
 					<div class="issues">${issues}</div>
-					<div class="grade-note">高风险：建议改后再投 · 需关注：结合工艺/接口复核后可接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
+					<div class="grade-note">高风险：建议改后再投 · 建议复核：不是不合格，可结合工艺/接口复核后接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
 					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>
 					${rec}
 					<div class="detail-actions">
@@ -2433,13 +2464,13 @@
 					'差分对合规报告',
 					'生成时间：' + new Date().toLocaleString('zh-CN'),
 					`叠层：h=${fmtMm(state.hMm)}mm, εr=${state.er}, t=${fmtMm(state.tMm)}mm；等长阈值=${fmt(state.tol)}mil；间距突变阈值=${fmt(state.swingTol)}mil`,
-					'判定：高风险=建议改后再投；需关注=可复核后接受；通过=当前参数未触发硬伤。阻抗为 IPC-2141 近似，约 ±10% 不确定度。',
+					'判定：高风险=建议改后再投；建议复核=不是不合格，可复核后接受；通过=当前参数未触发硬伤。阈值只是筛查建议，不是接口标准；阻抗为 IPC-2141 近似，约 ±10% 不确定度。',
 					'',
 				];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
 					lines.push(
-						`[${({ pass: '通过', warn: '需关注', fail: '高风险' })[p.status]}] ${p.name}  ${p.pos} / ${p.neg}`,
+						`[${({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status]}] ${p.name}  ${p.pos} / ${p.neg}`,
 						`  类别 ${p.group || '通用'} · 接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
 						`  长度差 ${p.delta == null ? '—' : fmt(p.delta) + 'mil'} / 阈值 ${fmt(p.tol)}mil · 间距 ${p.spacing.typ == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max) + 'mil'}`,
 					`  依据：${p.standard || '通用差分规则'}`,
@@ -2481,7 +2512,7 @@
 						p.delta == null ? '' : p.delta.toFixed(2),
 						p.spacing.min == null ? '' : p.spacing.min.toFixed(2),
 						p.spacing.max == null ? '' : p.spacing.max.toFixed(2),
-						({ pass: '通过', warn: '需关注', fail: '高风险' })[p.status],
+						({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status],
 						p.issues.map((i) => i.text).join(' | '),
 					]);
 				}
