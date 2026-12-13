@@ -688,6 +688,17 @@
 				white-space: nowrap;
 			}
 
+			.accuracy-note {
+				margin-top: 6px;
+				padding: 5px 7px;
+				border-radius: 6px;
+				background: #f8fafc;
+				border: 1px dashed #cbd5e1;
+				font-size: 10px;
+				line-height: 1.45;
+				color: #64748b;
+			}
+			.accuracy-note b { color: #334155; }
 			.std-note {
 				font-size: 10px;
 				line-height: 1.5;
@@ -1089,7 +1100,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.4.0</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.4.1</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1839,6 +1850,12 @@
 				pair.rec = pair.z == null ? null : recommend(pair.target, pair.model === 'stripline' ? pair.h1Mil : pair.hMil, pair.model === 'stripline' ? pair.er1 : pair.er, pair.tMil, pair.model, pair.h2Mil, pair.er2);
 				pair.solveGap = sForZ;
 				pair.solve = pair.z == null ? null : solveWidth(pair.target, sForZ, zH, zEr, lp.tMil, pair.model, lp.h2Mil, lp.er2);
+				const layerCount = state.layerInfo && state.layerInfo.size ? state.layerInfo.size : (state.stackLayers || 0);
+				const outer = pair.model !== 'stripline';
+				pair.uncertainty = pair.paramsSource.startsWith('JLC')
+					? (outer && layerCount <= 4 ? 8 : 12)
+					: (pair.paramsSource === 'EDA叠层' ? (outer ? 10 : 12) : 15);
+				pair.layerCount = layerCount;
 				return pair;
 			}
 
@@ -2210,7 +2227,7 @@
 					<div class="gauge-wrap">
 						<div class="gauge">
 							${gaugeSvg(p)}
-							<div class="value"><b>${p.z == null ? '—' : p.z.toFixed(1)}</b><span>估算差分阻抗 Ω</span></div>
+							<div class="value"><b>${p.z == null ? '—' : Math.round(p.z)}</b><span>估算差分阻抗 Ω</span></div>
 						</div>
 					</div>
 					<div class="target-row"><span>目标 <b>${p.target} Ω</b></span><span>偏差 <b class="${impErr == null ? '' : Math.abs(impErr) > 10 ? 'warnc' : 'good'}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</b></span></div>
@@ -2221,6 +2238,7 @@
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
 					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · ${p.stackAsym ? `h上=${fmt(p.h1Mil)} / h下=${fmt(p.h2Mil)} mil · εr上=${fmt(p.er1)} / εr下=${fmt(p.er2)}` : `h=${fmt(p.hMil)} mil · εr=${fmt(p.er)}`} · ${p.paramsSource === 'EDA叠层' ? (p.stackAsym ? 'EDA叠层（偏置）' : 'EDA叠层（单层近似）') : '手填叠层约 ±10–15%'}</div>
+					<div class="accuracy-note">模型不确定度约 <b>±${p.uncertainty}%</b> · 未含阻焊/过孔/蚀刻修正 · 仅用于前期筛查</div>
 					<div class="issues">${issues}</div>
 					<div class="grade-note">高风险：建议改后再投 · 建议复核：不是不合格，可结合工艺/接口复核后接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
 					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>
@@ -2464,14 +2482,14 @@
 					'差分对合规报告',
 					'生成时间：' + new Date().toLocaleString('zh-CN'),
 					`叠层：h=${fmtMm(state.hMm)}mm, εr=${state.er}, t=${fmtMm(state.tMm)}mm；等长阈值=${fmt(state.tol)}mil；间距突变阈值=${fmt(state.swingTol)}mil`,
-					'判定：高风险=建议改后再投；建议复核=不是不合格，可复核后接受；通过=当前参数未触发硬伤。阈值只是筛查建议，不是接口标准；阻抗为 IPC-2141 近似，约 ±10% 不确定度。',
+					'判定：高风险=建议改后再投；建议复核=不是不合格，可复核后接受；通过=当前参数未触发硬伤。阈值只是筛查建议，不是接口标准；阻抗为 IPC-2141 近似，外层约 ±8%、内层/6层约 ±12%，未含阻焊/过孔/蚀刻。',
 					'',
 				];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
 					lines.push(
 						`[${({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status]}] ${p.name}  ${p.pos} / ${p.neg}`,
-						`  类别 ${p.group || '通用'} · 接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
+						`  类别 ${p.group || '通用'} · 接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω ±${p.uncertainty}% (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
 						`  长度差 ${p.delta == null ? '—' : fmt(p.delta) + 'mil'} / 阈值 ${fmt(p.tol)}mil · 间距 ${p.spacing.typ == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max) + 'mil'}`,
 					`  依据：${p.standard || '通用差分规则'}`,
 					);
@@ -2496,7 +2514,7 @@
 			}
 
 			function exportCsv() {
-				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题']];
+				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题']];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? '' : (((p.z - p.target) / p.target) * 100).toFixed(2);
 					rows.push([
@@ -2508,6 +2526,7 @@
 						p.standard || '',
 						p.target,
 						p.z == null ? '' : p.z.toFixed(2),
+						p.uncertainty,
 						impErr,
 						p.delta == null ? '' : p.delta.toFixed(2),
 						p.spacing.min == null ? '' : p.spacing.min.toFixed(2),
