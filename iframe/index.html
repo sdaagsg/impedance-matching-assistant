@@ -1100,7 +1100,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.4.1</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.4.2</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1182,18 +1182,15 @@
 					<label class="check"><input id="showConfigured" type="checkbox" checked />显示已配置差分对</label>
 
 					<p class="hint">
-						阻抗按 IPC-2141 微带线 / 带状线 + 边耦合修正估算，适用约 10GHz 以内，用于前期筛查；投产前请用场求解器复核。
+						IPC-2141 初筛 · 外层 ±8% / 内层 ±12% · 投板以板厂为准。
 					</p>
 
-					<details class="junior-tip">
-						<summary>第一次用？点开看 h/εr 与 2/4 层公式</summary>
-						<div>h 是信号到参考平面的介质厚度，εr 是介电常数，t 是铜厚；不确定就先用 0.12 / 4.2 / 0.035。2 层板只有外层微带；4 层板 L1/L4 微带、L2/L3 带状线；内层有一侧不是参考平面时结果只能参考。</div>
-					</details>
+
 
 					<div class="legend">
-						<div><i style="background: #16a34a"></i>通过：长度差 / 阻抗 / 间距均在阈值内</div>
-						<div><i style="background: #d97706"></i>建议复核：超出建议值，但不是不合格，可结合工艺复核</div>
-						<div><i style="background: #dc2626"></i>高风险：硬伤或严重偏离，建议改后再投</div>
+						<div><i style="background: #16a34a"></i>通过：未触发硬伤</div>
+						<div><i style="background: #d97706"></i>建议复核：可复核后接受</div>
+						<div><i style="background: #dc2626"></i>高风险：建议改后再投</div>
 					</div>
 				</aside>
 
@@ -1733,38 +1730,38 @@
 			function issuesFor(pair) {
 				const issues = [];
 				if (!pair.posSegs.length || !pair.negSegs.length) {
-					issues.push({ level: 'error', text: '有网络还没走线：现在只能确认命名，不能确认等长/阻抗；先把 P/N 布通，并保持下方参考平面连续。' });
+					issues.push({ level: 'error', text: '未布线：先布通 P/N。' });
 				} else {
 					if (pair.delta > pair.tol * 2) {
-						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)} mil，已超过阈值 ${fmt(pair.tol)} mil 的 2 倍：接收端两个边沿明显错开，眼图裕量变小；先做蛇形等长。` });
+						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)}mil > 2×阈值 ${fmt(pair.tol)}mil：先做等长。` });
 					} else if (pair.delta > pair.tol + 0.5) {
-						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)} mil，超过建议阈值 ${fmt(pair.tol)} mil：可能压缩眼图裕量，结合接口速率和接收端容忍度复核；必要时做蛇形等长。` });
+						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)}mil > ${fmt(pair.tol)}mil：复核速率/接收容限。` });
 					}
 					if (pair.spacing.typ != null) {
 						const swing = pair.spacing.max - pair.spacing.min;
 						if (swing > pair.swingTol + 0.5) {
 							issues.push({
 								level: 'warning',
-								text: `间距在 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)} mil 波动（Δ${fmt(swing)}）：差分阻抗会跟着跳，反射和共模噪声变大；把间距拉回规则值。`,
+								text: `间距 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)}mil 波动 > ${fmt(pair.swingTol)}mil：拉回规则值。`,
 							});
 						}
 						if (pair.spacing.min < pair.ruleGap * 0.35) {
-							issues.push({ level: 'error', text: `最小间距只有 ${fmt(pair.spacing.min)} mil，不足规则间距的 35%：耦合过强、阻抗明显偏低；先把间距补到规则值。` });
+							issues.push({ level: 'error', text: `最小间距 ${fmt(pair.spacing.min)}mil < 规则 35%：耦合过强。` });
 						} else if (pair.spacing.min < pair.ruleGap * 0.85) {
-							issues.push({ level: 'warning', text: `最小间距 ${fmt(pair.spacing.min)} mil，小于规则间距 ${fmt(pair.ruleGap)} mil：局部阻抗会偏低，检查颈缩段。` });
+							issues.push({ level: 'warning', text: `最小间距 ${fmt(pair.spacing.min)}mil < 规则 ${fmt(pair.ruleGap)}mil：查颈缩。` });
 						}
 					} else {
-						issues.push({ level: 'warning', text: '没有找到并行耦合段，无法评估差分间距：确认两根线是否被其他网络隔开，或是否根本没布通。' });
+						issues.push({ level: 'warning', text: '未找到并行耦合段：确认是否布通。' });
 					}
 				}
 				if (pair.z == null) {
-					issues.push({ level: 'warning', text: '叠层参数不足，无法估算阻抗：补全介质厚度 h、介电常数 εr、铜厚 t。' });
+					issues.push({ level: 'warning', text: '叠层参数不足，无法估算阻抗。' });
 				} else {
 					const errPct = ((pair.z - pair.target) / pair.target) * 100;
 					if (Math.abs(errPct) > 25) {
-						issues.push({ level: 'error', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%：连接器/线缆处反射会明显变大；先调线宽、间距或叠层。` });
+						issues.push({ level: 'error', text: `阻抗 ${pair.z.toFixed(1)}Ω 偏离 ${fmt(errPct)}% >25%：先调线宽/间距/叠层。` });
 					} else if (Math.abs(errPct) > 10) {
-						issues.push({ level: 'warning', text: `估算阻抗 ${pair.z.toFixed(1)}Ω，偏离目标 ${fmt(errPct)}%：连接器/线缆处反射会变大；先调线宽、间距或叠层。` });
+						issues.push({ level: 'warning', text: `阻抗 ${pair.z.toFixed(1)}Ω 偏离 ${fmt(errPct)}%：建议复核。` });
 					}
 				}
 				return issues;
@@ -2238,10 +2235,8 @@
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
 					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · ${p.stackAsym ? `h上=${fmt(p.h1Mil)} / h下=${fmt(p.h2Mil)} mil · εr上=${fmt(p.er1)} / εr下=${fmt(p.er2)}` : `h=${fmt(p.hMil)} mil · εr=${fmt(p.er)}`} · ${p.paramsSource === 'EDA叠层' ? (p.stackAsym ? 'EDA叠层（偏置）' : 'EDA叠层（单层近似）') : '手填叠层约 ±10–15%'}</div>
-					<div class="accuracy-note">模型不确定度约 <b>±${p.uncertainty}%</b> · 未含阻焊/过孔/蚀刻修正 · 仅用于前期筛查</div>
+					<div class="accuracy-note">±${p.uncertainty}% · 未含阻焊/过孔 · 仅筛查</div>
 					<div class="issues">${issues}</div>
-					<div class="grade-note">高风险：建议改后再投 · 建议复核：不是不合格，可结合工艺/接口复核后接受 · 通过：当前参数未触发硬伤。结果是筛查，不是投板放行章。</div>
-					<details class="why"><summary>为什么这样判？（给第一次做高速的同事）</summary><p>${escapeHtml(why)}</p></details>
 					${rec}
 					<div class="detail-actions">
 						<button class="btn small" data-highlight="pos">定位正网络</button>
