@@ -2192,14 +2192,14 @@
 					: `<div class="issue pass">✓ 长度差、阻抗与间距均在阈值内。</div>`;
 				let rec;
 				if (p.rec && (p.status !== 'pass' || Math.abs(p.rec.w - p.width) > 0.4)) {
-					rec = `<div class="rec">建议组合 <b>${p.rec.w.toFixed(1)} / ${p.rec.s.toFixed(1)} mil</b>（线宽 / 间距）<br/>预估 ${p.rec.z.toFixed(1)} Ω · 更接近 ${p.target} Ω 目标</div>`;
+					rec = `<div class="rec">建议组合（同时调宽/距）<b>${p.rec.w.toFixed(1)} / ${p.rec.s.toFixed(1)} mil</b><br/>预估 ${p.rec.z.toFixed(1)} Ω · 更接近 ${p.target} Ω 目标</div>`;
 				} else if (p.z != null && Math.abs(impErr) > 10) {
 					rec = `<div class="rec">在 4–12 mil 工艺窗口内难以达到 <b>${p.target} Ω</b>。<br/>建议调整介质厚度 h、叠层，或与板厂确认阻抗目标。</div>`;
 				} else {
 					rec = `<div class="rec">当前线宽 <b>${fmt(p.width)} mil</b>、间距 <b>${fmt(p.ruleGap)} mil</b> 已接近目标，保持即可。</div>`;
 				}
 				const solveLine = p.solve
-					? `<div class="rec">反推线宽：固定间距 <b>${fmt(p.solveGap)} mil</b> → <b>${p.solve.w.toFixed(2)} mil</b><br/>估算 ${p.solve.z.toFixed(1)} Ω${p.solve.clamped ? '（受 1–80 mil 限幅，需改叠层/间距）' : ''}</div>`
+					? `<div class="rec">反推线宽（只调宽，固定 s=<b>${fmt(p.solveGap)} mil</b>） → <b>${p.solve.w.toFixed(2)} mil</b><br/>估算 ${p.solve.z.toFixed(1)} Ω${p.solve.clamped ? '（受 1–80 mil 限幅，需改叠层/间距）' : ''}</div>`
 					: '';
 				rec += solveLine;
 				$('detail').innerHTML = `
