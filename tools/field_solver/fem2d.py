@@ -136,3 +136,74 @@ def plugin_z_outer(h_um: float, er: float, t_um: float, w_mil: float, s_mil: flo
     s = s_mil
     z0 = (87.0 / math.sqrt(er + 1.41)) * math.log((5.98 * h) / (0.8 * w + t))
     return 2.0 * z0 * (1.0 - 0.55 * math.exp(-0.96 * s / h))
+
+
+def fem_diff_inner(
+    h1_um: float,
+    h2_um: float,
+    er1: float,
+    er2: float,
+    t_um: float,
+    w_mil: float,
+    s_mil: float,
+    *,
+    resolution: int = 12,
+    air_mult: float = 6.0,
+) -> dict:
+    """2D FEM odd-mode Zdiff for an internal differential pair."""
+    w = w_mil * MIL_UM
+    s = s_mil * MIL_UM
+    t = t_um
+    h2 = h2_um
+    h1 = h1_um
+    H = h1 + h2 + t
+    L = 2 * (w + s) + max(2 * air_mult * max(h1, h2), 1600.0)
+    x1 = -(w + s) / 2.0
+    target = min(w, max(min(h1, h2), 1.0), 2.0 * t) / resolution
+    xs = make_axis([-L / 2, x1 - w / 2, x1 + w / 2, -x1 - w / 2, -x1 + w / 2, L / 2], target)
+    ys = make_axis([0.0, h2, h2 + t, H], target)
+    mesh = mesh_rect(xs, ys)
+    basis = Basis(mesh, ElementTriP1(), intorder=2)
+    b0 = Basis(mesh, ElementTriP0(), intorder=2)
+    centers = mesh.p[:, mesh.t].mean(axis=1)
+    Xc, Yc = centers
+    eps = np.full(len(Xc), er2, dtype=float)
+    eps[Yc > h2 + t] = er1
+    eps[(Yc >= h2) & (Yc <= h2 + t)] = 1.0
+
+    @BilinearForm
+    def stiffness(u, v, w_):
+        return w_.eps * dot(grad(u), grad(v))
+
+    A = stiffness.assemble(basis, eps=b0.interpolate(eps))
+    A1 = stiffness.assemble(basis, eps=b0.interpolate(np.ones(len(eps))))
+
+    xy = mesh.p.T
+    x, y = xy[:, 0], xy[:, 1]
+    fixed = np.zeros(len(x), dtype=bool)
+    value = np.zeros(len(x))
+    fixed[np.abs(y) < 1e-9] = True
+    fixed[np.abs(y - H) < 1e-9] = True
+    for center, sign in ((x1, 1.0), (-x1, -1.0)):
+        mask = (
+            (x >= center - w / 2 - 1e-9)
+            & (x <= center + w / 2 + 1e-9)
+            & (y >= h2 - 1e-9)
+            & (y <= h2 + t + 1e-9)
+        )
+        fixed[mask] = True
+        value[mask] = 0.5 * sign
+
+    free = np.where(~fixed)[0]
+    fixed_idx = np.where(fixed)[0]
+    u = np.zeros(len(x))
+    u[fixed_idx] = value[fixed_idx]
+    u[free] = spsolve(A[free][:, free].tocsc(), -A[free][:, fixed_idx] @ value[fixed_idx])
+    ua = np.zeros(len(x))
+    ua[fixed_idx] = value[fixed_idx]
+    ua[free] = spsolve(A1[free][:, free].tocsc(), -A1[free][:, fixed_idx] @ value[fixed_idx])
+
+    c_odd = 2.0 * EPS0 * float(u @ A @ u)
+    c_air = 2.0 * EPS0 * float(ua @ A1 @ ua)
+    z_odd = 1.0 / (C0 * math.sqrt(c_odd * c_air))
+    return {"z": 2.0 * z_odd, "nodes": len(x), "elements": len(Xc)}

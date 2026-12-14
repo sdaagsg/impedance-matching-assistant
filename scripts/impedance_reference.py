@@ -42,7 +42,9 @@ def stripline_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Optiona
     denom = 0.67 * math.pi * w_mil * (0.8 + t_mil / w_mil)
     if not (b > 0 and w_mil > 0 and er > 1 and denom > 0):
         return None
-    z = (60.0 / math.sqrt(er)) * math.log((4.0 * b) / denom)
+    # 2D FEM 校准系数（见 docs/FIELD_SOLVER_CALIBRATION.md）：矩形铜线边缘场
+    # 使 IPC-2141 带状线式略低，乘 1.093 后与 FEM 孤立线 76.94Ω 对齐。
+    z = (60.0 / math.sqrt(er)) * math.log((4.0 * b) / denom) * 1.093
     return z if math.isfinite(z) else None
 
 
@@ -91,7 +93,11 @@ def differential_z(
         h_eff = h_mil
     if z0 is None or not (s_mil > 0 and h_eff > 0):
         return None
-    return 2.0 * z0 * (1.0 - 0.55 * math.exp((-0.96 * s_mil) / h_eff))
+    if model == "stripline":
+        k, beta = 0.42, 1.45  # FEM 内层耦合校准
+    else:
+        k, beta = 0.55, 0.96
+    return 2.0 * z0 * (1.0 - k * math.exp((-beta * s_mil) / h_eff))
 
 
 def recommend(
@@ -186,9 +192,13 @@ def solve_gap(
     if z0 is None or target_ohm <= 0 or target_ohm >= 2.0 * z0:
         return None
     q = 1.0 - target_ohm / (2.0 * z0)
-    if not (0.0 < q < 0.55):
+    if model == "stripline":
+        k, beta = 0.42, 1.45
+    else:
+        k, beta = 0.55, 0.96
+    if not (0.0 < q < k):
         return None
-    s = -(h_c / 0.96) * math.log(q / 0.55)
+    s = -(h_c / beta) * math.log(q / k)
     if s <= 0 or not math.isfinite(s):
         return None
     return {"s": s, "z": differential_z(h_mil, w_mil, s, t_mil, er, model, h2_mil, er2)}

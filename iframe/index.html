@@ -1100,7 +1100,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.5.2</span></h1>
+						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.5.3</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -1664,7 +1664,7 @@
 				const b = 2 * h + t;
 				const denom = 0.67 * Math.PI * w * (0.8 + t / w);
 				if (!(b > 0 && w > 0 && er > 1 && denom > 0)) return null;
-				const z = (60 / Math.sqrt(er)) * Math.log((4 * b) / denom);
+				const z = (60 / Math.sqrt(er)) * Math.log((4 * b) / denom) * 1.093;
 				return Number.isFinite(z) ? z : null;
 			}
 
@@ -1687,7 +1687,9 @@
 					z0 = zSingle(h, w, t, er);
 				}
 				if (z0 == null || !(s > 0) || !(hCoupling > 0)) return null;
-				return 2 * z0 * (1 - 0.55 * Math.exp((-0.96 * s) / hCoupling));
+				const k = model === 'stripline' ? 0.42 : 0.55;
+				const beta = model === 'stripline' ? 1.45 : 0.96;
+				return 2 * z0 * (1 - k * Math.exp((-beta * s) / hCoupling));
 			}
 
 			function solveGap(target, w, h, er, t, model, h2, er2) {
@@ -1703,8 +1705,10 @@
 				}
 				if (z0 == null || !(target > 0) || target >= 2 * z0) return null;
 				const q = 1 - target / (2 * z0);
-				if (!(q > 0) || q >= 0.55) return null;
-				const s = -(hCoupling / 0.96) * Math.log(q / 0.55);
+				const k = model === 'stripline' ? 0.42 : 0.55;
+				const beta = model === 'stripline' ? 1.45 : 0.96;
+				if (!(q > 0) || q >= k) return null;
+				const s = -(hCoupling / beta) * Math.log(q / k);
 				if (!(s > 0) || !Number.isFinite(s)) return null;
 				return { s, z: zDiff(h, w, s, t, er, model, h2, er2) };
 			}
