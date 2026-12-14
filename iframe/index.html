@@ -1690,6 +1690,39 @@
 				return 2 * z0 * (1 - 0.55 * Math.exp((-0.96 * s) / hCoupling));
 			}
 
+			function solveGap(target, w, h, er, t, model, h2, er2) {
+				let z0;
+				let hCoupling = h;
+				if (model === 'stripline') {
+					const hb = h2 > 0 ? h2 : h;
+					const erb = er2 > 1 ? er2 : er;
+					z0 = striplineZ0Asym(h, hb, w, t, er, erb);
+					hCoupling = (h + hb) / 2;
+				} else {
+					z0 = zSingle(h, w, t, er);
+				}
+				if (z0 == null || !(target > 0) || target >= 2 * z0) return null;
+				const q = 1 - target / (2 * z0);
+				if (!(q > 0) || q >= 0.55) return null;
+				const s = -(hCoupling / 0.96) * Math.log(q / 0.55);
+				if (!(s > 0) || !Number.isFinite(s)) return null;
+				return { s, z: zDiff(h, w, s, t, er, model, h2, er2) };
+			}
+
+			function sensitivity(p) {
+				if (p.z == null) return null;
+				const base = p.z;
+				const zAt = (w, h, er, t) => zDiff(h, w, p.solveGap, t, er, p.model, p.h2Mil, p.er2);
+				const items = [
+					{ label: '线宽 w', pct: Math.abs(zAt(p.width * 1.1, p.h1Mil || p.hMil, p.er1 || p.er, p.tMil) - base) / base * 100 },
+					{ label: '介质 h', pct: Math.abs(zAt(p.width, (p.h1Mil || p.hMil) * 1.1, p.er1 || p.er, p.tMil) - base) / base * 100 },
+					{ label: 'εr', pct: Math.abs(zAt(p.width, p.h1Mil || p.hMil, (p.er1 || p.er) * 1.1, p.tMil) - base) / base * 100 },
+					{ label: '铜厚 t', pct: Math.abs(zAt(p.width, p.h1Mil || p.hMil, p.er1 || p.er, p.tMil * 1.1) - base) / base * 100 },
+				].filter((x) => Number.isFinite(x.pct));
+				items.sort((a, b) => b.pct - a.pct);
+				return items;
+			}
+
 			function recommend(target, h, er, t, model, h2, er2) {
 				let best = null;
 				for (let w = 4; w <= 20; w += 0.5) {
@@ -1846,6 +1879,16 @@
 				pair.status = statusFor(pair.issues);
 				pair.rec = pair.z == null ? null : recommend(pair.target, pair.model === 'stripline' ? pair.h1Mil : pair.hMil, pair.model === 'stripline' ? pair.er1 : pair.er, pair.tMil, pair.model, pair.h2Mil, pair.er2);
 				pair.solveGap = sForZ;
+				pair.sens = sensitivity(pair);
+				const opts = [];
+				const zH0 = pair.model === 'stripline' ? pair.h1Mil : pair.hMil;
+				const zEr0 = pair.model === 'stripline' ? pair.er1 : pair.er;
+				const a = solveGap(pair.target, pair.ruleW, zH0, zEr0, pair.tMil, pair.model, pair.h2Mil, pair.er2);
+				if (a) opts.push({ label: '按规则线宽', w: pair.ruleW, s: a.s, z: a.z });
+				const b = solveWidth(pair.target, pair.ruleGap, zH0, zEr0, pair.tMil, pair.model, pair.h2Mil, pair.er2);
+				if (b) opts.push({ label: '按规则间距', w: b.w, s: pair.ruleGap, z: b.z });
+				if (pair.rec) opts.push({ label: '阻抗优先', w: pair.rec.w, s: pair.rec.s, z: pair.rec.z });
+				pair.options = opts;
 				pair.solve = pair.z == null ? null : solveWidth(pair.target, sForZ, zH, zEr, lp.tMil, pair.model, lp.h2Mil, lp.er2);
 				const layerCount = state.layerInfo && state.layerInfo.size ? state.layerInfo.size : (state.stackLayers || 0);
 				const outer = pair.model !== 'stripline';
@@ -2216,6 +2259,12 @@
 					? `<div class="rec">反推线宽（只调宽，固定 s=<b>${fmt(p.solveGap)} mil</b>） → <b>${p.solve.w.toFixed(2)} mil</b><br/>估算 ${p.solve.z.toFixed(1)} Ω${p.solve.clamped ? '（受 1–80 mil 限幅，需改叠层/间距）' : ''}</div>`
 					: '';
 				rec += solveLine;
+				if (p.options && p.options.length) {
+					rec += `<div class="rec"><b>可选方案（点击“阻抗建议”可查看）</b><br/>${p.options.map((o) => `${o.label}：W <b>${o.w.toFixed(2)}</b> / S <b>${o.s.toFixed(2)}</b> mil → ${o.z.toFixed(1)} Ω`).join('<br/>')}</div>`;
+				}
+				if (p.sens && p.sens.length) {
+					rec += `<div class="rec"><b>±10% 参数敏感度</b>：${p.sens.map((x) => `${x.label} ${x.pct.toFixed(1)}%`).join(' · ')}<br/>最敏感：<b>${p.sens[0].label}</b>，优先管控它。</div>`;
+				}
 				$('detail').innerHTML = `
 					<div class="detail-top">
 						<div><h2>${escapeHtml(p.name)}</h2><div class="nets">+ ${escapeHtml(p.pos)}<br/>− ${escapeHtml(p.neg)}</div></div>
