@@ -252,3 +252,8 @@ python scripts/impedance_reference.py --demo
 3. 把过孔、焊盘、连接器纳入长度/阻抗；
 4. 用阻抗 coupon + TDR 做实测标定；
 5. 跨分割/回流路径单独做几何检查，不混进 Zdiff 公式。
+
+
+## 独立 FEM 复核
+
+`tools/field_solver/` 用开源 scikit-fem 解 2D 准静态 Laplace，对 21 组外层样本做第三方复算。它不是插件运行时依赖，仅用于开发期校准和误差审查；结果见 `docs/FIELD_SOLVER_CALIBRATION.md`。
