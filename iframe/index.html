@@ -2538,7 +2538,8 @@
 					`  依据：${p.standard || '通用差分规则'}`,
 					);
 					for (const issue of p.issues) lines.push(`  - ${issue.text}`);
-					if (p.rec) lines.push(`  建议：线宽 ${p.rec.w.toFixed(1)}mil / 间距 ${p.rec.s.toFixed(1)}mil，预估 ${p.rec.z.toFixed(1)}Ω`);
+					if (p.options) lines.push(`  可选方案：${p.options.map((o) => `${o.label} W${o.w.toFixed(2)}/S${o.s.toFixed(2)}mil→${o.z.toFixed(1)}Ω`).join('；')}`);
+					if (p.sens) lines.push(`  最敏感参数：${p.sens[0].label}（±10% 约 ${p.sens[0].pct.toFixed(1)}%）`);
 				}
 				return lines.join('\n');
 			}
@@ -2558,7 +2559,7 @@
 			}
 
 			function exportCsv() {
-				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题']];
+				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题', '可选方案', '最敏感参数']];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? '' : (((p.z - p.target) / p.target) * 100).toFixed(2);
 					rows.push([
@@ -2577,6 +2578,8 @@
 						p.spacing.max == null ? '' : p.spacing.max.toFixed(2),
 						({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status],
 						p.issues.map((i) => i.text).join(' | '),
+						(p.options || []).map((o) => `${o.label}:W${o.w.toFixed(2)}/S${o.s.toFixed(2)}->${o.z.toFixed(1)}Ω`).join('; '),
+						p.sens && p.sens.length ? `${p.sens[0].label}(±10%约${p.sens[0].pct.toFixed(1)}%)` : '',
 					]);
 				}
 				const csv = '\ufeff' + rows.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');

@@ -122,6 +122,103 @@ def recommend(
     return best
 
 
+def solve_width(
+    target_ohm: float,
+    gap_mil: float,
+    h_mil: float,
+    er: float,
+    t_mil: float,
+    model: str = "microstrip",
+    h2_mil: Optional[float] = None,
+    er2: Optional[float] = None,
+    w_lo: float = 1.0,
+    w_hi: float = 80.0,
+) -> Optional[Dict[str, float]]:
+    """固定间距，二分反推线宽。
+
+    线宽越大，差分阻抗越低（单调），所以可二分；目标超出 1–80mil 可达范围时
+    返回端点并标记 clamped（插件 UI 会提示改叠层/间距）。
+    """
+    def calc(w: float) -> Optional[float]:
+        return differential_z(h_mil, w, gap_mil, t_mil, er, model, h2_mil, er2)
+
+    z_lo = calc(w_lo)
+    z_hi = calc(w_hi)
+    if z_lo is None or z_hi is None:
+        return None
+    if target_ohm >= z_lo:
+        return {"w": w_lo, "z": z_lo, "gap": gap_mil, "clamped": True}
+    if target_ohm <= z_hi:
+        return {"w": w_hi, "z": z_hi, "gap": gap_mil, "clamped": True}
+    lo, hi = w_lo, w_hi
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        z = calc(mid)
+        if z is None:
+            return None
+        if z > target_ohm:
+            lo = mid
+        else:
+            hi = mid
+    w = (lo + hi) / 2.0
+    return {"w": round(w, 2), "z": calc(w), "gap": gap_mil, "clamped": False}
+
+
+def solve_gap(
+    target_ohm: float,
+    w_mil: float,
+    h_mil: float,
+    er: float,
+    t_mil: float,
+    model: str = "microstrip",
+    h2_mil: Optional[float] = None,
+    er2: Optional[float] = None,
+) -> Optional[Dict[str, float]]:
+    """固定线宽，由边耦合指数式反解间距 s。"""
+    if model == "stripline":
+        hb = h2_mil if h2_mil and h2_mil > 0 else h_mil
+        eb = er2 if er2 and er2 > 1 else er
+        z0 = stripline_z0_asymmetric(h_mil, hb, w_mil, t_mil, er, eb)
+        h_c = (h_mil + hb) / 2.0
+    else:
+        z0 = microstrip_z0(h_mil, w_mil, t_mil, er)
+        h_c = h_mil
+    if z0 is None or target_ohm <= 0 or target_ohm >= 2.0 * z0:
+        return None
+    q = 1.0 - target_ohm / (2.0 * z0)
+    if not (0.0 < q < 0.55):
+        return None
+    s = -(h_c / 0.96) * math.log(q / 0.55)
+    if s <= 0 or not math.isfinite(s):
+        return None
+    return {"s": s, "z": differential_z(h_mil, w_mil, s, t_mil, er, model, h2_mil, er2)}
+
+
+def sensitivity(
+    h_mil: float,
+    w_mil: float,
+    s_mil: float,
+    t_mil: float,
+    er: float,
+    model: str = "microstrip",
+    h2_mil: Optional[float] = None,
+    er2: Optional[float] = None,
+) -> List[Dict[str, float]]:
+    """单参数 +10% 扰动，返回阻抗相对变化百分比，按敏感度降序。"""
+    base = differential_z(h_mil, w_mil, s_mil, t_mil, er, model, h2_mil, er2)
+    if base is None:
+        return []
+    items = [
+        ("线宽 w", differential_z(h_mil, w_mil * 1.1, s_mil, t_mil, er, model, h2_mil, er2)),
+        ("介质 h", differential_z(h_mil * 1.1, w_mil, s_mil, t_mil, er, model, h2_mil, er2)),
+        ("εr", differential_z(h_mil, w_mil, s_mil, t_mil, er * 1.1, model, h2_mil, er2)),
+        ("铜厚 t", differential_z(h_mil, w_mil, s_mil, t_mil * 1.1, er, model, h2_mil, er2)),
+    ]
+    out = [{"label": label, "pct": abs(z - base) / base * 100.0} for label, z in items if z is not None]
+    out.sort(key=lambda x: x["pct"], reverse=True)
+    return out
+
+
 def impedance_level(zdiff: Optional[float], target_ohm: float) -> Tuple[str, Optional[float]]:
     """阻抗判级：10% 内通过，10–25% 需关注，>25% 高风险。"""
     if zdiff is None or target_ohm <= 0:

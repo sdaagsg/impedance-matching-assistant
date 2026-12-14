@@ -11,6 +11,9 @@ from scripts.impedance_reference import (
     microstrip_z0,
     mm_to_mil,
     recommend,
+    sensitivity,
+    solve_gap,
+    solve_width,
     spacing_level,
     stripline_z0,
     stripline_z0_asymmetric,
@@ -61,6 +64,33 @@ class FormulaReferenceTest(unittest.TestCase):
         rec = recommend(90.0, self.h, 4.2, self.t, "microstrip")
         self.assertIsNotNone(rec)
         self.assertLessEqual(abs(rec["z"] - 90.0), 90.0 * 0.04)
+
+    def test_solve_width_fixed_gap(self):
+        sol = solve_width(90.0, 6.0, self.h, 4.2, self.t, "microstrip")
+        self.assertIsNotNone(sol)
+        self.assertAlmostEqual(sol["w"], 6.46, places=2)
+        self.assertAlmostEqual(sol["z"], 90.0, places=1)
+        self.assertFalse(sol["clamped"])
+
+    def test_solve_gap_fixed_width(self):
+        sol = solve_gap(80.0, 6.0, self.h, 4.2, self.t, "microstrip")
+        self.assertIsNotNone(sol)
+        self.assertGreater(sol["s"], 0.0)
+        self.assertAlmostEqual(differential_z(self.h, 6.0, sol["s"], self.t, 4.2), 80.0, places=1)
+        # 10mil 线宽在该叠层下最高差分阻抗约 81Ω，90Ω 不可达
+        self.assertIsNone(solve_gap(90.0, 10.0, self.h, 4.2, self.t, "microstrip"))
+
+    def test_sensitivity_orders_parameters(self):
+        items = sensitivity(self.h, 6.0, 6.0, self.t, 4.2)
+        self.assertEqual(len(items), 4)
+        self.assertEqual(items[0]["label"], "线宽 w")
+        self.assertGreater(items[0]["pct"], items[-1]["pct"])
+        self.assertAlmostEqual(sum(x["pct"] for x in items) > 0, True)
+
+    def test_impedance_level_boundaries(self):
+        self.assertEqual(impedance_level(110.0, 100.0)[0], "pass")
+        self.assertEqual(impedance_level(115.0, 100.0)[0], "warn")
+        self.assertEqual(impedance_level(126.0, 100.0)[0], "fail")
 
     def test_single_ended_helpers(self):
         self.assertGreater(microstrip_z0(self.h, 6.0, self.t, 4.2) or 0, 0)
