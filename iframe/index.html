@@ -2006,7 +2006,7 @@
 			function updateStackNote() {
 				const src = $('stackSrc').value;
 				if (src === 'manual') {
-					setStackNote('手填参数', '按板厂实际叠层填 h/εr/t；不确定时优先选 JLC 常用叠层。');
+					setStackNote('手填参数', '按板厂叠层填 h / εr / t。');
 					return;
 				}
 				if (src === 'eda') {
@@ -2249,22 +2249,13 @@
 					: `<div class="issue pass">✓ 长度差、阻抗与间距均在阈值内。</div>`;
 				let rec;
 				if (p.rec && (p.status !== 'pass' || Math.abs(p.rec.w - p.width) > 0.4)) {
-					rec = `<div class="rec">建议组合（同时调宽/距）<b>${p.rec.w.toFixed(1)} / ${p.rec.s.toFixed(1)} mil</b><br/>预估 ${p.rec.z.toFixed(1)} Ω · 更接近 ${p.target} Ω 目标</div>`;
+					rec = `<div class="rec">建议：W <b>${p.rec.w.toFixed(1)}</b> / S <b>${p.rec.s.toFixed(1)}</b> mil（约 ${p.rec.z.toFixed(1)} Ω）</div>`;
 				} else if (p.z != null && Math.abs(impErr) > 10) {
-					rec = `<div class="rec">在 4–12 mil 工艺窗口内难以达到 <b>${p.target} Ω</b>。<br/>建议调整介质厚度 h、叠层，或与板厂确认阻抗目标。</div>`;
+					rec = `<div class="rec">该叠层下达不到 <b>${p.target} Ω</b>，需改叠层或与板厂确认。</div>`;
 				} else {
-					rec = `<div class="rec">当前线宽 <b>${fmt(p.width)} mil</b>、间距 <b>${fmt(p.ruleGap)} mil</b> 已接近目标，保持即可。</div>`;
+					rec = `<div class="rec">当前 W <b>${fmt(p.width)}</b> / S <b>${fmt(p.ruleGap)}</b> mil 已接近目标。</div>`;
 				}
-				const solveLine = p.solve
-					? `<div class="rec">反推线宽（只调宽，固定 s=<b>${fmt(p.solveGap)} mil</b>） → <b>${p.solve.w.toFixed(2)} mil</b><br/>估算 ${p.solve.z.toFixed(1)} Ω${p.solve.clamped ? '（受 1–80 mil 限幅，需改叠层/间距）' : ''}</div>`
-					: '';
-				rec += solveLine;
-				if (p.options && p.options.length) {
-					rec += `<div class="rec"><b>可选方案（点击“阻抗建议”可查看）</b><br/>${p.options.map((o) => `${o.label}：W <b>${o.w.toFixed(2)}</b> / S <b>${o.s.toFixed(2)}</b> mil → ${o.z.toFixed(1)} Ω`).join('<br/>')}</div>`;
-				}
-				if (p.sens && p.sens.length) {
-					rec += `<div class="rec"><b>±10% 参数敏感度</b>：${p.sens.map((x) => `${x.label} ${x.pct.toFixed(1)}%`).join(' · ')}<br/>最敏感：<b>${p.sens[0].label}</b>，优先管控它。</div>`;
-				}
+
 				$('detail').innerHTML = `
 					<div class="detail-top">
 						<div><h2>${escapeHtml(p.name)}</h2><div class="nets">+ ${escapeHtml(p.pos)}<br/>− ${escapeHtml(p.neg)}</div></div>
@@ -2283,8 +2274,8 @@
 						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
 						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
 					</div>
-					<div class="std-note">标准依据：${escapeHtml(p.standard || '按通用差分规则')}<br/>模型：${escapeHtml(p.modelLabel)} · ${escapeHtml(p.layerName)} · ${p.stackAsym ? `h上=${fmt(p.h1Mil)} / h下=${fmt(p.h2Mil)} mil · εr上=${fmt(p.er1)} / εr下=${fmt(p.er2)}` : `h=${fmt(p.hMil)} mil · εr=${fmt(p.er)}`} · ${p.paramsSource === 'EDA叠层' ? (p.stackAsym ? 'EDA叠层（偏置）' : 'EDA叠层（单层近似）') : '手填叠层约 ±10–15%'}</div>
-					<div class="accuracy-note">±${p.uncertainty}% · 未含阻焊/过孔 · 仅筛查</div>
+					<div class="std-note">标准：${escapeHtml(p.standard || '按通用差分规则')}</div>
+					<div class="accuracy-note">误差来源：经验公式约 ±${p.uncertainty}%，未含过孔/连接器/蚀刻/阻焊、未做实测。</div>
 					<div class="issues">${issues}</div>
 					${rec}
 					<div class="detail-actions">
