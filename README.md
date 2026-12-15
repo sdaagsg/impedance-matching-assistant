@@ -62,6 +62,7 @@
 - **一键建对**：只创建缺失的差分对，写入后立即保存工程；建对本身不修改线宽/间距规则。
 - **规则写入**：可把“规则线宽 / 规则间距 / 等长公差”写入当前 PCB 的默认差分规则；二次确认、写后回读校验、立即保存，影响所有未单独指定规则的差分对。
 - **报告**：导出文本报告、导出 CSV（Excel 可直接打开）。
+- **AI 只读接口**：点击 **导出 AI 快照** 生成 `diffpair-ai.json`，外部 AI 可通过 MCP 服务读取工程、检查结果、风险原因与修改建议（只读，不直接改工程）。
 
 ## 三、界面
 
@@ -84,7 +85,7 @@
 
 1. 打开嘉立创EDA专业版，打开任意 PCB 文档。
 2. 顶部菜单 **高级 → 扩展管理器(E)...**。
-3. 点击 **导入**，选择 `dist/diffpair-inspector_v1.3.1.eext`。
+3. 点击 **导入**，选择 `dist/diffpair-inspector_v1.6.0.eext`。
 4. 导入成功即启用；重启 EDA 后可在顶部 **高级 → 差分对合规 → 打开合规仪表盘** 打开。
 5. 若菜单未出现，确认当前打开的是 **PCB 文档**（不是开始页）。
 
@@ -100,6 +101,35 @@
 4. 点击任意行，查看阻抗表盘、长度差、间距 min–max、问题与建议。
 5. 确认后点击 **写入缺失差分对** → 二次确认 → 扩展创建差分对并保存工程。
 6. 点击 **导出报告** / **导出 CSV** 留档。
+7. 需要让 AI 读取时，点击 **导出 AI 快照**，生成 `diffpair-ai.json`。
+
+## 五（附）、让 AI 读取插件
+
+插件提供只读 AI 接口，不改变现有写入流程：
+
+1. 扫描完成后点击 **导出 AI 快照**，得到 `diffpair-ai.json`；
+2. AI 客户端（支持 MCP 的客户端，或任何能读 JSON 的 Agent）读取该文件；
+3. 快照包含：工程叠层、检查参数、汇总、每对差分的接口/标准/目标阻抗/估算阻抗/偏差/长度差/间距、风险原因、推荐线宽间距与反推线宽；
+4. 仓库附带只读 MCP 服务 `ai/mcp_server.py`，提供 `get_diffpair_snapshot`、`list_diffpairs`、`get_pair_report`、`get_high_risk_pairs` 四个工具。
+
+```bash
+python ai/mcp_server.py --snapshot /path/to/diffpair-ai.json
+```
+
+MCP 客户端配置示例（stdio）：
+
+```json
+{
+  "mcpServers": {
+    "diffpair-inspector": {
+      "command": "python",
+      "args": ["ai/mcp_server.py", "--snapshot", "/path/to/diffpair-ai.json"]
+    }
+  }
+}
+```
+
+详细字段、示例与安全边界见 [docs/AI_INTERFACE.md](docs/AI_INTERFACE.md)。
 
 ## 六、判级规则
 

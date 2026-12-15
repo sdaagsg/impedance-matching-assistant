@@ -1,0 +1,728 @@
+{
+  "schema": "diffpair.ai.snapshot/v1",
+  "generatedAt": "2026-12-15T12:09:56.994Z",
+  "plugin": {
+    "name": "差分对合规官",
+    "version": "1.6.0",
+    "readOnly": true
+  },
+  "project": {
+    "stackSource": "manual",
+    "stackName": null,
+    "layerCount": 2,
+    "boardThicknessMil": 63,
+    "layers": []
+  },
+  "settings": {
+    "lengthSkewThresholdMil": 5,
+    "spacingSwingThresholdMil": 2,
+    "defaultRuleWidthMil": 10,
+    "defaultRuleGapMil": 6,
+    "model": "IPC-2141 microstrip/stripline + coupling correction",
+    "uncertaintyNote": "经验公式筛查；外层约 ±8%、内层/6层约 ±12%，手填约 ±15%；未含阻焊/过孔/蚀刻/实测校准。"
+  },
+  "summary": {
+    "scanned": true,
+    "scannedAt": "2026-12-15T12:09:42.002Z",
+    "netCount": 20,
+    "pairCount": 8,
+    "pass": 5,
+    "review": 2,
+    "highRisk": 1
+  },
+  "pairs": [
+    {
+      "name": "USB3_TX",
+      "positiveNet": "USB3_TX_P",
+      "negativeNet": "USB3_TX_N",
+      "interface": "USB 3.2",
+      "category": "USB / Thunderbolt",
+      "standard": "USB 3.2 差分 90Ω±10%",
+      "ruleName": "TX_P/TX_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 90,
+      "estimatedOhm": 93.53,
+      "deviationPct": 3.92,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 20,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 600,
+      "lengthNegMil": 580,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "fail",
+      "statusLabel": "高风险",
+      "issues": [
+        {
+          "level": "error",
+          "text": "长度差 20.0mil > 2×阈值 5.0mil：先做等长。"
+        }
+      ],
+      "recommendation": {
+        "widthMil": 8.5,
+        "gapMil": 19,
+        "estimatedOhm": 90.02
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 6.46,
+        "estimatedOhm": 90,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 6.46,
+          "gapMil": 6,
+          "estimatedOhm": 90
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 8.5,
+          "gapMil": 19,
+          "estimatedOhm": 90.02
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "USB",
+      "positiveNet": "USB_DP",
+      "negativeNet": "USB_DM",
+      "interface": "USB 2.0",
+      "category": "USB / Thunderbolt",
+      "standard": "USB 2.0 差分 90Ω",
+      "ruleName": "已配置",
+      "existing": true,
+      "source": "existing",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 90,
+      "estimatedOhm": 93.53,
+      "deviationPct": 3.92,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 600,
+      "lengthNegMil": 600,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "pass",
+      "statusLabel": "通过",
+      "issues": [],
+      "recommendation": {
+        "widthMil": 8.5,
+        "gapMil": 19,
+        "estimatedOhm": 90.02
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 6.46,
+        "estimatedOhm": 90,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 6.46,
+          "gapMil": 6,
+          "estimatedOhm": 90
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 8.5,
+          "gapMil": 19,
+          "estimatedOhm": 90.02
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "USB3_RX",
+      "positiveNet": "USB3_RX_P",
+      "negativeNet": "USB3_RX_N",
+      "interface": "USB 3.2",
+      "category": "USB / Thunderbolt",
+      "standard": "USB 3.2 差分 90Ω±10%",
+      "ruleName": "RX_P/RX_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 90,
+      "estimatedOhm": 93.53,
+      "deviationPct": 3.92,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 600,
+      "lengthNegMil": 600,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "pass",
+      "statusLabel": "通过",
+      "issues": [],
+      "recommendation": {
+        "widthMil": 8.5,
+        "gapMil": 19,
+        "estimatedOhm": 90.02
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 6.46,
+        "estimatedOhm": 90,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 6.46,
+          "gapMil": 6,
+          "estimatedOhm": 90
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 8.5,
+          "gapMil": 19,
+          "estimatedOhm": 90.02
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "PCIE_TX",
+      "positiveNet": "PCIE_TX_P",
+      "negativeNet": "PCIE_TX_N",
+      "interface": "PCIe",
+      "category": "存储 / 高速总线",
+      "standard": "PCIe CEM 目标 85Ω",
+      "ruleName": "TX_P/TX_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 85,
+      "estimatedOhm": 93.53,
+      "deviationPct": 10.03,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 500,
+      "lengthNegMil": 500,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "warn",
+      "statusLabel": "建议复核",
+      "issues": [
+        {
+          "level": "warning",
+          "text": "阻抗 93.5Ω 偏离 10.0%：建议复核。"
+        }
+      ],
+      "recommendation": {
+        "widthMil": 9,
+        "gapMil": 14.5,
+        "estimatedOhm": 85.04
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 7.15,
+        "estimatedOhm": 85,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 7.15,
+          "gapMil": 6,
+          "estimatedOhm": 85
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 9,
+          "gapMil": 14.5,
+          "estimatedOhm": 85.04
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "ETH_RX",
+      "positiveNet": "ETH_RX_P",
+      "negativeNet": "ETH_RX_N",
+      "interface": "以太网",
+      "category": "网络",
+      "standard": "以太网 MDI 差分 100Ω",
+      "ruleName": "RX_P/RX_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 100,
+      "estimatedOhm": 93.53,
+      "deviationPct": -6.47,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 800,
+      "lengthNegMil": 800,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "pass",
+      "statusLabel": "通过",
+      "issues": [],
+      "recommendation": {
+        "widthMil": 7,
+        "gapMil": 15,
+        "estimatedOhm": 100.05
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 5.23,
+        "estimatedOhm": 100,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 5.23,
+          "gapMil": 6,
+          "estimatedOhm": 100
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 7,
+          "gapMil": 15,
+          "estimatedOhm": 100.05
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "ETH_TX",
+      "positiveNet": "ETH_TX_P",
+      "negativeNet": "ETH_TX_N",
+      "interface": "以太网",
+      "category": "网络",
+      "standard": "以太网 MDI 差分 100Ω",
+      "ruleName": "TX_P/TX_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 100,
+      "estimatedOhm": 93.53,
+      "deviationPct": -6.47,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 800,
+      "lengthNegMil": 800,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "pass",
+      "statusLabel": "通过",
+      "issues": [],
+      "recommendation": {
+        "widthMil": 7,
+        "gapMil": 15,
+        "estimatedOhm": 100.05
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 5.23,
+        "estimatedOhm": 100,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 5.23,
+          "gapMil": 6,
+          "estimatedOhm": 100
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 7,
+          "gapMil": 15,
+          "estimatedOhm": 100.05
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "RS485",
+      "positiveNet": "RS485_P",
+      "negativeNet": "RS485_N",
+      "interface": "RS485 / RS422",
+      "category": "工业总线",
+      "standard": "RS-485/RS-422 120Ω",
+      "ruleName": "_P/_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 120,
+      "estimatedOhm": 93.53,
+      "deviationPct": -22.06,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 500,
+      "lengthNegMil": 500,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "warn",
+      "statusLabel": "建议复核",
+      "issues": [
+        {
+          "level": "warning",
+          "text": "阻抗 93.5Ω 偏离 -22.1%：建议复核。"
+        }
+      ],
+      "recommendation": {
+        "widthMil": 5,
+        "gapMil": 17.5,
+        "estimatedOhm": 119.95
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 3.3,
+        "estimatedOhm": 120,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 3.3,
+          "gapMil": 6,
+          "estimatedOhm": 120
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 5,
+          "gapMil": 17.5,
+          "estimatedOhm": 119.95
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    },
+    {
+      "name": "DDR_CLK",
+      "positiveNet": "DDR_CLK_P",
+      "negativeNet": "DDR_CLK_N",
+      "interface": "通用差分",
+      "category": "通用 / 未识别",
+      "standard": "未命中接口关键词，按通用 100Ω 处理",
+      "ruleName": "_P/_N",
+      "existing": false,
+      "source": "detected",
+      "layer": 1,
+      "layerName": "表层",
+      "model": "microstrip",
+      "modelLabel": "表层微带",
+      "targetOhm": 100,
+      "estimatedOhm": 93.53,
+      "deviationPct": -6.47,
+      "uncertaintyPct": 15,
+      "lengthSkewMil": 0,
+      "lengthToleranceMil": 5,
+      "lengthPosMil": 600,
+      "lengthNegMil": 600,
+      "viaCountPos": 0,
+      "viaCountNeg": 0,
+      "spacingMinMil": 6,
+      "spacingMaxMil": 6,
+      "spacingTypMil": 6,
+      "measuredWidthMil": 6,
+      "stack": {
+        "model": "microstrip",
+        "h1Mil": 4.724,
+        "h2Mil": 4.724,
+        "er1": 4.2,
+        "er2": 4.2,
+        "tMil": 1.378,
+        "source": "手填"
+      },
+      "status": "pass",
+      "statusLabel": "通过",
+      "issues": [],
+      "recommendation": {
+        "widthMil": 7,
+        "gapMil": 15,
+        "estimatedOhm": 100.05
+      },
+      "inverseWidth": {
+        "fixedGapMil": 6,
+        "widthMil": 5.23,
+        "estimatedOhm": 100,
+        "clamped": false
+      },
+      "options": [
+        {
+          "label": "按规则间距",
+          "widthMil": 5.23,
+          "gapMil": 6,
+          "estimatedOhm": 100
+        },
+        {
+          "label": "阻抗优先",
+          "widthMil": 7,
+          "gapMil": 15,
+          "estimatedOhm": 100.05
+        }
+      ],
+      "sensitivity": [
+        {
+          "label": "线宽 w",
+          "pct": 4.92
+        },
+        {
+          "label": "介质 h",
+          "pct": 3.85
+        },
+        {
+          "label": "εr",
+          "pct": 3.55
+        },
+        {
+          "label": "铜厚 t",
+          "pct": 1.45
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "阻抗为经验公式估算，用于前期筛查，不是场求解器签核。",
+    "status=pass/warn/fail 分别对应 通过/建议复核/高风险。",
+    "inverseWidth 固定当前间距，用同一正向模型二分反推线宽；recommendation 为同时调整线宽/间距的组合建议。",
+    "本快照只读；AI 需要写回时，应由人确认后调用插件已有写入按钮。"
+  ]
+}

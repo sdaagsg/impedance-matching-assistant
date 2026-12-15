@@ -219,3 +219,17 @@ python scripts/check_official_samples.py
 - 单端带状线式乘 1.093、内层耦合改为 `k=0.42, β=1.45`；平均绝对误差从约 22% 降到约 4.5%，最大约 12.8%；
 - 外层校准参数不变，内层标为“FEM 校准”，不冒称官方校准；
 - Python 参考脚本、公式文档同步；回归测试 13 条通过。
+
+
+## 2026-12-15 · 阶段 18：AI 只读接口（v1.6.0）
+
+- 新增“AI 快照”按钮：把当前工程、叠层、设置、汇总、每对差分的风险原因、推荐组合和反推线宽导出为 `diffpair-ai.json`；
+- 快照 schema：`diffpair.ai.snapshot/v1`，只读，不直接修改工程；
+- 新增零依赖 MCP stdio 服务 `ai/mcp_server.py`，提供 4 个只读工具：
+  - `get_diffpair_snapshot`
+  - `list_diffpairs`
+  - `get_pair_report`
+  - `get_high_risk_pairs`
+- 新增 `docs/AI_INTERFACE.md`，说明字段、MCP 配置、安全边界；
+- 新增 `tests/fixtures/ai_snapshot.json` 与 `tests/test_ai_interface.py`，回归测试 15 条通过；
+- 写入仍走插件现有按钮（二次确认、回读校验、保存），AI 只负责读取和理解。
