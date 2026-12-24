@@ -2,8 +2,8 @@
   "schema": "diffpair.ai.snapshot/v1",
   "generatedAt": "2026-12-15T12:09:56.994Z",
   "plugin": {
-    "name": "差分对合规官",
-    "version": "1.6.0",
+    "name": "阻抗匹配助手",
+    "version": "1.6.1",
     "readOnly": true
   },
   "project": {

@@ -8,7 +8,7 @@
 
 ## 1. 导出快照
 
-1. 在 EDA 打开 PCB，打开差分对合规官；
+1. 在 EDA 打开 PCB，打开阻抗匹配助手；
 2. 点击“重新扫描”；
 3. 点击底部 **导出 AI 快照**，浏览器/EDA 会保存 `diffpair-ai.json`（同时尝试复制到剪贴板）。
 
@@ -18,7 +18,7 @@
 {
   "schema": "diffpair.ai.snapshot/v1",
   "generatedAt": "2026-12-15T12:00:00.000Z",
-  "plugin": { "name": "差分对合规官", "version": "1.6.0", "readOnly": true },
+  "plugin": { "name": "阻抗匹配助手", "version": "1.6.0", "readOnly": true },
   "project": {
     "stackSource": "manual | jlc | eda",
     "stackName": "JLC04161H-3313A | null",

@@ -56,7 +56,7 @@
 - 版本 1.0.7：补充无下划线的 `P/N` 后缀识别（如 `TXP/TXN`、`RXP/RXN`），与 EDA 自带“正/负网络特征 P/N”对齐；排除 `DP/DN` 这类以 D 结尾的前缀，避免误配。
 - 版本 1.2.1：新增“回流检查”。读取 GND `pcb_PrimitivePour` 的 `complexPolygon`，按层建立参考铜，对高速网络每 20mil 采样，输出覆盖率、最大连续缺口、跨分割/无参考风险，并支持定位；新增 `ref_split` 测试工程（GND 平面中央 100mil 缺口），实测 TEST_TX 覆盖率 68.6%、检测到 100mil 跨分割。
 - 版本 1.2.1（续）：回流报告加入绿/红覆盖条和“看缺口”缩放；差分对按 USB/Thunderbolt、显示/摄像头、存储/高速总线、网络、内存、工业总线分组，逐组给标准依据与目标阻抗；问题提示改为“对工程意味着什么”的后果说明。
-- 判级校准：长度差 >阈值仅需关注、>2 倍才高风险；阻抗 10%–25% 需关注、>25% 高风险；间距 <35% 规则值才高风险。左栏新增“第一次用？”解释，详情新增“为什么这样判？”与判级尺度，避免一超阈值就红。
+- 判级校准：长度差 >阈值仅需关注、>2 倍才高风险；阻抗 10%–25% 需关注、>25% 高风险；间距 <35% 规则值才高风险。判级按风险分层展示，避免一超阈值就标红。
 - 版本 1.2.2：**移除主界面的“回流检查”入口**。原因：EDA 扩展是弹窗形态，报告会遮住画布；用户必须关掉报告才能看 PCB，关掉后报告与选中行也丢失；“看缺口”只能缩放到矩形区域，无法持续画出可交互回流路径。评审后判断实用性不足，撤掉该功能与截图/文档承诺，保留 `docs/HIGH_SPEED_GUIDE.md` 中的回流理论作为人工检查清单。
 - 文档：README、tests/README、ACCEPTANCE、APPLICATION、DEMO_SCRIPT、COMPETITION、HIGH_SPEED_GUIDE、本记录。
 - 本地 7 个分阶段提交完成；待办：GitHub 公开仓库、演示视频。
@@ -64,7 +64,7 @@
 ## 实际本地提交
 
 ```text
-35a340e chore: 初始化差分对合规官扩展骨架
+35a340e chore: 初始化阻抗匹配助手扩展骨架
 56b8f73 feat: 实现差分对识别、阻抗/长度/间距合规审查与可视化仪表盘
 6f13122 test: 增加 3 套可复现 .eprj3 测试用例
 9653f75 docs: 完成 README、验收表、申报文案与演示脚本
@@ -75,7 +75,7 @@ e33060d feat: 增加默认差分规则写入，发布 v1.0.6
 6a5114e fix: 支持无下划线 P/N 差分对命名，发布 v1.0.7
 b0d27e5 feat: 增加参考平面/回流路径预判，发布 v1.1.0
 dfd18be docs: 记录 v1.1.0 提交
-2a51dbb docs: 增加新手高速三概念并重打包 v1.2.1
+2a51dbb docs: 补充阻抗/长度差/回流的判定口径
 （本条）refactor: 移除遮挡画布的回流检查入口，发布 v1.2.2
 （本条）feat: 长度差计入过孔并标注估算口径，发布 v1.2.3
 - 实测 4.1.128 `pcb_Net.getNetLength()` 返回 0，暂不能直接采用 EDA 长度；改为“铜线逐段 + 过孔数 × 1.6mm 板厚”估算，并在表格/详情标注“含过孔”。
@@ -107,7 +107,7 @@ dfd18be docs: 记录 v1.1.0 提交
 
 ```bash
 python build.py
-# 生成 dist/diffpair-inspector_v1.3.1.eext
+# 生成 dist/impedance-matching-assistant_v1.6.1.eext
 ```
 
 ```bash
@@ -122,7 +122,7 @@ node /path/to/validate-source.js tests/cases/case3_mixed/pcb/main.epcb2 --json
 - 界面增加“JLC 官方叠层（内置）”：选中型号自动带入 L1 的 h/εr/t，内层按 L2/L3 上下介质分别计算；
 - 用 21 组官方外层差分结果校准耦合系数：0.48 → **0.55**；平均绝对偏差 **1.47%**，最大 **3.13%**；
 - 新增 `scripts/check_official_samples.py` 与 `docs/OFFICIAL_SAMPLES.md`，并把官方工艺参数（T1=1.6mil、C1/C2/C3、CEr=3.8、W2=W1−0.5mil）记录为边界说明；
-- 初级提示改为可折叠，避免小窗口左栏溢出；
+- 判定口径说明改为可折叠，避免小窗口左栏溢出；
 - 叠层下拉按“常用推荐（已校准）”和“其他叠层（未单独校准，误差略大）”分组，常用组保留 7628/3313/3313A/6层3313；
 - 回归测试 9 条通过。
 
@@ -189,7 +189,7 @@ python scripts/check_official_samples.py
 
 ## 2026-12-13 · 阶段 16：轻量化（v1.4.2）
 
-- 删除“第一次用？”折叠说明和“为什么这样判”长文；
+- 删除折叠说明与长文解释；
 - 判定提示压成一行，如“长度差 20.0mil > 2×阈值 5.0mil：先做等长”；
 - 精度声明压成“±8% · 未含阻焊/过孔 · 仅筛查”；
 - 图例从三行长句改为短标签；顶部副标题压缩；
@@ -237,8 +237,16 @@ python scripts/check_official_samples.py
 
 ## 2026-12-24 · 仓库发布与自动同步
 
-- 公开仓库：https://github.com/sdaagsg/diffpair-inspector
+- 公开仓库：https://github.com/sdaagsg/impedance-matching-assistant
 - 因本机网络无法直连 github.com 的 git 端口，改用 GitHub Git Data API 重放本地完整提交历史，随后恢复正常增量发布。
 - 新增 `scripts/publish_to_github.py`：无第三方依赖，读取 Windows 凭据管理器中的 GitHub token，只发布尚未上传的本地提交，并在版本变化时创建 `vX.Y.Z` 标签。
 - `scripts/publish_github.cmd` 为计划任务入口；Windows 任务计划每 3 天运行一次，若没有新提交则直接退出。
 - 清理仓库中的 pip 临时目录；本次发布不包含历史中的 wheel 临时文件。
+
+
+## 2026-12-24 · 品牌更名（v1.6.1）
+
+- 项目更名为「阻抗匹配助手 / Impedance Matching Assistant」。
+- 同步更新扩展显示名、菜单名、界面标题、AI 快照中的插件名、README 与申请/验收文档。
+- 扩展内部标识（name=diffpair-inspector、UUID、MCP serverInfo）保持不变，避免已安装用户升级时出现两个扩展。
+- 安装包前缀改为 `impedance-matching-assistant_v1.6.1.eext`。

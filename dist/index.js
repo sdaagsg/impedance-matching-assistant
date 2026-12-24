@@ -1,5 +1,5 @@
 /**
- * 差分对合规官 - 扩展入口
+ * 阻抗匹配助手 - 扩展入口
  *
  * 入口只负责打开/关闭 iframe。业务逻辑全部运行在 iframe 内，
  * 这样可以热更新界面，也避免扩展入口与 EDA 主线程耦合。
@@ -7,7 +7,7 @@
 var edaEsbuildExportName = (() => {
 	function openDiffPairInspector() {
 		eda.sys_IFrame.openIFrame('/iframe/index.html', 1280, 820, 'diffpair-inspector', {
-			title: '差分对合规官',
+			title: '阻抗匹配助手',
 			maximizeButton: true,
 			minimizeButton: true,
 			grayscaleMask: true,
@@ -16,8 +16,8 @@ var edaEsbuildExportName = (() => {
 
 	function aboutDiffPairInspector() {
 		eda.sys_Dialog.showInformationMessage(
-			'差分对合规官 v1.5.3\n识别 · 阻抗 · 反推线宽 · 规则写入\n\n识别只是入口，合规才是目的。',
-			'关于差分对合规官',
+			'阻抗匹配助手 v1.6.1\n识别 · 阻抗 · 反推线宽 · 规则写入\n\n识别只是入口，合规才是目的。',
+			'关于阻抗匹配助手',
 		);
 	}
 

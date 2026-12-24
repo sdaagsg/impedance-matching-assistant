@@ -1,10 +1,10 @@
 {
   "name": "diffpair-inspector",
   "uuid": "4d742a4e35a548b3a982bf31fb0fc724",
-  "displayName": "差分对合规官",
-  "description": "面向高速 PCB 的差分对自动识别、阻抗估算与合规审查仪表盘",
-  "version": "1.6.0",
-  "publisher": "DiffPair Inspector",
+  "displayName": "阻抗匹配助手",
+  "description": "面向高速 PCB 的阻抗匹配、差分对识别与合规审查仪表盘",
+  "version": "1.6.1",
+  "publisher": "Impedance Matching Assistant",
   "engines": {
     "eda": "^4.1.0"
   },
@@ -24,11 +24,11 @@
     "pcb": [
       {
         "id": "DiffPairInspector",
-        "title": "差分对合规",
+        "title": "阻抗匹配助手",
         "menuItems": [
           {
             "id": "OpenInspector",
-            "title": "打开合规仪表盘",
+            "title": "打开阻抗匹配助手",
             "registerFn": "openDiffPairInspector"
           },
           {

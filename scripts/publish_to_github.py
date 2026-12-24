@@ -24,7 +24,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-REPO = os.environ.get("DIFFPAIR_GITHUB_REPO", "sdaagsg/diffpair-inspector")
+REPO = os.environ.get("DIFFPAIR_GITHUB_REPO", "sdaagsg/impedance-matching-assistant")
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / ".git" / "diffpair_publish_state.json"
 SKIP_PREFIXES = ("pip-",)
@@ -239,7 +239,7 @@ def main():
         else:
             status, rel = api("POST", f"/repos/{REPO}/releases", {
                 "tag_name": tag,
-                "name": f"差分对合规官 {tag}",
+                "name": f"阻抗匹配助手 {tag}",
                 "body": "自动发布：包含本版本源码与 `.eext` 安装包，详见仓库 README 与 docs/。",
                 "draft": False,
                 "prerelease": False,
@@ -249,7 +249,7 @@ def main():
                 print("release create skipped:", status, str(rel)[:160], flush=True)
             else:
                 print("created release", tag, flush=True)
-                asset = ROOT / "dist" / f"diffpair-inspector_{tag}.eext"
+                asset = ROOT / "dist" / f"impedance-matching-assistant_{tag}.eext"
                 if asset.exists():
                     try:
                         upload_release_asset(rel["upload_url"], asset)

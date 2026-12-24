@@ -19,7 +19,7 @@ INCLUDE = [
 
 def main() -> int:
     manifest = json.loads((ROOT / "extension.json").read_text(encoding="utf-8"))
-    out = ROOT / "dist" / f"{manifest['name']}_v{manifest['version']}.eext"
+    out = ROOT / "dist" / f"impedance-matching-assistant_v{manifest['version']}.eext"
     missing = [name for name in INCLUDE if not (ROOT / name).is_file()]
     if missing:
         raise SystemExit("缺少文件: " + ", ".join(missing))

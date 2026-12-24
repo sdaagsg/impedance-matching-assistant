@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>差分对合规官</title>
+		<title>阻抗匹配助手</title>
 		<style>
 			:root {
 				--bg: #f3f5f7;
@@ -1100,7 +1100,7 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>差分对合规官 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.6.0</span></h1>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.6.1</span></h1>
 						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
 					</div>
 				</div>
@@ -2611,7 +2611,7 @@
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '差分对合规官', version: '1.6.0', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.6.1', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
@@ -2662,7 +2662,7 @@
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.6.0', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.6.1', getSnapshot: () => aiSnapshot() };
 
 			function reportText() {
 				const lines = [
