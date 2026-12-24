@@ -19,6 +19,7 @@ import os
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -51,7 +52,25 @@ def token():
 TOKEN = token()
 
 
-def api(method, path, payload=None, retries=5, timeout=60):
+def upload_release_asset(upload_url_template, path):
+    # upload_url comes as https://uploads.github.com/...{?name,label}
+    base = upload_url_template.split("{", 1)[0]
+    url = base + "?name=" + urllib.parse.quote(path.name)
+    raw = path.read_bytes()
+    req = urllib.request.Request(url, data=raw, method="POST", headers={
+        "Authorization": "Bearer " + TOKEN,
+        "User-Agent": "diffpair-inspector-publisher",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": str(len(raw)),
+        "Connection": "close",
+    })
+    with urllib.request.urlopen(req, timeout=120) as r:
+        if r.status not in (201, 202):
+            raise RuntimeError(f"asset upload HTTP {r.status}")
+
+
+def api(method, path, payload=None, retries=5, timeout=60, raw_status=False):
     url = "https://api.github.com" + path
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     for attempt in range(retries):
@@ -68,9 +87,14 @@ def api(method, path, payload=None, retries=5, timeout=60):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = r.read()
+                status = r.status
+            if raw_status:
+                return status, (json.loads(body) if body else {})
             return json.loads(body) if body else {}
         except urllib.error.HTTPError as e:
             text = e.read().decode("utf-8", "replace")
+            if raw_status and e.code == 404:
+                return 404, text
             if e.code in (403, 429, 500, 502, 503, 504) and attempt < retries - 1:
                 wait = min(60, 5 * (attempt + 1))
                 print(f"  API {e.code}; retry in {wait}s: {text[:120]}", flush=True)
@@ -197,7 +221,8 @@ def main():
     api("PATCH", f"/repos/{REPO}/git/refs/heads/main", {"sha": parent, "force": False})
     print("published", parent, flush=True)
 
-    # Create a lightweight version tag when extension.json changes.
+    # Create a lightweight version tag and a GitHub Release with the .eext
+    # asset when this publish introduces a new extension version.
     try:
         version = json.loads((ROOT / "extension.json").read_text(encoding="utf-8"))["version"]
         tag = "v" + version
@@ -207,8 +232,32 @@ def main():
         except RuntimeError:
             api("POST", f"/repos/{REPO}/git/refs", {"ref": "refs/tags/" + tag, "sha": parent})
             print("created tag", tag, flush=True)
-    except Exception as e:  # release tagging should never fail a publish
-        print("tag step skipped:", e, flush=True)
+
+        status, rel = api("GET", f"/repos/{REPO}/releases/tags/{tag}", raw_status=True)
+        if status == 200:
+            print("release already exists:", tag, flush=True)
+        else:
+            status, rel = api("POST", f"/repos/{REPO}/releases", {
+                "tag_name": tag,
+                "name": f"差分对合规官 {tag}",
+                "body": "自动发布：包含本版本源码与 `.eext` 安装包，详见仓库 README 与 docs/。",
+                "draft": False,
+                "prerelease": False,
+                "make_latest": "true",
+            }, raw_status=True)
+            if status >= 400:
+                print("release create skipped:", status, str(rel)[:160], flush=True)
+            else:
+                print("created release", tag, flush=True)
+                asset = ROOT / "dist" / f"diffpair-inspector_{tag}.eext"
+                if asset.exists():
+                    try:
+                        upload_release_asset(rel["upload_url"], asset)
+                        print("uploaded asset", asset.name, flush=True)
+                    except Exception as e:
+                        print("asset upload skipped:", e, flush=True)
+    except Exception as e:  # tagging/release should never fail a publish
+        print("release step skipped:", e, flush=True)
 
 
 if __name__ == "__main__":
