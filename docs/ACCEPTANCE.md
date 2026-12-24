@@ -24,7 +24,7 @@
 | F-12 | 一键写入 | 只创建缺失差分对，逐对报告成功/失败 | 通过 | case1 写入 3 对成功；`NET.differentialName` 落盘 |
 | F-13 | 保存工程 | 建对或写规则后立即保存，不依赖手动 Ctrl+S | 通过 | 写入后 `pcb/main.epcb2` mtime 与内容立即更新；规则写入同样落盘 |
 | F-14 | 幂等 | 重复扫描不重复创建，已存在标记“已写入” | 通过 | case1 写入后重扫显示“已配置 · 已写入”，按钮“差分对已齐全” |
-| F-15 | 可视化 | KPI + 表格 + 阻抗表盘 + 问题/建议 | 通过 | `docs/images/case3-overview.png` |
+| F-15 | 可视化 | KPI + 表格 + 阻抗表盘 + 问题/建议 | 通过 | `docs/images/overview.png` |
 | F-16 | 网络定位 | 点按钮高亮正/负网络 | 通过 | tryd 实板点“定位正网络”画布高亮并 toast |
 | F-17 | 报告导出 | 文本报告 / CSV 可保存、可读 | 通过 | 实测保存 `diffpair-report.txt`（报告头叠层正确）与 `diffpair-compliance.csv`（BOM，Excel 不乱码） |
 | F-18 | 性能 | 20 网络 / 6 对扫描 + 渲染 < 2s | 通过 | tryd 实板扫描即时返回 |

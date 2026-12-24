@@ -33,7 +33,7 @@
 - 三栏：左参数、中 KPI + 表格、右详情 + 阻抗半圆表盘。
 - 浏览器 `mockEda()` 注入 8 对演示数据，便于无 EDA 调试；真实 EDA 走 `eda.*`。
 - 视觉迭代：修 CSS `v ar` 笔误、mock 间距为 0 导致全红、120Ω 推荐 17mil 不合理（限制 4–12mil，误差 >4% 不硬推）。
-- 最终界面截图见 `docs/images/case3-overview.png`。
+- 最终界面截图见 `docs/images/overview.png`。
 
 **关键教训**：表格“间距”列显示中位数会让 6–14mil 被误读为 10mil；改为 `min–max` 展示，详情保留完整范围。
 

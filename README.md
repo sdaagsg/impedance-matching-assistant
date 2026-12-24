@@ -7,7 +7,7 @@
 > 识别只是入口。真正耗时的，是判断每一对差分**阻抗对不对、长度齐不齐、间距稳不稳**。
 > 本扩展把「识别 → 审查 → 建议 → 写回」压缩到一屏完成。
 
-![总览](docs/images/case3-overview.png)
+![总览](docs/images/overview.png)
 
 ## 一、为什么不是“又一个差分对雷达”
 
@@ -62,7 +62,7 @@
 
 | 用例 1：写入成功 | 用例 2：长度差高风险 |
 | --- | --- |
-| ![case1](docs/images/case1-written.png) | ![case2](docs/images/case2-length.png) |
+| ![case1](docs/images/write-result.png) | ![case2](docs/images/length-check.png) |
 
 单页三栏布局：
 

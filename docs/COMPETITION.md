@@ -10,7 +10,7 @@
 | 官方要求 | 本项目落实情况 | 证据 |
 | --- | --- | --- |
 | 基于嘉立创EDA工程/CLI/API 做自动化工具 | 是。EDA 内 `.eext` 扩展，调用官方 `eda.*` API 读写当前 PCB | `extension.json`、`dist/index.js`、`iframe/index.html` |
-| 实质接入工程，禁止预设结果模拟 | 是。读取当前 PCB 网络/走线/差分对；写入调用 `createDifferentialPair` + `save`；无“演示模式”冒充真实数据 | case1 写入后 `pcb/main.epcb2` 字段变化；`docs/images/case1-written.png` |
+| 实质接入工程，禁止预设结果模拟 | 是。读取当前 PCB 网络/走线/差分对；写入调用 `createDifferentialPair` + `save`；无“演示模式”冒充真实数据 | case1 写入后 `pcb/main.epcb2` 字段变化；`docs/images/write-result.png` |
 | 不得单纯复刻现有功能 | 是。官方已有“自动生成差分对”和“差分对雷达”；本项目主卖点是接口目标阻抗、叠层阻抗估算、长度差、间距突变、建议与可视化 | `README.md` 对比表；`docs/APPLICATION.md` |
 | 开源到 GitHub 公开仓库 | **待完成**：本地已按阶段整理，需推送到公开仓库 | `docs/DEVELOPMENT_LOG.md` 的提交计划 |
 | 保留连续开发记录，不得一次性上传 | 计划按“骨架→识别→阻抗→UI→写入→文档”分阶段提交；本地可先 `git init` 并逐阶段 commit | 见开发记录 |
