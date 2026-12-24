@@ -2,6 +2,8 @@
 
 面向 **嘉立创EDA专业版 4.1+** 的 PCB 差分对识别与高速合规审查扩展。
 
+**开源仓库**：<https://github.com/sdaagsg/diffpair-inspector>
+
 > 识别只是入口。真正耗时的，是判断每一对差分**阻抗对不对、长度齐不齐、间距稳不稳**。
 > 本扩展把「识别 → 审查 → 建议 → 写回」压缩到一屏完成。
 
@@ -187,7 +189,7 @@ scripts/                 纯标准库参考实现与演示
 python build.py
 ```
 
-生成 `dist/diffpair-inspector_v1.3.1.eext`。
+生成 `dist/diffpair-inspector_<version>.eext`（当前 1.6.0）。
 
 调试技巧：浏览器直接打开 `iframe/index.html` 会注入 `mockEda()` 演示数据，无需 EDA 即可查看 UI；真实 EDA 中则走 `eda.*` API。
 
@@ -196,9 +198,10 @@ python build.py
 本项目参加 **「嘉立创EDA AI驱动硬件开发工具生态热身赛 · 工具生态赛道」**。
 
 - 作品形态：EDA 扩展（`.eext`），真实读取当前 PCB、真实写入差分对、真实保存工程。
-- 不依赖大模型；重点在工程规则与高速设计知识的产品化。
+- 核心检查不依赖大模型；另提供只读 AI 快照与 MCP，供外部 AI 读取结果，写回仍需人工确认。
 - 开源协议：MIT。
 - 比赛话题：`#嘉立创EDA AI生态热身赛`。
+- 持续开发记录：仓库保留分阶段提交与版本标签；`scripts/publish_to_github.py` 负责把新提交发布到 GitHub，Windows 计划任务每 3 天自动执行一次。
 
 ## License
 

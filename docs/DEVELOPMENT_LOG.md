@@ -233,3 +233,12 @@ python scripts/check_official_samples.py
 - 新增 `docs/AI_INTERFACE.md`，说明字段、MCP 配置、安全边界；
 - 新增 `tests/fixtures/ai_snapshot.json` 与 `tests/test_ai_interface.py`，回归测试 15 条通过；
 - 写入仍走插件现有按钮（二次确认、回读校验、保存），AI 只负责读取和理解。
+
+
+## 2026-12-24 · 仓库发布与自动同步
+
+- 公开仓库：https://github.com/sdaagsg/diffpair-inspector
+- 因本机网络无法直连 github.com 的 git 端口，改用 GitHub Git Data API 重放本地完整提交历史，随后恢复正常增量发布。
+- 新增 `scripts/publish_to_github.py`：无第三方依赖，读取 Windows 凭据管理器中的 GitHub token，只发布尚未上传的本地提交，并在版本变化时创建 `vX.Y.Z` 标签。
+- `scripts/publish_github.cmd` 为计划任务入口；Windows 任务计划每 3 天运行一次，若没有新提交则直接退出。
+- 清理仓库中的 pip 临时目录；本次发布不包含历史中的 wheel 临时文件。
