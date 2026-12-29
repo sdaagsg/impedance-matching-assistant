@@ -13,7 +13,7 @@
 | 中文 README | ✅ | `README.md` 包含安装、使用、限制、复现步骤、比赛话题 |
 | 目标验收表 | ✅ | `docs/ACCEPTANCE.md` |
 | 真实、连续的 Commit / PR | ✅ | 保留从骨架到 v1.6.1 的分阶段提交，禁止 squash 成一次 |
-| ≥3 个可运行测试案例 | ✅ | `tests/cases/` 下 3 套主用例 + `ref_split` 回流/分割平面专项用例 |
+| ≥3 个可运行测试案例 | ✅ | `tests/cases/` 下 3 套主用例（case1/case2/case3） |
 | 安装步骤、运行命令、预期结果 | ✅ | `README.md` 与 `tests/README.md` |
 | README 含参赛话题 | ✅ | 顶部与第十一节均含 `#嘉立创EDA AI生态热身赛` |
 | 演示视频成片 | ❌ **未完成** | 目前只有脚本 `docs/DEMO_SCRIPT.md`，尚未录制、发布 |
