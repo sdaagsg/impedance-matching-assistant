@@ -1,0 +1,147 @@
+(async()=>{
+    const tests=[];
+    const check=(label,condition)=>{assert.ok(condition,label);tests.push(label);};
+    const set=(id,value)=>{$(id).value=String(value)};
+    for(const [k,v] of Object.entries({h:.12,t:.035,er:4.2,tol:5,swing:2,ruleWidth:6,ruleGap:6,stackSrc:'manual',preset:2}))set(k,v);
+    state.stackSrc='manual';readParams();
+    state.nets=['USB_DP','USB_DM'];
+    const seg=(x1,x2,y1,y2=y1,layer=1)=>({x1,x2,y1,y2,width:6,layer});
+    const a=[seg(0,800,0)],b=[seg(0,800,12)];
+    function pair(p,n){
+        state.segments=new Map([['USB_DP',p],['USB_DM',n]]);
+        return detectPairs()[0];
+    }
+    check('baseline',pair(a,b).status==='pass');
+    const open=pair(a,[seg(0,400,12),seg(500,900,12)]);
+    check('100 mil break',open.status!=='pass'&&open.topology.neg.components===2&&!open.rec);
+    const short=pair(a,[seg(799,1599,12)]);
+    check('1/800 overlap',short.z==null&&short.status!=='pass'&&short.spacing.coverage===1/800);
+    check('5.4 skew',pair(a,[seg(0,805.4,12)]).status==='warn');
+    const wide=pair([seg(0,816,0)],[seg(0,700,12),seg(700,700,12,28),seg(700,800,28)]);
+    check('6 to 22',wide.spacing.max===22&&wide.status!=='pass');
+    const same=[seg(700,700,12,20),seg(700,800,20)];
+    const p=pair([seg(0,808,0)],[seg(0,700,12),...same]);
+    const q=pair([seg(0,808,0)],[seg(0,350,12),seg(350,700,12),...same]);
+    check('segmentation invariance',p.spacing.typ===6&&p.z>93&&p.z===q.z);
+    const t=pair(a,[seg(0,800,8,16)]);
+    check('taper',t.spacing.min<=2.001&&t.spacing.max>=9.99&&t.status!=='pass');
+    check('reverse direction',pair(a,[seg(800,0,12)]).spacing.coverage===1);
+    check('far projected span',pair(a,[seg(0,650,12),seg(650,800,39)]).spacing.distantMil===150);
+    check('no double count',TraceChecks.spacing(a,b.concat(b),6).coveredP===800);
+    check('different layers',pair(a,[seg(0,800,12,12,2)]).z===null);
+    check('touching traces',pair(a,[seg(0,800,5)]).status==='fail');
+    check('right angle short',pair(a,[...b,seg(20,20,12,-10)]).status==='fail');
+    check('different layer crossing',!TraceChecks.overlap(a,[seg(20,20,12,-10,2)]));
+    const curve={getState_Net:()=>'net',getState_StartX:()=>0,getState_StartY:()=>0,
+        getState_EndX:()=>20,getState_EndY:()=>0,getState_LineWidth:()=>6,getState_Layer:()=>1,getState_ArcAngle:()=>180};
+    const arc=buildSegments([curve]).get('net')[0];
+    check('semicircle',Math.abs(arc.arcLength-10*Math.PI)<1e-9);
+    check('no fictitious chord',TraceChecks.topology([arc,seg(9,11,0)]).components===2);
+    const composite={layers:[{layerId:1,kind:'copper',thickness:1,zIndex:0},
+        {kind:'dielectric',zIndex:1,thickness:2,permittivity:4},
+        {kind:'dielectric',zIndex:2,thickness:3,permittivity:3},
+        {layerId:2,kind:'copper',thickness:1,zIndex:3}]};
+    const lm=buildLayerInfo(composite).get(1);
+    check('two dielectrics',lm.hMil===5&&Math.abs(lm.er-5/1.5)<1e-9);
+    delete composite.layers[2].permittivity;
+    check('missing er',!buildLayerInfo(composite).get(2).hMil);
+    const layers=[seg(0,50,0),seg(50,100,0,0,2)];
+    check('through via bridge',TraceChecks.topology(layers,[{layer:12,x:50,y:0,diameter:12}]).components===1);
+    check('surface pad not a via',TraceChecks.topology(layers,[{layer:1,x:50,y:0,diameter:12}]).components===2);
+    check('pad bridge',TraceChecks.topology([seg(0,30,0),seg(40,70,0)],[{layer:1,x:35,y:0,diameter:14}]).components===1);
+    const doc={getRatlines:async({cursor})=>cursor?{items:[{net:'b'}],hasMore:false,total:2}:{items:[{net:'a'}],hasMore:true,nextCursor:'next'}};
+    check('pagination',(await BoardEvidence.ratlines(doc)).length===2);
+    await assert.rejects(BoardEvidence.ratlines({getRatlines:async()=>({items:[],hasMore:true})}));
+    const stack=buildJlcLayerInfo(JLC_STACKUPS[0]);
+    check('JLC copper IDs',stack.get(15).inner&&stack.get(16).inner&&!stack.get(2).inner&&!stack.has(3));
+    check('stack conversion',Math.abs(BoardEvidence.stackMil({unit:'mm',totalThickness:.8128}).totalThickness-32)<1e-7);
+    for(const [names,target] of [['USB1_DP USB1_DM',90],['CAN_H CAN_L',120],['CAN1_H CAN1_L',120],['SCAN_H SCAN_L',null],['RS-485_P RS-485_N',120],['TX_P tx_p TX_N',null]]){
+        state.nets=names.split(' ');check(names,(detectPairs()[0]?.target??null)===target);
+    }
+    const m=mockEda(),orig=(await m.pcb_Drc.getCurrentRuleConfiguration()).config;
+    const clone=x=>JSON.parse(JSON.stringify(x));
+    const alt=clone(orig),form=alt.Physics['Differential Pair'].differentialPair.form;
+    form.strokeWidthTables.data[1]=[.11,.254,.5];form.diffPairSpacingTables.data[1]=[.1,.1524,.6];
+    const plan=RuleIO.plan(alt,8,7,5);
+    check('mm arrays',RuleIO.read(alt).width===10 && Math.abs(RuleIO.read(plan.config).gap-7)<1e-6);
+    check('bounds preserved',plan.config.Physics['Differential Pair'].differentialPair.form.strokeWidthTables.data[1][0]===.11);
+    assert.throws(()=>RuleIO.plan(alt,2,7,5));assert.throws(()=>RuleIO.verify(plan.config,alt));
+    const altered=clone(plan.config);
+    altered.Physics['Differential Pair'].differentialPair.form.strokeWidthTables.data[1][0]=.05;
+    assert.throws(()=>RuleIO.verify(plan.config,altered));
+    const un=clone(orig);un.Physics['Differential Pair']={unknown:un.Physics['Differential Pair'].differentialPair};
+    assert.throws(()=>RuleIO.plan(un,10,6,5));
+    const het=clone(orig);het.Physics['Differential Pair'].differentialPair.form.strokeWidthTables.data[2]={defaultValue:.3};
+    assert.throws(()=>RuleIO.plan(het,10,6,5));
+    let board='A',rat=[],rule=clone(orig),saved=0,writes=0,success=true,events=[],current=cases[0],configured=[];
+    Object.assign(eda,m,{
+        dmt_SelectControl:{getCurrentDocumentInfo:async()=>({uuid:board})},
+        pcb_Net:{getAllNetsName:async()=>current.nets},
+        pcb_PrimitiveLine:{getAll:async()=>current.lines},
+        pcb_PrimitiveComponent:{getAll:async()=>[]},pcb_PrimitivePad:{getAll:async()=>[]},
+        pcb_PrimitiveVia:{getAll:async()=>[]},pcb_PrimitiveArc:{getAll:async()=>[]},
+        pcb_Document:{getRatlines:async()=>({items:rat,hasMore:false}),save:async()=>{saved++;return success}},
+        pcb_Layer:{getStackup:async()=>({unit:'mil',totalThickness:32,layers:[
+            {layerId:1,zIndex:1,kind:'copper',thickness:1.35},
+            {zIndex:2,kind:'dielectric',thickness:5,permittivity:4.1},
+            {layerId:2,zIndex:3,kind:'copper',thickness:1.35}]})}
+    });
+    Object.assign(eda.pcb_Drc,{
+        getAllDifferentialPairs:async()=>configured,
+        createDifferentialPair:async(name,positiveNet,negativeNet)=>{configured.push({name,positiveNet,negativeNet});return true},
+        getCurrentRuleConfiguration:async()=>({config:clone(rule)}),
+        overwriteCurrentRuleConfiguration:async cfg=>{writes++;rule=cfg;return true}
+    });
+    window.eda=eda;toast=x=>events.push(x);confirmDialog=async()=>true;
+    bind();set('h',.2);await scan();
+    const pin={getState_Net:()=>'NET',getState_X:()=>2,getState_Y:()=>4,getState_Layer:()=>1,getState_Pad:()=>['RECT',10,6,0]};
+    const via={...pin,getState_ViaType:()=>0,getState_Diameter:()=>12};
+    const proof=await BoardEvidence.read({...eda,pcb_PrimitiveComponent:{getAll:async()=>[{getAllPins:async()=>[pin]}]}},[via]);
+    check('component and via API',proof.anchors.get('NET')[1].diameter===6&&proof.anchors.get('NET')[0].layer===12);
+    const blind=await BoardEvidence.read(eda,[{...via,getState_ViaType:()=>1}]);
+    check('blind via',blind.blind.has('NET') && !blind.anchors.size);
+    check('manual + thickness',state.hMm===.2 && state.boardThicknessMil===32);
+    set('h',.12);set('ruleWidth',6);$('ruleWidth').events.change();
+    check('inverse option',state.pairs[0].options.some(o=>o.label==='按规则线宽'));
+    check('updated recommendation',state.pairs[0].rec.s<=2*state.hMil);
+    for(const [i,c] of cases.entries()){
+        current=c;await scan();
+        const rows=state.pairs.map(p=>[p.name,p.status,p.z]);
+        console.log(c.dir,JSON.stringify(rows));
+        check(c.dir,state.pairs.length===[3,2,4][i]);
+        const snap=aiSnapshot();
+        check('snapshot '+i,snap.plugin.version==='1.7.1' && snap.pairs.every(p=>p.connectivity));
+        check('text '+i,reportText().includes('平行覆盖率'));
+        if(i===0)check('USB all green',snap.summary.pass===3);
+        if(i===1)check('ETH length',snap.summary.highRisk===1);
+        if(i===2)check('RS485 break',snap.pairs.find(r=>r.name==='RS485').connectivity.neg.components===2);
+    }
+    check('CSV coverage',csvText().includes('平行覆盖率%')&&csvText().includes('RS485')&&!csvText().includes('"null"'));
+    current=cases[0];rat=[{net:'USB_DP',start:{x:0,y:0}}];await scan();
+    check('native ratline',state.pairs.find(p=>p.name==='USB').status==='fail');
+    rat=[];await scan();set('ruleGap',9);$('ruleGap').events.change();
+    check('live rule',state.pairs[0].ruleGap===9);
+    set('stackSrc','eda');await scan();check('EDA layer',state.pairs[0].paramsSource==='EDA叠层');
+    set('tol',-3);assert.throws(readParams);set('tol',5);
+    set('ruleWidth',8);set('ruleGap',7);
+    board='B';await applyRule();check('wrong document',writes===0);
+    board='A';confirmDialog=async()=>{rule=RuleIO.plan(rule,8,6,5).config;return true};
+    await applyRule();check('rule changed during confirmation',writes===0&&saved===0);
+    confirmDialog=async()=>true;
+    await applyRule();check('write + save',writes===1&&saved===1&&events.at(-1).includes('已逐层回读并保存'));
+    success=false;await applyRule();check('save false',events.at(-1).includes('未确认保存'));
+    await applyPairs();check('pairs save false',events.at(-1).includes('未确认保存')&&configured.length===3);
+    success=true;await applyPairs();check('no duplicates',configured.length===3);
+    rule=RuleIO.plan(rule,9,6,5).config;await scan();
+    check('external rule change',state.ruleWidth===9&&state.ruleGap===6);
+    set('tol',-1);$('tol').events.change();
+    check('invalid input clears stale actions',!state.pairs.length&&$('ruleBtn').disabled&&$('csvBtn').disabled);
+    set('tol',5);
+    delete eda.pcb_Document.getRatlines;await scan();
+    check('unavailable evidence',state.pairs.every(p=>p.status!=='pass'&&!p.rec));
+    eda.pcb_Net.getAllNetsName=async()=>{throw Error('simulated offline')};
+    const origError=console.error;console.error=()=>{};
+    try{await scan()}finally{console.error=origError}
+    check('failed scan clears state',!state.pairs.length && !state.scannedAt && $('applyBtn').disabled);
+    console.log('PASS',tests.length,'checks + invalid input assertions');
+})();

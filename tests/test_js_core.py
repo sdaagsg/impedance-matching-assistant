@@ -17,7 +17,7 @@ if not NODE:
 def extract_js():
     s = (ROOT / "iframe/index.html").read_text(encoding="utf-8")
     jlc = re.search(r"const JLC_STACKUPS = (\[.*?\]);", s, re.S).group(1)
-    z = s[s.index("function zSingle"):s.index("function issuesFor")]
+    z = (ROOT / "iframe/impedance.js").read_text(encoding="utf-8")
     bi = s[s.index("function buildJlcLayerInfo"):s.index("function applyJlcStack")]
     return f"const JLC_STACKUPS = {jlc};\n{z}\n{bi}\n"
 
@@ -29,6 +29,30 @@ class JsCoreRegression(unittest.TestCase):
         r = subprocess.run([NODE, "-e", script], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.strip()
+
+    def test_reference_parity(self):
+        import json
+        from scripts.impedance_reference import differential_z
+        out = self.run_node('''
+            const rows=[];
+            for(const model of ['stripline','microstrip'])
+            for(const h of [3,4.7,6,8,10])
+            for(const h2 of (model==='stripline'?[3,4.7,8,12,20,40]:[h]))
+            for(const w of [3,4,5,6,8,10])
+            for(const g of [3,5,7,9])
+            for(const t of [.6,1.38]){
+                const args=[h,w,g,t,4.2,model,h2,4.4],z=zDiff(...args);
+                rows.push([args,z,solveWidth(z,g,h,4.2,t,model,h2,4.4).w,
+                    solveGap(z,w,h,4.2,t,model,h2,4.4).s]);
+            }
+            console.log(JSON.stringify(rows));
+        ''')
+        data=json.loads(out)
+        self.assertEqual(len(data),1680)
+        for args,z,w,s in data:
+            self.assertAlmostEqual(z,differential_z(*args),9)
+            self.assertAlmostEqual(w,args[1],2)
+            self.assertAlmostEqual(s,args[2],6)
 
     def test_inverse_width_valid_branch(self):
         out = self.run_node(

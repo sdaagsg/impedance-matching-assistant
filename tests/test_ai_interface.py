@@ -3,6 +3,7 @@
 """AI 只读快照与 MCP 服务的回归测试。"""
 
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -50,6 +51,7 @@ class AiInterfaceTest(unittest.TestCase):
             text=True,
             encoding="utf-8",
             cwd=str(ROOT),
+            env={**os.environ, "DIFFPAIR_SNAPSHOT": str(SNAPSHOT)},
         )
         out, err = proc.communicate(raw, timeout=20)
         self.assertEqual(proc.returncode, 0, err)

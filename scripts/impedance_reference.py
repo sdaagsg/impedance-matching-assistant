@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """差分对合规官的公式参考实现（纯标准库）。
 
-与 iframe/index.html 中的 zSingle()/zDiff()/recommend() 保持一致，
+与 iframe/impedance.js 中的 zSingle()/zDiff()/recommend() 保持一致，
 用于复核、离线计算和答辩演示，不依赖 EDA 运行时。
 
 用法：
@@ -10,7 +10,7 @@
         --h-mm 0.12 --er 4.2 --t-mm 0.035 --w-mil 6 --s-mil 6 --target 100
     python scripts/impedance_reference.py --demo
 
-注意：这是工程筛查公式，不是场求解器；绝对精度约 ±10–15%。
+注意：这是工程筛查公式，不是场求解器；样本偏差见 docs/VALIDATION_1.7.1.md。
 """
 
 from __future__ import annotations
@@ -29,6 +29,8 @@ def mm_to_mil(value: float) -> float:
 
 def microstrip_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Optional[float]:
     """IPC-2141 微带线单端阻抗，单位 mil。"""
+    if t_mil < 0:
+        return None
     denom = 0.8 * w_mil + t_mil
     if not (h_mil > 0 and w_mil > 0 and er > 1 and denom > 0):
         return None
@@ -38,6 +40,8 @@ def microstrip_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Option
 
 def stripline_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Optional[float]:
     """对称带状线，b = 2h + t，单位 mil。"""
+    if h_mil <= 0 or t_mil < 0 or w_mil <= 0:
+        return None
     b = 2.0 * h_mil + t_mil
     denom = 0.67 * math.pi * w_mil * (0.8 + t_mil / w_mil)
     if not (b > 0 and w_mil > 0 and er > 1 and denom > 0):
@@ -69,6 +73,16 @@ def stripline_z0_asymmetric(
     return 2.0 * z1 * z2 / (z1 + z2)
 
 
+def coupling(h, h2, er, er2, model):
+    """FEM correction fades out with increasing stack imbalance."""
+    if model != "stripline":
+        return 1.0, 0.55, 0.96
+    b = h2 if h2 and h2 > 0 else h
+    e = er2 if er2 and er2 > 1 else er
+    f = max(0, 1 - 4 * abs(h-b)/(h+b) - 4 * abs(er-e)/(er+e))
+    return 1 + f*(1.07343/1.093-1), 0.42 + f*(0.65239-0.42), 1.45 + f*(1.56959-1.45)
+
+
 def differential_z(
     h_mil: float,
     w_mil: float,
@@ -93,10 +107,8 @@ def differential_z(
         h_eff = h_mil
     if z0 is None or not (s_mil > 0 and h_eff > 0):
         return None
-    if model == "stripline":
-        k, beta = 0.42, 1.45  # FEM 内层耦合校准
-    else:
-        k, beta = 0.55, 0.96
+    factor, k, beta = coupling(h_mil, h2_mil, er, er2, model)
+    z0 *= factor
     return 2.0 * z0 * (1.0 - k * math.exp((-beta * s_mil) / h_eff))
 
 
@@ -116,7 +128,8 @@ def recommend(
         s = 4.0
         while s <= 20.0001:
             z = differential_z(h_mil, w, s, t_mil, er, model, h2_mil, er2)
-            if z is not None:
+            ref = min(h_mil,h2_mil) if model == "stripline" and h2_mil and h2_mil>0 else h_mil
+            if z is not None and ref>0 and 0.1 <= w/ref <= 2 and 0.2 <= s/ref <= 2:
                 err = abs(z - target_ohm)
                 score = err + (0.4 if w < 5 else 0.0) + (0.4 if s < 5 else 0.0)
                 if best is None or score < best["score"]:
@@ -195,13 +208,10 @@ def solve_gap(
     else:
         z0 = microstrip_z0(h_mil, w_mil, t_mil, er)
         h_c = h_mil
-    if z0 is None or target_ohm <= 0 or target_ohm >= 2.0 * z0:
+    if z0 is None or target_ohm <= 0:
         return None
-    q = 1.0 - target_ohm / (2.0 * z0)
-    if model == "stripline":
-        k, beta = 0.42, 1.45
-    else:
-        k, beta = 0.55, 0.96
+    factor, k, beta = coupling(h_mil, h2_mil, er, er2, model)
+    q = 1.0 - target_ohm / (2.0 * z0 * factor)
     if not (0.0 < q < k):
         return None
     s = -(h_c / beta) * math.log(q / k)
@@ -265,7 +275,7 @@ def length_level(delta_mil: Optional[float], tol_mil: float) -> str:
         return "unknown"
     if delta_mil > tol_mil * 2.0:
         return "fail"
-    if delta_mil > tol_mil * 0.8:
+    if delta_mil > tol_mil:
         return "warn"
     return "pass"
 

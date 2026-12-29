@@ -14,6 +14,9 @@
 
 ## 2. 快照结构
 
+v1.7.1 新增 parallelCoveragePct、intervals 和 connectivity，包含最窄及最宽区段、分离组、飞线及缺失证据。summary.demo 标记演示数据。无法估算时阻抗或长度差为 null。MCP 不再回退到仓库样例，建议显式提供本次工程快照路径。下方示例仅示意基本字段。
+
+
 ```json
 {
   "schema": "diffpair.ai.snapshot/v1",

@@ -8,8 +8,7 @@ AI 客户端通过 MCP 调用本服务，读取插件导出的 diffpair-ai.json�
     python ai/mcp_server.py --snapshot /path/to/diffpair-ai.json
     DIFFPAIR_SNAPSHOT=/path/to/diffpair-ai.json python ai/mcp_server.py
 
-未指定路径时依次查找：当前目录 diffpair-ai.json、下载目录 diffpair-ai.json、
-仓库 tests/fixtures/ai_snapshot.json（演示用）。
+未指定路径时依次查找当前目录和下载目录下的 diffpair-ai.json。
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "diffpair-inspector-ai", "version": "1.6.0"}
+SERVER_INFO = {"name": "diffpair-inspector-ai", "version": "1.7.1"}
 
 TOOLS = [
     {
@@ -61,10 +60,9 @@ TOOLS = [
 
 def _candidate_paths() -> list[Path]:
     env = os.environ.get("DIFFPAIR_SNAPSHOT")
-    here = Path(__file__).resolve().parent.parent
-    out = [Path.cwd() / "diffpair-ai.json", Path.home() / "Downloads" / "diffpair-ai.json", here / "tests" / "fixtures" / "ai_snapshot.json"]
+    out = [Path.cwd() / "diffpair-ai.json", Path.home() / "Downloads" / "diffpair-ai.json"]
     if env:
-        out.insert(0, Path(env).expanduser())
+        return [Path(env).expanduser()]
     return out
 
 
@@ -95,6 +93,8 @@ def _pair_summary(pair: dict[str, Any]) -> dict[str, Any]:
         "lengthSkewMil": pair.get("lengthSkewMil"),
         "spacingMinMil": pair.get("spacingMinMil"),
         "spacingMaxMil": pair.get("spacingMaxMil"),
+        "parallelCoveragePct": pair.get("parallelCoveragePct"),
+        "connectivity": pair.get("connectivity"),
         "status": pair.get("status"),
         "statusLabel": pair.get("statusLabel"),
         "issues": [i.get("text") for i in pair.get("issues", [])],
