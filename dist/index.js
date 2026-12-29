@@ -16,7 +16,7 @@ var edaEsbuildExportName = (() => {
 
 	function aboutDiffPairInspector() {
 		eda.sys_Dialog.showInformationMessage(
-			'阻抗匹配助手 v1.6.1\n识别 · 阻抗 · 反推线宽 · 规则写入\n\n识别只是入口，合规才是目的。',
+			'阻抗匹配助手 v1.7.0\n识别 · 阻抗 · 反推线宽 · 规则写入\n\n识别只是入口，合规才是目的。',
 			'关于阻抗匹配助手',
 		);
 	}

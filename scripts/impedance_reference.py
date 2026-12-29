@@ -33,7 +33,7 @@ def microstrip_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Option
     if not (h_mil > 0 and w_mil > 0 and er > 1 and denom > 0):
         return None
     z = (87.0 / math.sqrt(er + 1.41)) * math.log((5.98 * h_mil) / denom)
-    return z if math.isfinite(z) else None
+    return z if math.isfinite(z) and z > 0 else None
 
 
 def stripline_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Optional[float]:
@@ -45,7 +45,7 @@ def stripline_z0(h_mil: float, w_mil: float, t_mil: float, er: float) -> Optiona
     # 2D FEM 校准系数（见 docs/FIELD_SOLVER_CALIBRATION.md）：矩形铜线边缘场
     # 使 IPC-2141 带状线式略低，乘 1.093 后与 FEM 孤立线 76.94Ω 对齐。
     z = (60.0 / math.sqrt(er)) * math.log((4.0 * b) / denom) * 1.093
-    return z if math.isfinite(z) else None
+    return z if math.isfinite(z) and z > 0 else None
 
 
 def stripline_z0_asymmetric(
@@ -149,14 +149,20 @@ def solve_width(
         return differential_z(h_mil, w, gap_mil, t_mil, er, model, h2_mil, er2)
 
     z_lo = calc(w_lo)
-    z_hi = calc(w_hi)
-    if z_lo is None or z_hi is None:
+    if z_lo is None:
         return None
+    # 收缩到公式有效分支（单端/差分阻抗均 > 0），避免在负阻抗区间二分。
+    hi = w_hi
+    while hi > w_lo and calc(hi) is None:
+        hi -= 0.5
+    if hi <= w_lo:
+        return None
+    z_hi = calc(hi)
     if target_ohm >= z_lo:
         return {"w": w_lo, "z": z_lo, "gap": gap_mil, "clamped": True}
     if target_ohm <= z_hi:
-        return {"w": w_hi, "z": z_hi, "gap": gap_mil, "clamped": True}
-    lo, hi = w_lo, w_hi
+        return {"w": hi, "z": z_hi, "gap": gap_mil, "clamped": True}
+    lo = w_lo
     for _ in range(60):
         mid = (lo + hi) / 2.0
         z = calc(mid)

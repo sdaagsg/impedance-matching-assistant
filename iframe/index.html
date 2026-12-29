@@ -1305,7 +1305,7 @@
 				{ re: /THUNDERBOLT|(^|[_\-.])TB(?:3|4)([_\-.]|$)/i, label: 'Thunderbolt 3/4', ohm: 90, group: 'USB / Thunderbolt', standard: 'Thunderbolt 3 差分 90Ω±5%' },
 				{ re: /USB.?4|USB4/i, label: 'USB4', ohm: 85, group: 'USB / Thunderbolt', standard: 'USB4 差分 85Ω±7%' },
 				{ re: /USB.?3|USB3|SSUSB|SSTX|SSRX/i, label: 'USB 3.2', ohm: 90, group: 'USB / Thunderbolt', standard: 'USB 3.2 差分 90Ω±10%' },
-				{ re: /USB.?2|USB2|USB_DP|USB_DM|USB_D\+|USB_D-/i, label: 'USB 2.0', ohm: 90, group: 'USB / Thunderbolt', standard: 'USB 2.0 差分 90Ω' },
+				{ re: /USB.?2|USB2|USB\d*[_ ]?(D[PM]|D[+-])|USB_DP|USB_DM|USB_D\+|USB_D-/i, label: 'USB 2.0', ohm: 90, group: 'USB / Thunderbolt', standard: 'USB 2.0 差分 90Ω' },
 				{ re: /PCIE.?5|GEN.?5/i, label: 'PCIe 5.0', ohm: 85, group: '存储 / 高速总线', standard: 'PCIe CEM 5.0 目标 85Ω（范围 72.5–97.5Ω）' },
 				{ re: /PCIE.?4|GEN.?4/i, label: 'PCIe 4.0', ohm: 85, group: '存储 / 高速总线', standard: 'PCIe CEM 4.0 目标 85Ω（范围 72.5–97.5Ω）' },
 				{ re: /PCIE|PCIe|GEN.?[1-3]/i, label: 'PCIe', ohm: 85, group: '存储 / 高速总线', standard: 'PCIe CEM 目标 85Ω' },
@@ -1318,7 +1318,7 @@
 				{ re: /DDR[234]|LPDDR[234]/i, label: 'DDR2/3/4', ohm: 100, group: '内存', standard: 'DDR2/3/4 差分 100Ω' },
 				{ re: /ETH|ENET|RJ45|MDI|1000BASE|SGMII|RGMII/i, label: '以太网', ohm: 100, group: '网络', standard: '以太网 MDI 差分 100Ω' },
 				{ re: /SFP|QSFP|CFP/i, label: 'SFP / QSFP', ohm: 100, group: '网络', standard: 'SFP/QSFP 高速通道 100Ω' },
-				{ re: /CAN/i, label: 'CAN', ohm: 120, group: '工业总线', standard: 'CAN 总线 120Ω' },
+				{ re: /(^|[_\-.\s])CAN([_\-.\s]|$)/i, label: 'CAN', ohm: 120, group: '工业总线', standard: 'CAN 总线 120Ω' },
 				{ re: /RS485|RS422/i, label: 'RS485 / RS422', ohm: 120, group: '工业总线', standard: 'RS-485/RS-422 120Ω' },
 				{ re: /JESD204/i, label: 'JESD204B', ohm: 100, group: '存储 / 高速总线', standard: 'JESD204B 差分 100Ω' },
 			];
@@ -1415,7 +1415,9 @@
 				try {
 					const dp = config && config.config && config.config.Physics && config.config.Physics['Differential Pair'];
 					if (!dp) return result;
-					const first = dp[Object.keys(dp)[0]];
+					const keys = Object.keys(dp);
+					const defaultKey = keys.find((k) => /default|默认|initial/i.test(k)) || keys[0];
+					const first = dp[defaultKey];
 					const form = first && first.form;
 					if (!form) return result;
 					const unit = String(form.unit || first.unit || 'mil').toLowerCase();
@@ -1453,6 +1455,10 @@
 			/* ---------- 识别 ---------- */
 
 			function classifier(net) {
+				if (/^D\+$/i.test(net)) return { base: 'D', pol: 'P', rule: 'D+/D-', display: 'D' };
+				if (/^D-$/i.test(net)) return { base: 'D', pol: 'N', rule: 'D+/D-', display: 'D' };
+				if (/^DP$/i.test(net)) return { base: 'DP', pol: 'P', rule: 'DP/DM', display: 'DP' };
+				if (/^DM$/i.test(net)) return { base: 'DP', pol: 'N', rule: 'DP/DM', display: 'DP' };
 				let m = /^(.+D)(\+|-)$/i.exec(net);
 				if (m) return { base: m[1], pol: m[2] === '+' ? 'P' : 'N', rule: 'D+/D-', display: m[1].replace(/[_\-.]$/, '') };
 				m = /^(.+)(\+|-)$/.exec(net);
@@ -1470,6 +1476,8 @@
 				}
 				m = /^(.+?)(DP|DM)$/i.exec(net);
 				if (m) return { base: m[1], pol: m[2].toUpperCase() === 'DP' ? 'P' : 'N', rule: 'DP/DM', display: m[1].replace(/[_\-.]$/, '') || net };
+				m = /^(.+)(_H|_L)$/i.exec(net);
+				if (m && /CAN/i.test(m[1])) return { base: m[1], pol: m[2].toUpperCase() === '_H' ? 'P' : 'N', rule: 'CAN_H/CAN_L', display: m[1] };
 				return null;
 			}
 
@@ -1659,7 +1667,7 @@
 				const denom = 0.8 * w + t;
 				if (!(h > 0 && w > 0 && er > 1 && denom > 0)) return null;
 				const z = (87 / Math.sqrt(er + 1.41)) * Math.log((5.98 * h) / denom);
-				return Number.isFinite(z) ? z : null;
+				return Number.isFinite(z) && z > 0 ? z : null;
 			}
 
 			function striplineZ0(h, w, t, er) {
@@ -1667,14 +1675,15 @@
 				const denom = 0.67 * Math.PI * w * (0.8 + t / w);
 				if (!(b > 0 && w > 0 && er > 1 && denom > 0)) return null;
 				const z = (60 / Math.sqrt(er)) * Math.log((4 * b) / denom) * 1.093;
-				return Number.isFinite(z) ? z : null;
+				return Number.isFinite(z) && z > 0 ? z : null;
 			}
 
 			function striplineZ0Asym(h1, h2, w, t, er1, er2) {
 				const z1 = striplineZ0(h1, w, t, er1);
 				const z2 = striplineZ0(h2, w, t, er2);
-				if (z1 == null || z2 == null) return null;
-				return (2 * z1 * z2) / (z1 + z2);
+				if (z1 == null || z2 == null || z1 + z2 <= 0) return null;
+				const z = (2 * z1 * z2) / (z1 + z2);
+				return Number.isFinite(z) && z > 0 ? z : null;
 			}
 
 			function zDiff(h, w, s, t, er, model, h2, er2) {
@@ -1705,7 +1714,7 @@
 				} else {
 					z0 = zSingle(h, w, t, er);
 				}
-				if (z0 == null || !(target > 0) || target >= 2 * z0) return null;
+				if (z0 == null || !(z0 > 0) || !(target > 0) || target >= 2 * z0) return null;
 				const q = 1 - target / (2 * z0);
 				const k = model === 'stripline' ? 0.42 : 0.55;
 				const beta = model === 'stripline' ? 1.45 : 0.96;
@@ -1746,15 +1755,19 @@
 			}
 
 			function solveWidth(target, gap, h, er, t, model, h2, er2) {
+				if (!(target > 0) || !(gap > 0)) return null;
 				const calc = (w) => zDiff(h, w, gap, t, er, model, h2, er2);
 				const zMinW = calc(1);
-				const zMaxW = calc(80);
-				if (zMinW == null || zMaxW == null) return null;
-				// 线宽越大，差分阻抗越低；目标超出 1–80mil 可达范围时给出限幅结果。
-				if (target >= zMinW) return { w: 1, z: zMinW, gap, clamped: true };
-				if (target <= zMaxW) return { w: 80, z: zMaxW, gap, clamped: true };
-				let lo = 1;
+				if (zMinW == null) return null;
+				// 先收缩到公式有效（各单端阻抗与差分阻抗均 >0）的线宽区间，再做二分。
 				let hi = 80;
+				while (hi > 1 && calc(hi) == null) hi -= 0.5;
+				if (hi <= 1) return null;
+				const zMaxW = calc(hi);
+				// 线宽越大，差分阻抗越低；目标超出有效范围时给出限幅结果。
+				if (target >= zMinW) return { w: 1, z: zMinW, gap, clamped: true };
+				if (target <= zMaxW) return { w: hi, z: zMaxW, gap, clamped: true };
+				let lo = 1;
 				for (let i = 0; i < 60; i++) {
 					const mid = (lo + hi) / 2;
 					const z = calc(mid);
@@ -1763,7 +1776,8 @@
 					else hi = mid;
 				}
 				const w = (lo + hi) / 2;
-				return { w: Number(w.toFixed(2)), z: calc(w), gap, clamped: false };
+				const z = calc(w);
+				return z == null ? null : { w: Number(w.toFixed(2)), z, gap, clamped: false };
 			}
 
 			function issuesFor(pair) {
@@ -1773,12 +1787,12 @@
 				} else {
 					if (pair.delta > pair.tol * 2) {
 						issues.push({ level: 'error', text: `长度差 ${fmt(pair.delta)}mil > 2×阈值 ${fmt(pair.tol)}mil：先做等长。` });
-					} else if (pair.delta > pair.tol + 0.5) {
+					} else if (pair.delta > pair.tol) {
 						issues.push({ level: 'warning', text: `长度差 ${fmt(pair.delta)}mil > ${fmt(pair.tol)}mil：复核速率/接收容限。` });
 					}
 					if (pair.spacing.typ != null) {
 						const swing = pair.spacing.max - pair.spacing.min;
-						if (swing > pair.swingTol + 0.5) {
+						if (swing > pair.swingTol) {
 							issues.push({
 								level: 'warning',
 								text: `间距 ${fmt(pair.spacing.min)}–${fmt(pair.spacing.max)}mil 波动 > ${fmt(pair.swingTol)}mil：拉回规则值。`,
@@ -1824,7 +1838,7 @@
 				const lenPos = copperLenPos + viaLenPos;
 				const lenNeg = copperLenNeg + viaLenNeg;
 				const delta = posSegs.length && negSegs.length ? Math.abs(lenPos - lenNeg) : null;
-				const spacing = measureSpacing(posSegs, negSegs, rule.gap);
+				const spacing = measureSpacing(posSegs, negSegs, state.ruleGap);
 				const widths = posSegs.concat(negSegs).map((s) => s.width).filter((w) => w > 0);
 				const width = median(widths) || state.ruleWidth;
 				const iface = interfaceFor(pos + ' ' + neg + ' ' + name);
@@ -2079,15 +2093,17 @@
 				const hs = [stack.h1Mm, stack.h2Mm, stack.h3Mm, stack.h4Mm, stack.h5Mm].filter((v) => v > 0);
 				const ers = [stack.er1, stack.er2, stack.er3, stack.er4, stack.er5].filter((v) => v > 1);
 				const total = Math.min(stack.layerCount || hs.length + 1, hs.length + 1);
-				for (let layer = 1; layer <= total; layer++) {
-					const inner = layer > 1 && layer < total;
+				for (let phys = 1; phys <= total; phys++) {
+					const inner = phys > 1 && phys < total;
 					const tMil = inner ? stack.copperInnerMm * MIL : stack.copperOuterMm * MIL;
+					// EDA 图层号约定：1=顶层，2=底层，3..=内层1..；物理顺序 1..N 需映射回该编号。
+					const layerId = phys === 1 ? 1 : (phys === total ? 2 : phys + 1);
 					if (!inner) {
-						const idx = layer === 1 ? 0 : hs.length - 1;
-						map.set(layer, { layerNo: layer, zIndex: layer, inner: false, hMil: hs[idx] * MIL, er: ers[idx], h1Mil: hs[idx] * MIL, h2Mil: hs[idx] * MIL, er1: ers[idx], er2: ers[idx], tMil });
+						const idx = phys === 1 ? 0 : hs.length - 1;
+						map.set(layerId, { layerNo: phys, zIndex: phys, inner: false, hMil: hs[idx] * MIL, er: ers[idx], h1Mil: hs[idx] * MIL, h2Mil: hs[idx] * MIL, er1: ers[idx], er2: ers[idx], tMil });
 					} else {
-						const above = hs[layer - 2], below = hs[layer - 1];
-						map.set(layer, { layerNo: layer, zIndex: layer, inner: true, hMil: (above + below) / 2 * MIL, er: (ers[layer - 2] + ers[layer - 1]) / 2, h1Mil: above * MIL, h2Mil: below * MIL, er1: ers[layer - 2], er2: ers[layer - 1], tMil });
+						const above = hs[phys - 2], below = hs[phys - 1];
+						map.set(layerId, { layerNo: phys, zIndex: phys, inner: true, hMil: (above + below) / 2 * MIL, er: (ers[phys - 2] + ers[phys - 1]) / 2, h1Mil: above * MIL, h2Mil: below * MIL, er1: ers[phys - 2], er2: ers[phys - 1], tMil });
 					}
 				}
 				return map;
@@ -2325,10 +2341,12 @@
 						state.ruleLoaded = true;
 					}
 					state.stackup = data.stackup;
-					state.boardThicknessMil = Number(data.stackup && data.stackup.totalThickness) || 63;
+					const totalMil = Number(data.stackup && data.stackup.totalThickness);
+					state.boardTotalMil = Number.isFinite(totalMil) && totalMil > 0 ? totalMil : 0;
+					state.boardThicknessMil = state.boardTotalMil || 63;
 					state.layerInfo = buildLayerInfo(data.stackup);
 					const firstLayer = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex)[0];
-					if (firstLayer) {
+					if (firstLayer && $('stackSrc').value !== 'manual') {
 						const hMil = Number(firstLayer.hMil || 0);
 						const erVal = Number(firstLayer.er || 0);
 						const tMil = Number(firstLayer.tMil || state.tMil || 0);
@@ -2348,6 +2366,10 @@
 					if (!state.pairs.length) toast('未发现差分对：请检查网络命名或先布线');
 				} catch (err) {
 					console.error(err);
+					// 扫描失败时清空旧结果，避免用户对过期差分对继续执行写入。
+					state.pairs = [];
+					state.selected = null;
+					try { renderAll(); } catch (renderErr) { console.warn('render failed', renderErr); }
 					setStatus('扫描失败');
 					$('tableWrap').innerHTML = `<div class="empty"><div><b>读取 PCB 失败</b>${escapeHtml(err.message || err)}</div></div>`;
 					toast('扫描失败：' + (err.message || err));
@@ -2403,8 +2425,8 @@
 				state.swingTol = swing;
 				state.ruleWidth = width;
 				state.ruleGap = gap;
-				// 2/4 层默认 1.6mm 板厚；自定义叠层暂按同一通孔长度估算。
-				state.boardThicknessMil = 63;
+				// 优先沿用 EDA 实际板厚；读不到时才按 1.6mm 兜底。
+				state.boardThicknessMil = state.boardTotalMil || 63;
 			}
 
 			async function applyPairs() {
@@ -2433,18 +2455,26 @@
 						failed.push(pair.name + ': ' + (err.message || err));
 					}
 				}
+				let saveFailed = false;
 				if (success && eda.pcb_Document && eda.pcb_Document.save) {
-					await eda.pcb_Document.save().catch((err) => failed.push('保存失败: ' + err.message));
+					try {
+						const saved = await eda.pcb_Document.save();
+						if (saved === false) saveFailed = true;
+					} catch (err) {
+						saveFailed = true;
+						failed.push('保存失败: ' + (err.message || err));
+					}
 				}
-				setBusy(false, `已写入 ${success} 对`);
-				toast(`写入完成：成功 ${success} 对${failed.length ? '，失败 ' + failed.length + ' 对' : ''}`);
+				setBusy(false, saveFailed ? '差分对已创建但保存失败' : `已写入 ${success} 对`);
+				toast(saveFailed ? '差分对已创建，但保存工程失败：请手动保存后重扫' : `写入完成：成功 ${success} 对${failed.length ? '，失败 ' + failed.length + ' 对' : ''}`);
 				await scan();
 			}
 
 			function patchDiffRule(config, widthMil, gapMil, tolMil) {
 				const dp = config && config.Physics && config.Physics['Differential Pair'];
 				if (!dp) throw new Error('当前规则配置中没有“Differential Pair”分类');
-				const key = Object.keys(dp)[0];
+				const keys = Object.keys(dp);
+				const key = keys.find((k) => /default|默认|initial/i.test(k)) || keys[0];
 				const entry = dp[key];
 				const form = entry && entry.form;
 				if (!form) throw new Error('无法读取差分对规则表单');
@@ -2458,13 +2488,10 @@
 					if (!data) return;
 					for (const row of Object.values(data)) {
 						if (Array.isArray(row)) {
-							row[0] = Math.min(Number(row[0]) || value, value);
+							// 只改典型/默认值，不动 min/max，避免悄悄放宽原工艺限制。
 							row[1] = value;
-							row[2] = Math.max(Number(row[2]) || value, value);
 						} else if (row && typeof row === 'object' && typeof row.defaultValue === 'number') {
 							row.defaultValue = value;
-							if (typeof row.minValue === 'number') row.minValue = Math.min(row.minValue, value);
-							if (typeof row.maxValue === 'number') row.maxValue = Math.max(row.maxValue, value);
 						}
 					}
 				};
@@ -2503,11 +2530,12 @@
 					if (written === false) throw new Error('EDA 拒绝覆写当前规则配置');
 					const verify = await eda.pcb_Drc.getCurrentRuleConfiguration();
 					const check = extractRuleDefaults(verify || {});
-					if (Math.abs(check.width - state.ruleWidth) > 0.15 || Math.abs(check.gap - state.ruleGap) > 0.15) {
-						throw new Error(`规则回读不一致（宽 ${fmt(check.width)} / 距 ${fmt(check.gap)} mil）`);
+					if (Math.abs(check.width - state.ruleWidth) > 0.15 || Math.abs(check.gap - state.ruleGap) > 0.15 || Math.abs(check.tol - state.tol) > 0.15) {
+						throw new Error(`规则回读不一致（宽 ${fmt(check.width)} / 距 ${fmt(check.gap)} / 公差 ${fmt(check.tol)} mil）`);
 					}
 					if (eda.pcb_Document && eda.pcb_Document.save) {
-						await eda.pcb_Document.save();
+						const saved = await eda.pcb_Document.save();
+						if (saved === false) throw new Error('规则已写入，但保存工程返回失败，请手动保存并重新扫描');
 					}
 					state.ruleLoaded = false;
 					setBusy(false, '默认差分规则已写入');

@@ -169,7 +169,12 @@ def fem_diff_inner(
     Xc, Yc = centers
     eps = np.full(len(Xc), er2, dtype=float)
     eps[Yc > h2 + t] = er1
-    eps[(Yc >= h2) & (Yc <= h2 + t)] = 1.0
+    # 只把两根铜线所在区域设为空气/铜（eps=1），线间树脂仍保留介质。
+    strip_band = (Yc >= h2) & (Yc <= h2 + t)
+    strip_mask = strip_band & (
+        (np.abs(Xc - x1) <= w / 2.0 + 1e-9) | (np.abs(Xc + x1) <= w / 2.0 + 1e-9)
+    )
+    eps[strip_mask] = 1.0
 
     @BilinearForm
     def stiffness(u, v, w_):

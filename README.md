@@ -40,7 +40,7 @@
 
 ## 精度边界
 
-详细口径见 [docs/ACCURACY.md](docs/ACCURACY.md)：外层目标 ±8%，内层/6 层目标 ±10–12%，过孔、阻焊、蚀刻当前未单独建模。
+详细口径见 [docs/ACCURACY.md](docs/ACCURACY.md)：外层目标 ±8%，内层/6 层在原 FEM 模型修正后暂标“待复核、不作保证”，过孔、阻焊、蚀刻当前未单独建模。
 
 开发期另有一个**独立 2D 场求解校准**工具（`tools/field_solver/`）：用开源 scikit-fem 解 2D Laplace，对 21 组嘉立创外层样本做“官方值 / 插件经验式 / FEM”三方对照。结果：插件平均绝对误差 1.47%、FEM 1.39%，两者都不是实测真值；报告见 [docs/FIELD_SOLVER_CALIBRATION.md](docs/FIELD_SOLVER_CALIBRATION.md)。该工具不打包进 `.eext`，不影响插件轻量定位。
 
