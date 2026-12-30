@@ -35,7 +35,7 @@ function coupling(h,h2,er,er2,model){
 
 function inRange(w,s,h,model,h2){
     const ref=model==='stripline' && h2>0?Math.min(h,h2):h;
-    return ref>0 && w/ref>=.1 && w/ref<=2 && s/ref>=.2 && s/ref<=2;
+    return ref>0 && w/ref>=.1-1e-10 && w/ref<=2+1e-10 && s/ref>=.2-1e-10 && s/ref<=(model==='stripline'?2:2.5)+1e-10;
 }
 
 function zDiff(h, w, s, t, er, model, h2, er2) {
@@ -112,7 +112,14 @@ function solveWidth(target, gap, h, er, t, model, h2, er2) {
     if (zMinW == null) return null;
     // 先收缩到公式有效（各单端阻抗与差分阻抗均 >0）的线宽区间，再做二分。
     let hi = 80;
-    while (hi > 1 && calc(hi) == null) hi -= 0.5;
+    if(calc(hi)==null){
+        let valid=1;
+        for(let i=0;i<54;i++){
+            const mid=(hi+valid)/2;
+            if(calc(mid)==null)hi=mid;else valid=mid;
+        }
+        hi=valid;
+    }
     if (hi <= 1) return null;
     const zMaxW = calc(hi);
     // 线宽越大，差分阻抗越低；目标超出有效范围时给出限幅结果。
@@ -128,5 +135,5 @@ function solveWidth(target, gap, h, er, t, model, h2, er2) {
     }
     const w = (lo + hi) / 2;
     const z = calc(w);
-    return z == null ? null : { w: Number(w.toFixed(2)), z, gap, clamped: false };
+    return z == null ? null : { w, z, gap, clamped: false };
 }

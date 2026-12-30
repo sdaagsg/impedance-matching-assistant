@@ -702,12 +702,13 @@ table th:first-child{width:27%}
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.2</span></h1>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.3</span></h1>
 					</div>
 				</div>
 				<div class="top-right">
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
-					<button id="impBtn" class="btn">怎么调</button>
+					<button id="inverseBtn" class="btn">反推线宽</button>
+                    <button id="impBtn" class="btn">怎么调</button>
 					<button id="aiBtn" class="btn" disabled title="导出当前检查结果和建议 JSON">AI 快照</button>
 					<button id="rescanBtn" class="btn primary">重新扫描</button>
 				</div>
@@ -720,15 +721,15 @@ table th:first-child{width:27%}
 					<div class="field" id="presetField">
 						<label><b>叠层预设</b></label>
 						<select id="preset" class="input">
-							<option value="2">2 层 · 1.6mm</option>
-							<option value="4">4 层 · 1.6mm</option>
-							<option value="custom">自定义</option>
-						</select>
+							<option value="custom">自定义截面</option>
+                            <option value="2">2 层 · 1.6 mm 示例</option>
+                            <option value="4">4 层 · JLC04161H-3313A</option>
+                        </select>
 					</div>
 					<div class="field">
-						<label><b>叠层来源</b><span id="stackSummary" class="stack-tag">2层 · 微带</span></label>
+						<label><b>叠层来源</b><span id="stackSummary" class="stack-tag">手填 · 微带</span></label>
 						<select id="stackSrc" class="input">
-							<option value="manual">手填参数（默认）</option>
+							<option value="manual">手填参数</option>
 							<option value="jlc">JLC 官方叠层（内置）</option>
 							<option value="eda">EDA 叠层（自动 h/εr）</option>
 						</select>
@@ -842,12 +843,44 @@ table th:first-child{width:27%}
                     <div class="imp-card"><b>长度差超出容差</b><p>短线最少补长量 = 长度差减去容差。例如相差 25 mil、容差 5 mil，至少补 20 mil。</p></div>
                     <div class="imp-card"><b>只看到一条建议</b><p>先处理这一项，再重新扫描。其他原因可展开「检查明细」查看。</p></div>
                 </div>
-                <div class="imp-note">差值 = 估算阻抗 − 目标阻抗。试算不会修改 PCB。±10% 用于初筛，实际尺寸请结合板厂叠层确认。</div>
+                <div class="imp-note">差值 = 估算阻抗 − 目标阻抗。点顶部“反推线宽”固定间距求单线宽。试算不会修改 PCB。±10% 用于初筛，实际尺寸请结合板厂叠层确认。</div>
                 <div class="modal-actions"><button id="impOk" class="btn primary">知道了</button></div>
 			</div>
 		</div>
 
-		<script src="impedance.js"></script>
+		<style>
+#inverseDialog{margin:auto;width:min(480px,94vw);padding:23px;border:1px solid #dbe5ed;border-radius:16px;color:#172b41;box-shadow:0 20px 80px #10233733}
+#inverseDialog::backdrop{background:#142f4960}
+#inverseDialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#inverseDialog h2{font-size:19px;margin:0}
+#inverseDialog label{display:block;font-size:12px;color:#496175;margin:0 0 12px}
+#inverseDialog .input{display:block;width:100%;margin:5px 0 0;height:35px;font-size:14px}
+#inverseDialog .invFields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#inverseDialog small,#invMeta{font-size:12px;line-height:1.7;color:#546c80}
+#invResult{display:block;background:#edf6ff;padding:15px;margin:4px 0 12px;border-radius:10px;font-size:13px;line-height:1.8}
+#invWidth{font-size:21px;color:#085cae;display:block}
+#invContext{font-size:12px;color:#456786;margin-bottom:12px}
+</style>
+<dialog id="inverseDialog" aria-labelledby="invTitle">
+    <header><h2 id="invTitle">反推线宽</h2><button class="btn small" id="invClose">关闭</button></header>
+    <div id="invContext"></div>
+    <div class="invFields">
+        <label>走线层<select class="input" id="invLayer"></select></label>
+        <label>目标差分阻抗 · Ω<input class="input" type="number" id="invTarget" min="0" step="any"></label>
+        <label>固定边到边间距 · mil<input class="input" type="number" id="invGap" min="0" step="any"></label>
+        <label>线宽步进 · mil<select class="input" id="invStep"><option>0.01</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
+    </div>
+    <output id="invResult" aria-live="polite">
+        <strong id="invWidth"></strong><div id="invDiff"></div><div id="invZ"></div><div id="invRange"></div>
+    </output>
+    <div id="invMeta"></div>
+    <small>假设参考面连续，双线等宽。仅试算，不改 PCB。</small>
+</dialog>
+
+        <script src="impedance.js"></script>
+        <script src="field.js"></script>
+        <script src="section-model.js"></script>
+        <script src="inverse-ui.js"></script>
 		<script src="geometry.js"></script>
 		<script src="board.js"></script>
 		<script src="guidance.js"></script>
@@ -924,7 +957,7 @@ table th:first-child{width:27%}
 				$('rescanBtn').disabled = busy;
 				$('ruleBtn').disabled = busy || !state.pairs.length;
 				$('aiBtn').disabled = busy || !state.pairs.length;
-				for(const id of ['preset','stackSrc','jlcStack','ruleWidth','ruleGap','swing','tol'])$(id).disabled=busy;
+				for(const id of ['inverseBtn','preset','stackSrc','jlcStack','ruleWidth','ruleGap','swing','tol'])$(id).disabled=busy;
                 setStackInputsLocked(busy||state.stackSrc!=='manual');
                 if (!busy) {
 					const pending = state.pairs.filter((p) => !p.existing).length;
@@ -1142,7 +1175,13 @@ table th:first-child{width:27%}
 				return { hMil: fallbackH, er: fallbackEr, h1Mil: fallbackH, h2Mil: fallbackH, er1: fallbackEr, er2: fallbackEr, tMil: fallbackT, source: '手填' };
 			}
 
-			function dominantLayer(segs) {
+			function missingStack(layer,lp){
+                if(state.stackSrc==='manual')return !!state.unconfirmed||(layer!=null&&layer!==1&&layer!==2)||
+                    ($('preset').value==='2'&&!state.demo&&state.boardLayers>2);
+                return lp.source==='手填'||(state.stackSrc==='jlc'&&!state.demo&&state.boardLayers>=2&&state.layerInfo.size!==state.boardLayers);
+            }
+
+            function dominantLayer(segs) {
 				const weight = new Map();
 				for (const seg of segs || []) {
 					const len = segLength(seg);
@@ -1174,12 +1213,12 @@ table th:first-child{width:27%}
                 }
                 if(pair.interface==='USB 候选'||pair.group==='通用 / 未识别') warn('接口目标为推测值，请核对芯片手册');
                 if(pair.stackMissing) warn('当前层叠层数据缺失，无法确认参考面');
-                if(pair.model==='stripline') warn(pair.stackAsym?'偏置带状线误差较大，建议场求解器复核':'内层为二维模型校准值，需结合工艺复核');
+                if(pair.model==='stripline') warn('内层假设上下均为连续参考面，请按实际叠层复核');
                 if(pair.mixed) warn('跨层走线，表中仅为主层局部估算，需逐层复核');
                 if(pair.widthChange) warn('线宽沿途变化，请检查颈缩与局部阻抗');
                 if(g.coverage!=null && g.coverage<.8) warn('有效平行覆盖 '+(100*g.coverage).toFixed(1)+'%，低于筛查线 80%，请检查分离区段');
                 if(g.distantMil>1e-6) warn('存在超过 '+fmt(g.cap)+' mil 的远距投影，未作为耦合段计入');
-                if(g.typ>0 && !inRange(pair.width,g.typ,pair.h1Mil,pair.model,pair.h2Mil)) warn('宽高比或距高比超出建议范围，结果仅供趋势参考');
+                if(!pair.section?.grid && g.typ>0 && !inRange(pair.width,g.typ,pair.h1Mil,pair.model,pair.h2Mil)) warn('宽高比或距高比超出建议范围，结果仅供趋势参考');
 				if (!pair.posSegs.length || !pair.negSegs.length) {
 					issues.push({ level: 'error', text: '未布线：先布通 P/N。' });
 				} else {
@@ -1254,16 +1293,15 @@ table th:first-child{width:27%}
 				const modelLabel = model === 'stripline' ? '内层带状线' : '表层微带';
 				const lp = layerParams(layer);
 				const asym = model === 'stripline' && (Math.abs(lp.h1Mil - lp.h2Mil) > 0.01 || Math.abs(lp.er1 - lp.er2) > 0.01);
-				const zH = model === 'stripline' ? lp.h1Mil : lp.hMil;
-				const zEr = model === 'stripline' ? lp.er1 : lp.er;
-				const stackMissing=state.stackSrc!=='manual' && lp.source==='手填';
+				const stackMissing=missingStack(layer,lp);
+                const section=Section.create({...lp,model,stackMissing});
                 const local=all.filter(a=>a.layer===layer);
                 const layerGap=mixed?measureSpacing(posSegs.filter(a=>a.layer===layer),negSegs.filter(a=>a.layer===layer),state.ruleGap):spacing;
                 const short=TraceChecks.overlap(posSegs,negSegs);
                 const z=short||stackMissing||!(layerGap.typ>0)||spacing.coverage<.8||spacing.min<=0?null:
-                    zDiff(zH,TraceChecks.width(local),layerGap.typ,lp.tMil,zEr,model,lp.h2Mil,lp.er2);
+                    (section?.z(TraceChecks.width(local),layerGap.typ)??null);
 				const pair = {
-                    short, topology, mixed, widthChange, stackMissing,
+                    short, topology, mixed, widthChange, stackMissing, section,
 					name,
 					pos,
 					neg,
@@ -1308,29 +1346,26 @@ table th:first-child{width:27%}
 				};
 				pair.issues = issuesFor(pair);
 				pair.status = statusFor(pair.issues);
-				pair.rec = pair.z == null ? null : recommend(pair.target, pair.model === 'stripline' ? pair.h1Mil : pair.hMil, pair.model === 'stripline' ? pair.er1 : pair.er, pair.tMil, pair.model, pair.h2Mil, pair.er2);
+				pair.rec = pair.z == null || section?.grid ? null : recommend(pair.target, pair.model === 'stripline' ? pair.h1Mil : pair.hMil, pair.model === 'stripline' ? pair.er1 : pair.er, pair.tMil, pair.model, pair.h2Mil, pair.er2);
 				pair.solveGap = sForZ;
-				pair.sens = mixed || widthChange ? null : sensitivity(pair);
+				pair.sens = mixed || widthChange || section?.grid || pair.z==null ? null : sensitivity(pair);
 				const opts = [];
 				const zH0 = pair.model === 'stripline' ? pair.h1Mil : pair.hMil;
 				const zEr0 = pair.model === 'stripline' ? pair.er1 : pair.er;
-				const a = solveGap(pair.target, pair.ruleWidth, zH0, zEr0, pair.tMil, pair.model, pair.h2Mil, pair.er2);
-				if (a && inRange(pair.ruleWidth,a.s,zH0,model,lp.h2Mil)) opts.push({ label: '按规则线宽', w: pair.ruleWidth, s: a.s, z: a.z });
-				const b = solveWidth(pair.target, pair.ruleGap, zH0, zEr0, pair.tMil, pair.model, pair.h2Mil, pair.er2);
-				if (b && !b.clamped && inRange(b.w,pair.ruleGap,zH0,model,lp.h2Mil)) opts.push({ label: '按规则间距', w: b.w, s: pair.ruleGap, z: b.z });
+				const a = section?.grid ? null : solveGap(pair.target, pair.ruleWidth, zH0, zEr0, pair.tMil, pair.model, pair.h2Mil, pair.er2);
+				if (a && section?.z(pair.ruleWidth,a.s)!=null) opts.push({ label: '按规则线宽', w: pair.ruleWidth, s: a.s, z: a.z });
+				const b = pair.z==null||section?.grid?null:Section.inverse(section,pair.target,pair.ruleGap);
+                if (b) opts.push({ label: '按规则间距', w: b.w, s: pair.ruleGap, z: b.z });
 				if (pair.rec) opts.push({ label: '阻抗优先', w: pair.rec.w, s: pair.rec.s, z: pair.rec.z });
 				const eligible=pair.z!=null && !state.ruleWarning && !topology.missing.length && !widthChange && !mixed && !topology.blind && !topology.pos.ratlines && !topology.neg.ratlines &&
                     topology.pos.components===1 && topology.neg.components===1 && iface.group!=='通用 / 未识别' && iface.label!=='USB 候选';
                 pair.options = eligible?opts:[];
                 if(!eligible)pair.rec=null;
-				pair.solve = !eligible ? null : solveWidth(pair.target, sForZ, zH, zEr, lp.tMil, pair.model, lp.h2Mil, lp.er2);
-				if(pair.solve && (pair.solve.clamped || !inRange(pair.solve.w,sForZ,zH0,model,lp.h2Mil)))pair.solve=null;
+				pair.solve = !eligible ? null : Section.inverse(section,pair.target,sForZ);
+                if(section?.grid&&pair.solve)pair.options.push({label:'固定实测间距',w:pair.solve.w,s:sForZ,z:pair.solve.z});
                 const layerCount = state.layerInfo && state.layerInfo.size ? state.layerInfo.size : (state.stackLayers || 0);
-				const outer = pair.model !== 'stripline';
-				pair.uncertainty = !outer?null:pair.paramsSource.startsWith('JLC')
-					? (outer && layerCount <= 4 ? 8 : 12)
-					: (pair.paramsSource === 'EDA叠层' ? (outer ? 10 : 12) : 15);
-				pair.layerCount = layerCount;
+				pair.uncertainty = null; // No measured per-pair confidence interval.
+                pair.layerCount = layerCount;
                 pair.action=guide(pair,!!state.ruleWarning);
 				return pair;
 			}
@@ -1420,7 +1455,8 @@ table th:first-child{width:27%}
 				const el = $('stackDetail');
 				if (!el) return;
 				if (state.stackSrc === 'manual') {
-					el.style.display = 'none';
+                    el.textContent=state.unconfirmed?'请选择叠层预设或填写真实截面。':$('preset').value==='2'?'假设背面整面地，请按实际芯板厚度调整 h。':'';
+                    el.style.display=el.textContent?'':'none';
 					return;
 				}
 				const chip = (label, h, er, extra) => {
@@ -1466,7 +1502,7 @@ table th:first-child{width:27%}
 			function buildJlcLayerInfo(stack) {
 				const map = new Map();
 				if (!stack) return map;
-				const MIL = 39.3700787;
+				const MIL = 1/.0254;
 				const hs = [stack.h1Mm, stack.h2Mm, stack.h3Mm, stack.h4Mm, stack.h5Mm].filter((v) => v > 0);
 				const ers = [stack.er1, stack.er2, stack.er3, stack.er4, stack.er5].filter((v) => v > 1);
 				const total = Math.min(stack.layerCount || hs.length + 1, hs.length + 1);
@@ -1521,16 +1557,11 @@ table th:first-child{width:27%}
 					label = `${total}层 · 逐层`;
 					detail = `${total} 层板 · ${parts.join(' / ')}`;
 				} else {
-					const total = Number($('preset').value) || 2;
-					if (total === 4) {
-						label = '4层 · 外微带/内带状';
-						detail = '4 层板 · L1/L4 微带、L2/L3 带状线（手填参数）';
-					} else {
-						label = `${total}层 · 外层微带`;
-						detail = `${total} 层板 · L1/L2 微带（手填参数）`;
-					}
-				}
-				el.textContent = label;
+					const two=$('preset').value==='2';
+                    label=state.unconfirmed?'请填实际叠层':two?'2 层 · 示例':'手填 · 微带';
+                    detail=two?'背面整面地，介质厚度 1.53 mm，具体以板厂叠层为准':'手填参数仅用于外层，请填写到参考平面的介质厚度';
+                }
+                el.textContent = label;
 				el.title = detail;
 			}
 
@@ -1592,7 +1623,7 @@ function renderDetail(){
     const measure=(name,val)=>'<div class="reading"><span>'+name+'</span><b>'+esc(val)+'</b></div>';
     const arrow=(v,x)=>num(v)+(x==null||num(v)===num(x)?'':' → '+num(x))+' mil';
     const issues=[...new Set(p.issues.map(i=>i.text))];
-    const sub=p.mixed?'主层局部估算':p.modelLabel;
+    const sub=p.mixed?'主层局部估算':(p.section?.label||p.modelLabel);
     const tryout=!!r||a.kind==='keep'||a.allowTrial===true;
     detail.innerHTML=
         '<div class="detail-top"><h2>'+esc(p.name)+'</h2><span>'+esc(p.interface)+'</span></div>'+
@@ -1670,8 +1701,15 @@ $('detail')
 					state.boardTotalMil = Number.isFinite(totalMil) && totalMil > 0 ? totalMil : 0;
 					state.boardThicknessMil = state.boardTotalMil || (state.stackSrc==='jlc' && selectedJlcStack()?.thicknessMm/.0254) || 63;
 					state.layerInfo = buildLayerInfo(data.stackup);
-					const firstLayer = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex)[0];
-					if (firstLayer && $('stackSrc').value === 'eda') {
+					state.boardLayers=state.layerInfo.size;
+                    const firstLayer = [...state.layerInfo.values()].sort((a, b) => a.zIndex - b.zIndex)[0];
+					state.unconfirmed=state.firstRealScan||state.unconfirmed;
+                    if(state.firstRealScan&&firstLayer?.hMil>0&&[...state.layerInfo.values()].every(m=>m.hMil>0)){
+                        $('stackSrc').value='eda';
+                        $('presetField').style.display='none';
+                    }
+                    state.firstRealScan=false;
+                    if (firstLayer && $('stackSrc').value === 'eda') {
 						const hMil = Number(firstLayer.hMil || 0);
 						const erVal = Number(firstLayer.er || 0);
 						const tMil = Number(firstLayer.tMil || state.tMil || 0);
@@ -1705,6 +1743,7 @@ $('detail')
 			}
 
 			function recompute() {
+                refreshStackSummary();
 				if(!state.scannedAt){scan();return;}
                 if (!state.segments || !state.pairs.length) return;
 				const selectedKey = state.selected ? state.selected.pos + '\u0000' + state.selected.neg : null;
@@ -1726,7 +1765,7 @@ $('detail')
 				if (state.stackSrc === 'manual' && src==='manual') state.manual = { h: $('h').value, er: $('er').value, t: $('t').value };
 				state.stackSrc = (src === 'eda' || src === 'jlc') ? src : 'manual';
 				if (state.stackSrc === 'jlc') {if(!selectedJlcStack())throw Error('请选择有效的 JLC 叠层');applyJlcStack(true);}
-                else state.layerInfo=buildLayerInfo(state.stackup);
+                else state.layerInfo=state.stackSrc==='eda'?buildLayerInfo(state.stackup):new Map();
                 if (state.stackSrc==='eda'&&!state.layerInfo.size) throw Error('未读取到 EDA 叠层，切换手填或重新扫描');
 				if (state.stackSrc !== 'manual') {
 					if (!(Number($('h').value) > 0)) $('h').value = '0.1200';
@@ -1904,6 +1943,7 @@ $('detail')
 						layerName: p.layerName || '',
 						model: p.model,
 						modelLabel: p.modelLabel || '',
+                        estimateMethod: p.section?.label || null,
 						targetOhm: p.target,
 						estimatedOhm: round(p.z, 2),
 						deviationPct: round(impErr, 2),
@@ -1942,11 +1982,11 @@ $('detail')
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '阻抗匹配助手', version: '1.7.2', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.7.3', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
-						layerCount: layers.length || (stack ? stack.layerCount : 0) || Number($('preset').value) || 2,
+						layerCount: layers.length || (stack ? stack.layerCount : 0) || Number($('preset').value) || null,
 						boardThicknessMil: round(state.boardThicknessMil, 2),
 						layers,
 					},
@@ -1955,8 +1995,8 @@ $('detail')
 						spacingSwingThresholdMil: state.swingTol,
 						defaultRuleWidthMil: state.ruleWidth,
 						defaultRuleGapMil: state.ruleGap,
-						model: 'IPC-2141 microstrip/stripline + coupling correction',
-						uncertaintyNote: '经验公式筛查；内层待实测，手填约 ±15%；未含阻焊/过孔/蚀刻/实测校准。',
+						model: 'microstrip / blended / 2D odd-mode, see pair.estimateMethod',
+						uncertaintyNote: '截面估算，假设参考面连续。未做实板标定，未包含过孔和蚀刻偏差。',
 					},
 					summary: {
 						scanned: !!state.scannedAt, demo: !!state.demo,
@@ -1993,7 +2033,7 @@ $('detail')
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.7.2', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.7.3', getSnapshot: () => aiSnapshot() };
 
 			function reportText(){
                 const lines=['阻抗匹配助手 · 调整摘要','差值 = 估算 − 目标。尺寸为试算值，投板前请核对板厂叠层。'];
@@ -2212,6 +2252,7 @@ $('detail')
                 renderAll();setBusy(false);setStatus('参数无效，结果已清空');toast(err.message);
             }
             function bind() {
+                InverseUI.bind();
 				$('rescanBtn').addEventListener('click', scan);
 				$('applyBtn').addEventListener('click', applyPairs);
 				$('ruleBtn').addEventListener('click', applyRule);
@@ -2224,6 +2265,7 @@ $('detail')
 					const src = $('stackSrc').value;
 					if (state.stackSrc === 'manual') state.manual = { h: $('h').value, er: $('er').value, t: $('t').value };
 					if (src === 'manual' && state.manual) {
+                        state.unconfirmed=false;
 						$('h').value = state.manual.h;
 						$('er').value = state.manual.er;
 						$('t').value = state.manual.t;
@@ -2254,15 +2296,20 @@ $('detail')
 					}
 				});
 				$('preset').addEventListener('change', () => {
-					const preset = $('preset').value;
+					state.unconfirmed=false;
+                    const preset = $('preset').value;
 					if (preset === '2') {
-						$('h').value = '0.12';
-						$('er').value = '4.2';
-					} else if (preset === '4') {
-						$('h').value = '0.10';
-						$('er').value = '4.3';
-					}
-					try {
+                        $('h').value='1.53';
+                        $('er').value='4.2';
+                        $('t').value='0.035';
+                    } else if (preset === '4') {
+                        $('preset').value='custom';
+                        $('stackSrc').value='jlc';
+                        $('jlcStack').value='JLC04161H-3313A';
+                        $('jlcField').style.display='';
+                        $('presetField').style.display='none';
+                    }
+                    try {
 						readParams();
 						recompute();
 					} catch (err) {
@@ -2271,7 +2318,7 @@ $('detail')
 				});
 				for (const id of ['h', 'er', 't', 'tol', 'swing']) {
 					$(id).addEventListener('change', () => {
-						$('preset').value = 'custom';
+						if(['h','er','t'].includes(id)){state.unconfirmed=false;$('preset').value='custom';}
 						try {
 							readParams();
 							recompute();
@@ -2380,7 +2427,8 @@ $('detail')
 				state.swingTol = 2;
 				state.segments = new Map();
 				bind();
-				if (!window.eda) {state.demo=true;window.eda = mockEda();}
+				state.firstRealScan=!!window.eda;
+                if (!window.eda) {state.demo=true;window.eda = mockEda();}
 				try {
 					readParams();
 				} catch (err) {

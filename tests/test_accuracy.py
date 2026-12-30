@@ -17,6 +17,10 @@ NODE = shutil.which("node")
 
 class AccuracyTest(unittest.TestCase):
     @unittest.skipUnless(NODE, "Node.js required")
+    def test_numerical_sections(self):
+        subprocess.run([NODE, "tests/sections.cjs"], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(NODE, "Node.js required")
     def test_real_js_and_mocked_board(self):
         subprocess.run([NODE, "tests/verify.cjs"], cwd=ROOT, check=True)
 

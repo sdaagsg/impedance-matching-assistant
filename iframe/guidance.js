@@ -31,13 +31,13 @@ function guide(p,ruleUncertain=false) {
     if(p.widthChange)return verify('检查变宽段','典型线宽 '+num(p.width)+' mil，检查局部变宽或缩窄处。');
     if(t.blind)return verify('核对过孔','确认过孔起止层，再比较长度差。');
     if(t.missing.length||ruleUncertain)return result(p.status==='fail'?'核对阻抗':'仅供估算','请核对'+[...t.missing,...(ruleUncertain?['默认规则']:[])].join('、')+'。','limited');
-    if(!inRange(p.width,g.typ,p.h1Mil,p.model,p.h2Mil))return verify('复算截面','截面超出建议范围，请用板厂计算器复算。');
+    if(!p.section?.grid&&!inRange(p.width,g.typ,p.h1Mil,p.model,p.h2Mil))return verify('复算截面','截面超出建议范围，请用板厂计算器复算。');
     if(Math.abs((p.z-p.target)/p.target*100)<=10){
         if(p.model==='stripline')return {...verify('暂留原尺寸','估值在目标 ±10% 内，内层请用板厂叠层复算。'),allowTrial:true};
         return result('保持现状','估值在目标 ±10% 内，长度差和间距都在当前阈值内。','keep');
     }
     const w=p.solve?.w, z=w?estimateAt(p,w,g.typ):null;
-    if(w>=2&&w<=30&&z!=null&&Math.abs(z-p.target)<Math.abs(p.z-p.target)){
+    if(w>=2&&w<=(p.section?.grid?80:30)&&z!=null&&Math.abs(z-p.target)<Math.abs(p.z-p.target)){
         const dir=w>p.width?'加宽':'收窄';
         return result('两线'+dir,'保持间距 '+num(g.typ)+' mil，每根线'+dir+' '+num(Math.abs(w-p.width))+' mil。','adjust',{w,s:g.typ,z});
     }
@@ -45,11 +45,7 @@ function guide(p,ruleUncertain=false) {
         return result('调整宽距','按下方尺寸试算，并核对板厂工艺。','adjust',p.rec);
     return verify('复核叠层','当前范围内没有合适组合，请核对参考层距离和铜厚。');
 }
-function estimateAt(p,w,s){
-    const inner=p.model==='stripline',h=inner?p.h1Mil:p.hMil,er=inner?p.er1:p.er;
-    if(![w,s].every(Number.isFinite)||!inRange(w,s,h,p.model,p.h2Mil))return null;
-    return zDiff(h,w,s,p.tMil,er,p.model,p.h2Mil,p.er2);
-}
+function estimateAt(p,w,s){return p.section?.z(w,s)??null;}
 function num(x){return x==null?'—':String(Number(x.toFixed(2)))}
 function signed(v,digits=1){
     const text=Math.abs(v).toFixed(digits);

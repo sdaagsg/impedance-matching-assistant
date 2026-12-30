@@ -7,7 +7,7 @@ const html=read('iframe/index.html');
 const ui={}, document={
     getElementById(id){
         return ui[id]??={value:'',style:{},events:{},classList:{toggle(){},add(){},remove(){}},
-            addEventListener(t,fn){this.events[t]=fn},querySelectorAll(){return []}};
+            showModal(){this.open=true},close(){this.open=false},addEventListener(t,fn){this.events[t]=fn},querySelectorAll(){return []}};
     },addEventListener(){},querySelectorAll(){return []}
 };
 const cases=[];

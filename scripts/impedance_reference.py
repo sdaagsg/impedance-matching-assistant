@@ -166,8 +166,15 @@ def solve_width(
         return None
     # 收缩到公式有效分支（单端/差分阻抗均 > 0），避免在负阻抗区间二分。
     hi = w_hi
-    while hi > w_lo and calc(hi) is None:
-        hi -= 0.5
+    if calc(hi) is None:
+        valid = w_lo
+        for _ in range(54):
+            mid = (valid + hi) / 2
+            if calc(mid) is None:
+                hi = mid
+            else:
+                valid = mid
+        hi = valid
     if hi <= w_lo:
         return None
     z_hi = calc(hi)
@@ -186,7 +193,7 @@ def solve_width(
         else:
             hi = mid
     w = (lo + hi) / 2.0
-    return {"w": round(w, 2), "z": calc(w), "gap": gap_mil, "clamped": False}
+    return {"w": w, "z": calc(w), "gap": gap_mil, "clamped": False}
 
 
 def solve_gap(

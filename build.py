@@ -21,7 +21,7 @@ def bundle_iframe() -> str:
     """Keep local modules in source and ship a self-contained EDA iframe."""
     html = (ROOT / "iframe/index.html").read_text(encoding="utf8")
     modules = []
-    for name in ("impedance.js", "geometry.js", "board.js", "guidance.js", "rules.js"):
+    for name in ("impedance.js", "field.js", "section-model.js", "inverse-ui.js", "geometry.js", "board.js", "guidance.js", "rules.js"):
         tag = f'<script src="{name}"></script>'
         if html.count(tag) != 1:
             raise ValueError(f"Unexpected module declaration: {name}")
