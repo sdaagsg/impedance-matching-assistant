@@ -298,26 +298,6 @@
 				width: 14px;
 				height: 14px;
 			}
-			.stack-note {
-				margin: 2px 0 4px;
-				padding: 6px 8px;
-				border-radius: 6px;
-				background: #f8fafc;
-				border: 1px dashed #cbd5e1;
-				font-size: 10px;
-				line-height: 1.45;
-				color: #475569;
-			}
-			.stack-note b {
-				display: block;
-				font-size: 10.5px;
-				color: #0f172a;
-				margin-bottom: 1px;
-			}
-			.stack-note span {
-				display: block;
-				color: #475569;
-			}
 			.stack-detail {
 				margin: 0 0 4px;
 				padding: 6px 8px;
@@ -355,57 +335,11 @@
 				font-weight: 600;
 				color: #0f172a;
 			}
-			.legend {
-				margin-top: 14px;
-				display: flex;
-				flex-direction: column;
-				gap: 6px;
-				font-size: 11px;
-				color: var(--muted);
-			}
-			.legend i {
-				display: inline-block;
-				width: 8px;
-				height: 8px;
-				border-radius: 50%;
-				margin-right: 6px;
-			}
 			.workspace {
 				display: flex;
 				flex-direction: column;
 				gap: 12px;
 				min-height: 0;
-			}
-			.kpis {
-				display: grid;
-				grid-template-columns: repeat(4, 1fr);
-				gap: 10px;
-			}
-			.kpi {
-				background: var(--panel);
-				border: 1px solid var(--line);
-				border-radius: 10px;
-				padding: 9px 11px;
-				box-shadow: var(--shadow);
-			}
-			.kpi b {
-				display: block;
-				font-size: 21px;
-				line-height: 1.2;
-				letter-spacing: -0.3px;
-			}
-			.kpi span {
-				font-size: 11px;
-				color: var(--muted);
-			}
-			.kpi.pass b {
-				color: var(--pass);
-			}
-			.kpi.warn b {
-				color: var(--warn);
-			}
-			.kpi.fail b {
-				color: var(--fail);
 			}
 			.table-panel {
 				flex: 1;
@@ -470,71 +404,9 @@
 			tbody tr:last-child td {
 				border-bottom: 0;
 			}
-			tbody tr.group-row {
-				cursor: default;
-				background: #f8fafc;
-			}
-			tbody tr.group-row:hover {
-				background: #f8fafc;
-			}
-			tbody tr.group-row td {
-				font-size: 10px;
-				font-weight: 700;
-				letter-spacing: 0.6px;
-				color: #64748b;
-				padding: 5px 10px;
-			}
 			.pair-name {
 				font-weight: 700;
 				letter-spacing: 0.1px;
-			}
-			.sub {
-				display: block;
-				font-size: 10px;
-				color: var(--muted);
-				font-weight: 400;
-				margin-top: 1px;
-			}
-			.badge {
-				display: inline-flex;
-				align-items: center;
-				gap: 4px;
-				border-radius: 999px;
-				padding: 2px 7px;
-				font-size: 10.5px;
-				font-weight: 700;
-				line-height: 1.6;
-				white-space: nowrap;
-			}
-			.badge.pass {
-				color: var(--pass);
-				background: var(--pass-soft);
-			}
-			.badge.warn {
-				color: var(--warn);
-				background: var(--warn-soft);
-			}
-			.badge.fail {
-				color: var(--fail);
-				background: var(--fail-soft);
-			}
-			.badge.neutral {
-				color: #475569;
-				background: #eef2f5;
-			}
-			.mono {
-				font-variant-numeric: tabular-nums;
-				font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-				font-size: 11.5px;
-			}
-			.good {
-				color: var(--pass);
-			}
-			.bad {
-				color: var(--fail);
-			}
-			.warnc {
-				color: var(--warn);
 			}
 			.actions {
 				display: flex;
@@ -595,87 +467,6 @@
 				margin-top: 3px;
 				overflow-wrap: anywhere;
 			}
-			.gauge-wrap {
-				position: relative;
-				display: grid;
-				place-items: center;
-				padding: 4px 0 0;
-			}
-			.gauge {
-				width: 168px;
-				height: 94px;
-				position: relative;
-			}
-			.gauge svg {
-				width: 100%;
-				height: 100%;
-				overflow: visible;
-			}
-			.gauge .value {
-				position: absolute;
-				inset: 8px 0 auto;
-				text-align: center;
-			}
-			.gauge .value b {
-				font-size: 25px;
-				letter-spacing: -0.6px;
-				line-height: 1;
-			}
-			.gauge .value span {
-				font-size: 10.5px;
-				color: var(--muted);
-				display: block;
-				margin-top: 3px;
-			}
-			.target-row {
-				display: flex;
-				justify-content: center;
-				gap: 14px;
-				font-size: 11px;
-				color: var(--muted);
-				margin-top: 1px;
-			}
-			.target-row b {
-				color: var(--ink);
-			}
-			.metrics {
-				display: grid;
-				grid-template-columns: 1fr 1fr;
-				gap: 7px;
-			}
-			.metric {
-				background: var(--soft);
-				border: 1px solid var(--line);
-				border-radius: 8px;
-				padding: 7px 9px;
-			}
-			.metric span {
-				display: block;
-				font-size: 10px;
-				color: var(--muted);
-			}
-			.metric b {
-				font-size: 13px;
-				font-variant-numeric: tabular-nums;
-			}
-			.metric-note {
-				display: block;
-				margin-top: 3px;
-				font-size: 9px;
-				line-height: 1.35;
-				color: var(--muted);
-			}
-			.len-badge {
-				display: inline-block;
-				margin-left: 4px;
-				padding: 0 4px;
-				border-radius: 4px;
-				background: #eef6f4;
-				color: #0f766e;
-				font-family: inherit;
-				font-size: 9px;
-				vertical-align: 1px;
-			}
 			.stack-tag {
 				font-size: 10px;
 				color: #476a52;
@@ -688,61 +479,6 @@
 				white-space: nowrap;
 			}
 
-			.accuracy-note {
-				margin-top: 6px;
-				padding: 5px 7px;
-				border-radius: 6px;
-				background: #f8fafc;
-				border: 1px dashed #cbd5e1;
-				font-size: 10px;
-				line-height: 1.45;
-				color: #64748b;
-			}
-			.accuracy-note b { color: #334155; }
-			.std-note {
-				font-size: 10px;
-				line-height: 1.5;
-				color: #64748b;
-				background: #f8fafc;
-				border-radius: 6px;
-				padding: 5px 7px;
-			}
-			.issues {
-				display: flex;
-				flex-direction: column;
-				gap: 5px;
-			}
-			.issue {
-				display: flex;
-				gap: 7px;
-				font-size: 11px;
-				line-height: 1.5;
-				border-radius: 7px;
-				padding: 6px 8px;
-			}
-			.issue.error {
-				color: #7a271a;
-				background: var(--fail-soft);
-			}
-			.issue.warning {
-				color: #7a3e00;
-				background: var(--warn-soft);
-			}
-			.issue.pass {
-				color: #14532d;
-				background: var(--pass-soft);
-			}
-			.rec {
-				border: 1px solid #cfe8e2;
-				background: linear-gradient(180deg, #f4fbf9, #eef8f5);
-				border-radius: 9px;
-				padding: 9px 10px;
-				font-size: 11.5px;
-				line-height: 1.6;
-			}
-			.rec b {
-				color: var(--brand);
-			}
 			.detail-actions {
 				display: grid;
 				grid-template-columns: 1fr 1fr;
@@ -807,178 +543,10 @@
 				gap: 8px;
 				margin-top: 16px;
 			}
-			.ref-modal {
-				width: min(860px, 94vw);
-				max-height: 86vh;
-				display: flex;
-				flex-direction: column;
-				padding: 0;
-				overflow: hidden;
-			}
-			.ref-head {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 12px;
-				padding: 15px 18px 12px;
-				border-bottom: 1px solid var(--line);
-			}
-			.ref-head h3 {
-				margin: 0;
-				font-size: 15px;
-			}
-			.ref-head p {
-				margin: 3px 0 0;
-				color: var(--muted);
-				font-size: 11px;
-			}
-			.ref-close {
-				border: 0;
-				background: #f1f5f9;
-				color: #475569;
-				width: 26px;
-				height: 26px;
-				border-radius: 7px;
-				cursor: pointer;
-				font-size: 16px;
-				line-height: 1;
-			}
-			.ref-body {
-				overflow: auto;
-				padding: 14px 18px 18px;
-			}
-			.ref-metrics {
-				display: grid;
-				grid-template-columns: repeat(4, minmax(0, 1fr));
-				gap: 8px;
-				margin-bottom: 12px;
-			}
-			.ref-metric {
-				background: #f8fafc;
-				border: 1px solid var(--line);
-				border-radius: 9px;
-				padding: 9px 11px;
-			}
-			.ref-metric span {
-				display: block;
-				font-size: 10px;
-				color: var(--muted);
-				margin-bottom: 2px;
-			}
-			.ref-metric b {
-				font-size: 17px;
-				color: var(--ink);
-			}
-			.ref-list {
-				display: grid;
-				gap: 6px;
-			}
-			.ref-row {
-				display: grid;
-				grid-template-columns: 7px minmax(0, 1.8fr) 0.8fr 0.7fr auto;
-				gap: 10px;
-				align-items: center;
-				padding: 9px 10px;
-				border: 1px solid var(--line);
-				border-radius: 9px;
-				font-size: 11px;
-			}
-			.ref-main { min-width: 0; }
-			.ref-layer {
-				font-size: 10px;
-				font-weight: 500;
-				color: var(--muted);
-			}
-			.covbar {
-				position: relative;
-				height: 6px;
-				margin-top: 5px;
-				border-radius: 99px;
-				background: #e2e8f0;
-				overflow: hidden;
-			}
-			.cov-good {
-				position: absolute;
-				left: 0;
-				top: 0;
-				height: 100%;
-				background: #4ade80;
-				opacity: 0.65;
-			}
-			.cov-gap {
-				position: absolute;
-				top: 0;
-				height: 100%;
-				background: #dc2626;
-				border-radius: 1px;
-			}
-			.ref-actions {
-				display: flex;
-				gap: 5px;
-				flex-wrap: wrap;
-				justify-content: flex-end;
-			}
 			.btn.danger {
 				color: #b91c1c;
 				border-color: #fecaca;
 				background: #fff1f2;
-			}
-			.num.fail { color: #b91c1c; }
-			.num.warn { color: #b45309; }
-			.ref-row i {
-				width: 7px;
-				height: 28px;
-				border-radius: 99px;
-				background: #16a34a;
-			}
-			.ref-row.warn i {
-				background: #d97706;
-			}
-			.ref-row.fail i {
-				background: #dc2626;
-			}
-			.ref-row b {
-				font-size: 12px;
-			}
-			.ref-row small {
-				display: block;
-				color: var(--muted);
-				font-size: 10px;
-				margin-top: 2px;
-			}
-			.ref-row .num {
-				font-variant-numeric: tabular-nums;
-				color: #334155;
-			}
-			.ref-row .btn {
-				padding: 4px 9px;
-				font-size: 10px;
-			}
-			.ref-empty {
-				border: 1px dashed #cbd5e1;
-				border-radius: 10px;
-				padding: 22px 18px;
-				color: var(--muted);
-				font-size: 12px;
-				line-height: 1.8;
-				background: #fbfdff;
-			}
-			.ref-empty b {
-				display: block;
-				color: var(--ink);
-				font-size: 13px;
-				margin-bottom: 3px;
-			}
-			@media (max-width: 780px) {
-				.ref-metrics {
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-				}
-				.ref-row {
-					grid-template-columns: 7px 1fr auto;
-				}
-				.ref-row .num {
-					display: none;
-				}
 			}
 			.empty {
 				display: grid;
@@ -1016,9 +584,6 @@
 			@media (max-width: 1120px) {
 				.layout {
 					grid-template-columns: 230px minmax(360px, 1fr) 290px;
-				}
-				.kpi b {
-					font-size: 19px;
 				}
 			}
 			.imp-modal {
@@ -1088,11 +653,48 @@
 					grid-column: 1 / -1;
 					max-height: 250px;
 				}
-				.gauge-wrap {
-					display: none;
-				}
 			}
-		</style>
+		.app{font-variant-numeric:tabular-nums}
+.table-head .panel-title>span{font-size:15px;font-weight:650;color:var(--ink)}
+.table-head .meta{font-size:12px;margin-top:4px}
+#sharedNote:not(:empty){padding:8px 13px;background:var(--soft);color:#576775;font-size:12px}
+.detail{gap:12px;padding:18px}
+.detail>*{flex-shrink:0}
+.detail-top{align-items:center}
+.detail-top span,.ohm small,details small,.reading span,.facts{color:#617182;font-size:12px}
+.ohm{display:grid;gap:2px;padding:5px 0}
+.ohm strong{font-size:37px;letter-spacing:-1px;line-height:1.2}
+.ohm span{color:#445b70;font-size:14px}
+.advice{border-radius:9px;padding:13px;background:#e8f5f2;line-height:1.7;color:#115e59}
+.advice b{display:block;font-size:15px;margin-bottom:3px}
+.advice.stop{background:#fff0ed;color:#9e3125}
+.advice.limited,.advice.check{background:#f1f5fa;color:#334b65}
+.after{font-weight:650;margin-top:4px}
+.reading{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f5}
+.detail-actions{margin:0}
+.workspace,.detail,.config{min-width:0}
+.ohm small{letter-spacing:0}
+.pair-name:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.detail details{font-size:12px;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+.detail summary{cursor:pointer;color:#375668;font-weight:600;font-size:13px}
+.detail details[open] summary{margin-bottom:10px}
+.detail ul{padding-left:16px;color:#445b70}
+.detail li{margin-bottom:6px}
+.detail output{display:block;color:#0f766e;font-size:16px;padding:7px 0}
+.next{color:#39526a;font-weight:600}
+.next.stop{color:#ac352e}
+.next.adjust{color:#0f766e}
+.next.keep,.next.limited{color:#627587;font-weight:400}
+.pair-name{cursor:pointer;border:none;background:none;padding:0;text-align:left;color:var(--ink);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+tbody td{font-size:13px;padding:14px 10px}
+thead th{font-size:12px}
+table th:first-child{width:27%}
+.actions,.topbar{flex-wrap:wrap}
+@media(min-width:1100px){.layout{grid-template-columns:224px minmax(0,1fr) 324px}}
+@media(max-width:1180px){.app{padding:9px}.actions .note{display:none}tbody td,thead th{font-size:12px;padding:12px 6px}}
+@media(max-width:980px){.detail{max-height:310px}.top-right{flex-wrap:wrap}.layout{grid-template-columns:210px minmax(0,1fr)}}
+@media(max-width:710px){body{overflow:auto}.app{height:auto}.layout{display:flex;flex-direction:column}.detail{max-height:none}.config{max-height:210px}.table-panel{min-height:260px;max-height:420px}.table-wrap{min-height:180px}.actions{flex-wrap:wrap}}
+</style>
 	</head>
 	<body>
 		<div class="app">
@@ -1100,21 +702,20 @@
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.1</span></h1>
-						<p>自动识别 · 阻抗估算 · 长度差 · 一键建对</p>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.2</span></h1>
 					</div>
 				</div>
 				<div class="top-right">
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
-					<button id="impBtn" class="btn">阻抗建议</button>
-					<button id="aiBtn" class="btn" disabled title="导出结构化 JSON，供 AI 读取当前检查结果与修改建议">AI 快照</button>
+					<button id="impBtn" class="btn">怎么调</button>
+					<button id="aiBtn" class="btn" disabled title="导出当前检查结果和建议 JSON">AI 快照</button>
 					<button id="rescanBtn" class="btn primary">重新扫描</button>
 				</div>
 			</header>
 
 			<main class="layout">
 				<aside class="panel config">
-					<div class="panel-title"><span>检查参数</span><span>FR4 表层</span></div>
+					<div class="panel-title"><span>检查参数</span><span>单位 mm / mil</span></div>
 
 					<div class="field" id="presetField">
 						<label><b>叠层预设</b></label>
@@ -1136,7 +737,7 @@
 						<label><b>JLC 叠层型号</b><span>内置 20 个</span></label>
 						<select id="jlcStack" class="input"></select>
 					</div>
-					<div id="stackNote" class="stack-note"></div>
+
 					<div id="stackDetail" class="stack-detail" style="display:none"></div>
 
 					<div class="row2">
@@ -1179,29 +780,12 @@
 
 					<div class="divider"></div>
 					<div class="panel-title"><span>显示</span></div>
-					<label class="check"><input id="onlyBad" type="checkbox" />只看异常项</label>
+					<label class="check"><input id="onlyBad" type="checkbox" />只看待处理</label>
 					<label class="check"><input id="showConfigured" type="checkbox" checked />显示已配置差分对</label>
 
-					<p class="hint">
-						IPC-2141 初筛 · 内层精度待实测 · 投板以板厂为准。
-					</p>
-
-
-
-					<div class="legend">
-						<div><i style="background: #16a34a"></i>通过：未触发硬伤</div>
-						<div><i style="background: #d97706"></i>建议复核：可复核后接受</div>
-						<div><i style="background: #dc2626"></i>高风险：建议改后再投</div>
-					</div>
 				</aside>
 
 				<section class="workspace">
-					<div class="kpis">
-						<div class="kpi"><b id="kTotal">—</b><span>差分对</span></div>
-						<div class="kpi pass"><b id="kPass">—</b><span>通过</span></div>
-						<div class="kpi warn"><b id="kWarn">—</b><span>建议复核</span></div>
-						<div class="kpi fail"><b id="kFail">—</b><span>高风险</span></div>
-					</div>
 
 					<div class="panel table-panel">
 						<div class="table-head">
@@ -1209,9 +793,8 @@
 								<div class="panel-title"><span>差分对清单</span></div>
 								<div id="tableMeta" class="meta">尚未扫描</div>
 							</div>
-							<div class="meta">点击行查看详情与修改建议</div>
 						</div>
-						<div id="tableWrap" class="table-wrap">
+						<div id="sharedNote" role="note"></div><div id="tableWrap" class="table-wrap">
 							<div class="empty"><div><b>尚未读取当前 PCB</b>点击右上角“重新扫描”开始检查</div></div>
 						</div>
 					</div>
@@ -1219,7 +802,7 @@
 					<div class="actions">
 						<div class="left">
 							<button id="applyBtn" class="btn primary" disabled>写入缺失差分对</button>
-							<span id="applyNote" class="note">识别结果不会自动写入，确认后再执行</span>
+							<span id="applyNote" class="note">确认后保存</span>
 						</div>
 						<div class="right">
 							<button id="ruleBtn" class="btn" disabled>写入默认规则</button>
@@ -1250,35 +833,24 @@
 		<div id="impMask" class="modal-mask">
 			<div class="modal imp-modal">
 				<div class="imp-head">
-					<h3>阻抗怎么调？先看这 4 个旋钮</h3>
+					<h3>怎么看差值？</h3>
 					<button id="impClose" class="imp-close" aria-label="关闭">×</button>
 				</div>
 				<div class="imp-grid">
-					<div class="imp-card">
-						<b>1. 叠层高度 h（影响最大）</b>
-						<p><span class="dir">h ↑ 阻抗 ↑ ｜ h ↓ 阻抗 ↓</span><br/>先看走线到参考平面的实际介质厚度，能改叠层优先改叠层。</p>
-					</div>
-					<div class="imp-card">
-						<b>2. 线宽 w（第二敏感）</b>
-						<p><span class="dir">w ↓ 阻抗 ↑ ｜ w ↑ 阻抗 ↓</span><br/>外层最常用；内层本来偏低时，加宽只会更低。</p>
-					</div>
-					<div class="imp-card">
-						<b>3. 间距 s（最后微调）</b>
-						<p><span class="dir">s ↑ 阻抗 ↑ ｜ s ↓ 阻抗 ↓</span><br/>间距从 6 拉到 12mil 通常只涨几欧，别指望它救大偏差。</p>
-					</div>
-					<div class="imp-card">
-						<b>4. 换层 / 改叠层</b>
-						<p><span class="dir">内层偏低 → 走外层 / 加 GND / 改 6 层</span><br/>4 层板内层离参考面太近时，硬拉线宽往往不可制造。</p>
-					</div>
-				</div>
-				<div class="imp-note">先确认模型是微带还是带状线；目标 ±10% 通常可接受。插件是筛查，投产以板厂叠层和阻抗测试条为准。</div>
-				<div class="modal-actions"><button id="impOk" class="btn primary">知道了</button></div>
+                    <div class="imp-card"><b>正差值 · 阻抗偏高</b><p>间距不变时，两根线等量加宽，阻抗通常会降低。</p></div>
+                    <div class="imp-card"><b>负差值 · 阻抗偏低</b><p>间距不变时，两根线等量收窄，阻抗通常会升高。</p></div>
+                    <div class="imp-card"><b>长度差超出容差</b><p>短线最少补长量 = 长度差减去容差。例如相差 25 mil、容差 5 mil，至少补 20 mil。</p></div>
+                    <div class="imp-card"><b>只看到一条建议</b><p>先处理这一项，再重新扫描。其他原因可展开「检查明细」查看。</p></div>
+                </div>
+                <div class="imp-note">差值 = 估算阻抗 − 目标阻抗。试算不会修改 PCB。±10% 用于初筛，实际尺寸请结合板厂叠层确认。</div>
+                <div class="modal-actions"><button id="impOk" class="btn primary">知道了</button></div>
 			</div>
 		</div>
 
 		<script src="impedance.js"></script>
 		<script src="geometry.js"></script>
 		<script src="board.js"></script>
+		<script src="guidance.js"></script>
 		<script src="rules.js"></script>
 		<script>
 			'use strict';
@@ -1638,9 +1210,9 @@
 				} else {
 					const errPct = ((pair.z - pair.target) / pair.target) * 100;
 					if (Math.abs(errPct) > 25) {
-						issues.push({ level: 'error', text: `阻抗 ${pair.z.toFixed(1)}Ω 偏离 ${fmt(errPct)}% >25%：先调线宽/间距/叠层。` });
+						issues.push({ level: 'error', text: `阻抗 ${pair.z.toFixed(1)}Ω 偏离 ${signed(errPct,2)}%，超出 25% 筛查线。` });
 					} else if (Math.abs(errPct) > 10) {
-						issues.push({ level: 'warning', text: `阻抗 ${pair.z.toFixed(1)}Ω 偏离 ${fmt(errPct)}%：建议复核。` });
+						issues.push({ level: 'warning', text: `阻抗 ${pair.z.toFixed(1)}Ω 偏离 ${signed(errPct,2)}%，超出 10% 筛查线。` });
 					}
 				}
 				return issues;
@@ -1759,6 +1331,7 @@
 					? (outer && layerCount <= 4 ? 8 : 12)
 					: (pair.paramsSource === 'EDA叠层' ? (outer ? 10 : 12) : 15);
 				pair.layerCount = layerCount;
+                pair.action=guide(pair,!!state.ruleWarning);
 				return pair;
 			}
 
@@ -1835,49 +1408,12 @@
 				return `${fmt(s.typ)} mil`;
 			}
 
-			function statusBadge(status) {
-				const map = { pass: ['通过', 'pass'], warn: ['建议复核', 'warn'], fail: ['高风险', 'fail'] };
-				const item = map[status] || ['—', 'neutral'];
-				return `<span class="badge ${item[1]}">${item[0]}</span>`;
-			}
-
 			function visiblePairs() {
 				return state.pairs.filter((p) => {
 					if (!$('showConfigured').checked && p.existing) return false;
-					if ($('onlyBad').checked && p.status === 'pass') return false;
+					if ($('onlyBad').checked && !needsAction(p))return false;
 					return true;
 				});
-			}
-
-
-			const JLC_NOTES = {
-				'JLC04161H-7628': { title: '7628 · 通用 4 层', desc: '成本低、交期快，普通数字/电源/一般高速首选。' },
-				'JLC04161H-3313': { title: '3313 · 薄介质 4 层', desc: 'L1-L2 更近，适合 USB 90Ω、常规差分。' },
-				'JLC04161H-3313A': { title: '3313A · 4 层', desc: '官方常见“方案一”，介质略厚，通用高速。' },
-				'JLC06161H-3313': { title: '3313 · 常用 6 层', desc: '3313+2116 混压，适合多层参考/更多布线。' },
-			};
-
-			function setStackNote(title, desc) {
-				const el = $('stackNote');
-				if (!el) return;
-				el.innerHTML = `<b>${escapeHtml(title)}</b><span>${escapeHtml(desc)}</span>`;
-				el.style.display = '';
-			}
-
-			function updateStackNote() {
-				const src = $('stackSrc').value;
-				if (src === 'manual') {
-					setStackNote('手填参数', '按板厂叠层填 h / εr / t。');
-					return;
-				}
-				if (src === 'eda') {
-					setStackNote('EDA 自动叠层', '按当前 PCB 的物理叠层逐层读取；读不到时回退主走线层估算。');
-					return;
-				}
-				const stack = selectedJlcStack();
-				const info = stack ? JLC_NOTES[stack.name] : null;
-				if (info) setStackNote(info.title, info.desc);
-				else setStackNote('非主推叠层', '按同一公式估算；建议用嘉立创阻抗神器复核，或切手填按实测叠层调整。');
 			}
 
 			function updateStackDetail() {
@@ -1959,7 +1495,7 @@
 				state.er = stack.er1;
 				state.tMm = stack.copperOuterMm;
 				state.stackSrc = 'jlc';
-				updateStackNote();
+
 				updateStackDetail();
 				setStackInputsLocked(true);
 				if (resetFields) {
@@ -1999,177 +1535,106 @@
 			}
 
 			function renderAll() {
-				const pairs = visiblePairs();
-				const counts = { total: state.pairs.length, pass: 0, warn: 0, fail: 0 };
-				for (const p of state.pairs) counts[p.status] += 1;
-				$('kTotal').textContent = counts.total;
-				$('kPass').textContent = counts.pass;
-				$('kWarn').textContent = counts.warn;
-				$('kFail').textContent = counts.fail;
-				refreshStackSummary();
-				$('tableMeta').textContent = state.scannedAt
-					? `${state.nets.length} 个网络 · ${state.pairs.length} 对 · 阻抗基于 h=${fmt(state.hMil)}mil εr=${state.er}`
-					: '尚未扫描';
-				renderTable(pairs);
-				const pending = state.pairs.filter((p) => !p.existing).length;
+				const order={stop:0,adjust:1,check:2,limited:3,keep:4};
+                const pairs=visiblePairs().sort((p,q)=>Number(q.action.kind==='stop')-Number(p.action.kind==='stop')||Number(q.status==='fail')-Number(p.status==='fail')||order[p.action.kind]-order[q.action.kind]);
+                if(!pairs.includes(state.selected))state.selected=pairs[0]||null;
+                const count=state.pairs.filter(needsAction).length;
+                $('tableMeta').textContent=state.scannedAt?state.pairs.length+' 对 · '+count+' 对待处理'+(pairs.length===state.pairs.length?'':' · 显示 '+pairs.length+' 对'):'尚未扫描';
+                const common=[...new Set([...(state.evidence?.problems||[]),...(state.ruleWarning?['默认规则']:[])])];
+                $('sharedNote').textContent=state.scannedAt&&common.length?'未确认 '+common.join('、')+'，相关结果仅供估算。':'';
+                refreshStackSummary();
+                renderTable(pairs);
+                const pending = state.pairs.filter((p) => !p.existing).length;
 				$('applyBtn').disabled = pending === 0 || state.busy || !state.docId;
-				$('applyBtn').textContent = pending ? `写入缺失差分对 (${pending})` : '差分对已齐全';
+				$('applyBtn').textContent = pending ? `创建差分对 (${pending})` : state.pairs.length?'已全部建对':'创建差分对';
 				$('ruleBtn').disabled = state.busy || !state.pairs.length || !state.docId;
-				$('applyNote').textContent = !state.docId?'未确认 PCB 文档，写入已禁用':pending ? '识别结果不会自动写入，确认后再执行' : '所有识别结果均已存在于工程中';
-				$('csvBtn').disabled = !state.pairs.length;
-				$('copyBtn').disabled = !state.pairs.length;
+				$('applyNote').textContent = !state.docId?'只读':pending ? '确认后保存' : '';
+				$('csvBtn').disabled = state.busy || !state.pairs.length;
+				$('copyBtn').disabled = state.busy || !state.pairs.length;
 				$('aiBtn').disabled = !state.pairs.length || state.busy;
 				renderDetail();
 			}
 
-			function renderTable(pairs) {
-				if (!pairs.length) {
-					$('tableWrap').innerHTML = `<div class="empty"><div><b>没有可显示的差分对</b>${
-						state.pairs.length ? '当前筛选条件下没有结果，试试取消“只看异常项”' : '请确认当前 PCB 已布线，或网络命名符合 _P/_N、P/N、+/-、DP/DM 等规则'
-					}</div></div>`;
-					return;
-				}
-				let lastGroup = null;
-				const rows = pairs
-					.map((p, index) => {
-						const selected = state.selected && state.selected.name === p.name && state.selected.pos === p.pos;
-						const deltaClass = p.delta == null ? '' : p.delta > p.tol ? 'bad' : 'good';
-						const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
-						const impClass = impErr == null ? '' : Math.abs(impErr) > 20 ? 'bad' : Math.abs(impErr) > 10 ? 'warnc' : 'good';
-						const groupRow = p.group !== lastGroup
-							? `<tr class="group-row"><td colspan="8">${escapeHtml(p.group || '通用 / 未识别')}</td></tr>`
-							: '';
-						lastGroup = p.group;
-						return groupRow + `<tr data-index="${index}" class="${selected ? 'selected' : ''}">
-							<td><span class="pair-name">${escapeHtml(p.name)}</span><span class="sub">${escapeHtml(p.rule)}${p.existing ? ' · 已写入' : ' · 待写入'}</span></td>
-							<td>${escapeHtml(p.interface)}</td>
-							<td class="mono">${p.target} Ω</td>
-							<td class="mono ${impClass}">${p.z == null ? '—' : p.z.toFixed(1)} Ω</td>
-							<td class="mono ${impClass}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</td>
-							<td class="mono ${deltaClass}" title="铜线 P ${fmt(p.copperLenPos)} + 过孔 ${p.viaCountPos}×${fmt(state.boardThicknessMil)} mil；N ${fmt(p.copperLenNeg)} + ${p.viaCountNeg}×${fmt(state.boardThicknessMil)} mil">${p.delta == null ? '—' : fmt(p.delta) + ' mil'}${(p.viaCountPos || 0) + (p.viaCountNeg || 0) ? '<span class="len-badge">含过孔</span>' : ''}</td>
-							<td class="mono">${spacingLabel(p)}</td>
-							<td>${statusBadge(p.status)}</td>
-						</tr>`;
-					})
-					.join('');
-				$('tableWrap').innerHTML = `<table><thead><tr><th>差分对 / 匹配</th><th>接口</th><th>目标</th><th>估算</th><th>偏差</th><th>长度差</th><th>间距</th><th>状态</th></tr></thead><tbody>${rows}</tbody></table>`;
-				$('tableWrap')
-					.querySelectorAll('tbody tr[data-index]')
-					.forEach((tr) =>
-						tr.addEventListener('click', () => {
-							const pair = pairs[Number(tr.dataset.index)];
-							state.selected = pair;
-							renderAll();
-						}),
-					);
-			}
+			function renderTable(pairs){
+    if(!pairs.length){
+        $('tableWrap').innerHTML='<div class="empty">'+(state.pairs.length?'当前筛选下没有差分对':'未发现差分对，请检查网络命名或布线')+'</div>';
+        return;
+    }
+    const rows=pairs.map((p,i)=>{
+        const a=p.action;
+        return '<tr data-index="'+i+'" class="'+(p===state.selected?'selected':'')+'">'+
+            '<td><button class="pair-name" title="'+escapeHtml(p.name)+'">'+escapeHtml(p.name)+'</button></td>'+
+            '<td>'+p.target+'</td><td>'+(p.z==null?'—':p.z.toFixed(1))+'</td>'+
+            '<td>'+difference(p)+'</td><td class="next '+a.kind+'">'+escapeHtml(a.title)+'</td></tr>';
+    }).join('');
+    $('tableWrap').innerHTML='<table><thead><tr><th>差分对</th><th>目标 Ω</th><th>估算 Ω</th><th>差值</th><th>下一步</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    $('tableWrap').querySelectorAll('tbody tr[data-index]').forEach(tr=>tr.addEventListener('click',()=>{
+        const p=pairs[Number(tr.dataset.index)];
+        if(p===state.selected)return;
+        $('tableWrap').querySelector('tr.selected')?.classList.remove('selected');
+        tr.classList.add('selected');
+        state.selected=p;
+        renderDetail();
+    }));
+}
+function locationText(p){
+    const r=p.spacing.narrow;
+    if(!r)return '无有效平行段';
+    const at=r.first<=r.last?r.start:r.end;
+    return '最窄处 · 图层 ID '+r.layer+' · X '+fmt(at.x)+' / Y '+fmt(at.y)+' mil';
+}
+function renderDetail(){
+    const p=state.selected,detail=$('detail');
+    detail.scrollTop=0;
+    if(!p){detail.innerHTML='<div class="detail-empty">选择差分对查看建议</div>';return;}
+    const esc=escapeHtml,a=p.action,r=a.after;
+    const diff=p.z==null?'暂缺估值':difference(p)+'  ('+signed(100*(p.z-p.target)/p.target,2)+'%)';
+    const measure=(name,val)=>'<div class="reading"><span>'+name+'</span><b>'+esc(val)+'</b></div>';
+    const arrow=(v,x)=>num(v)+(x==null||num(v)===num(x)?'':' → '+num(x))+' mil';
+    const issues=[...new Set(p.issues.map(i=>i.text))];
+    const sub=p.mixed?'主层局部估算':p.modelLabel;
+    const tryout=!!r||a.kind==='keep'||a.allowTrial===true;
+    detail.innerHTML=
+        '<div class="detail-top"><h2>'+esc(p.name)+'</h2><span>'+esc(p.interface)+'</span></div>'+
+        '<div class="ohm"><small>'+esc(sub)+' · 目标 '+p.target+' Ω</small><strong>'+(p.z==null?'—':p.z.toFixed(1))+' <small>Ω</small></strong><span>'+diff+'</span></div>'+
+        '<div class="advice '+a.kind+'"><b>'+esc(a.title)+'</b><div>'+esc(a.body)+'</div>'+
+        (r?'<div class="after">调整后约 '+r.z.toFixed(1)+' Ω</div>':'')+
+        (r&&p.model==='stripline'?'<small>内层建议需按板厂叠层复算。</small>':'')+'</div>'+
+        '<div>'+measure('线宽',p.width>0&&(p.posSegs.length||p.negSegs.length)?arrow(p.width,r?.w):'—')+
+        measure('间距',p.spacing.typ==null?'—':arrow(p.spacing.typ,r?.s))+
+        measure('长度差',p.delta==null?'—':num(p.delta)+' mil')+'</div>'+
+        '<div class="detail-actions"><button class="btn small" data-highlight="pos" title="'+esc(p.pos)+'">定位 P 线</button><button class="btn small" data-highlight="neg" title="'+esc(p.neg)+'">定位 N 线</button></div>'+
+        (tryout?'<details><summary>试算线宽和间距</summary><div class="row2"><label>线宽 mil<input class="input" id="tryW" type="number" step="0.01" value="'+num(r?.w??p.width)+'"></label><label>间距 mil<input class="input" id="tryS" type="number" step="0.01" value="'+num(r?.s??p.spacing.typ)+'"></label></div><output id="tryZ" aria-live="polite"></output><small>仅试算，不改 PCB</small></details>':'')+
+        '<details><summary>检查明细</summary><div class="facts">'+esc(p.pos)+' / '+esc(p.neg)+' · '+(p.existing?'已建对':'待建对')+
+        '<br>'+esc(p.paramsSource)+' · '+esc(p.layerName)+' · '+esc(p.modelLabel)+
+        '<br>平行覆盖率 '+Number((p.spacing.coverage*100).toFixed(3))+'% · 间距 '+spacingLabel(p)+
+        '<br>'+esc(locationText(p))+'<br>分离组 P/N '+p.topology.pos.components+'/'+p.topology.neg.components+
+        ' · 飞线 '+(p.topology.missing.includes('飞线')?'未知':p.topology.pos.ratlines+p.topology.neg.ratlines)+
+        '<br>长度容差 '+num(p.tol)+' mil · 过孔 P/N '+p.viaCountPos+'/'+p.viaCountNeg+
+        '<br>'+esc(p.standard||'')+'</div>'+
+        (issues.length?'<ul>'+issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</details>';
+    if(tryout){
+        const update=()=>{
+            const z=estimateAt(p,Number($('tryW').value),Number($('tryS').value));
+            $('tryZ').textContent=z==null?'超出模型范围':z.toFixed(1)+' Ω · 差 '+signed(z-p.target)+' Ω';
+        };
+        for(const id of ['tryW','tryS'])$(id).addEventListener('input',update);
+        update();
+    }
 
-			function gaugeSvg(pair) {
-				const max = Math.max(pair.target * 1.6, 160);
-				const pct = Math.max(0, Math.min(1, (pair.z || 0) / max));
-				const color = pair.status === 'fail' ? '#b42318' : pair.status === 'warn' ? '#b45309' : '#0f766e';
-				const arc = Math.PI * 50;
-				return `<svg viewBox="0 0 120 66" aria-hidden="true">
-					<path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#e8edf1" stroke-width="9" stroke-linecap="round"/>
-					<path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"
-						stroke-dasharray="${(pct * arc).toFixed(1)} 999"/>
-					<line x1="60" y1="60" x2="60" y2="18" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 3" transform="rotate(${(pct * 180 - 90).toFixed(1)} 60 60)"/>
-				</svg>`;
-			}
-
-			function whyFor(p, impErr) {
-				const parts = [
-					'判定尺度：高风险＝有硬伤或严重偏离，建议改后再投；建议复核＝超出建议值，但不是不合格，可结合接口、板厂工艺和实测复核后接受；通过＝当前参数未触发硬伤，不代表绝对安全。',
-				];
-				const layerText = p.model === 'stripline'
-					? `这条线在 ${p.layerName}（内层），按带状线公式；2 层板没有内层，只有外层微带。`
-					: `这条线在 ${p.layerName}（外层），按微带线公式；4 层板的 L2/L3 才用带状线。`;
-				parts.push(layerText);
-				if (impErr != null) {
-					const modelText = p.model === 'stripline'
-						? (p.stackAsym ? '上下介质分别算对称带状线，再按偏置/谐波组合' : '对称带状线（b=2h+t）')
-						: 'IPC-2141 微带线';
-					parts.push(`阻抗用${modelText} + 边耦合修正估算，模型存在近似误差；偏置叠层、阻焊和频率更高时误差会更大。因此 10% 内不报警，10%–25% 只提示复核，超过 25% 才判高风险；投产前请用板厂叠层或场求解器确认。`);
-				}
-				if (p.delta != null) {
-					parts.push(`长度差 = 铜线逐段 + 过孔×板厚(按 ${fmt(state.boardThicknessMil)} mil 通孔估算)：P 铜线 ${fmt(p.copperLenPos)} + ${p.viaCountPos}×${fmt(state.boardThicknessMil)} mil，N 铜线 ${fmt(p.copperLenNeg)} + ${p.viaCountNeg}×${fmt(state.boardThicknessMil)} mil；阈值是建议值，速率越高越应收紧。`);
-				}
-				if (p.spacing.min != null) {
-					parts.push('间距变小时，两根线的边耦合增强，差分阻抗会下降；间距突变会让局部阻抗不连续，产生反射和共模分量。所以这里看 min–max 波动，而不只看平均值。');
-				}
-				return parts.join(' ');
-			}
-
-			function locationText(p) {
-                const r=p.spacing.narrow;
-                if(!r)return '无有效平行段';
-                const at=r.first<=r.last?r.start:r.end;
-                return '最窄处 · 图层 ID '+r.layer+' · X '+fmt(at.x)+' / Y '+fmt(at.y)+' mil';
-            }
-
-            function renderDetail() {
-				const p = state.selected;
-				if (!p) {
-					$('detail').innerHTML = `<div class="detail-empty">选择左侧任意差分对<br />查看阻抗、长度差与间距详情</div>`;
-					return;
-				}
-				const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
-				const why = whyFor(p, impErr);
-				const issues = p.issues.length
-					? p.issues.map((i) => `<div class="issue ${i.level}">${i.level === 'error' ? '✕' : i.level === 'warning' ? '!' : '✓'} ${escapeHtml(i.text)}</div>`).join('')
-					: `<div class="issue pass">✓ 长度差、阻抗与间距均在阈值内。</div>`;
-				let rec;
-				if (p.z==null||!p.rec) {
-                    rec='<div class="rec">暂停推荐，请核对连通性、叠层与工艺范围。</div>';
-                } else if (p.rec && (p.status !== 'pass' || Math.abs(p.rec.w - p.width) > 0.4)) {
-					rec = `<div class="rec">建议：W <b>${p.rec.w.toFixed(1)}</b> / S <b>${p.rec.s.toFixed(1)}</b> mil（约 ${p.rec.z.toFixed(1)} Ω）</div>`;
-				} else if (p.z != null && Math.abs(impErr) > 10) {
-					rec = `<div class="rec">网格内未找到接近 <b>${p.target} Ω</b> 的候选，需与板厂确认。</div>`;
-				} else {
-					rec = `<div class="rec">当前 W <b>${fmt(p.width)}</b> / S <b>${fmt(p.spacing.typ)}</b> mil 已接近目标。</div>`;
-				}
-
-				$('detail').innerHTML = `
-					<div class="detail-top">
-						<div><h2>${escapeHtml(p.name)}</h2><div class="nets">+ ${escapeHtml(p.pos)}<br/>− ${escapeHtml(p.neg)}</div></div>
-						${statusBadge(p.status)}
-					</div>
-					<div class="gauge-wrap">
-						<div class="gauge">
-							${gaugeSvg(p)}
-							<div class="value"><b>${p.z == null ? '—' : Math.round(p.z)}</b><span>估算差分阻抗 Ω</span></div>
-						</div>
-					</div>
-					<div class="target-row"><span>目标 <b>${p.target} Ω</b></span><span>偏差 <b class="${impErr == null ? '' : Math.abs(impErr) > 10 ? 'warnc' : 'good'}">${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'}</b></span></div>
-					<div class="metrics">
-						<div class="metric"><span>长度差 / 阈值</span><b>${p.delta == null ? '—' : fmt(p.delta)} / ${fmt(p.tol)} mil</b><small class="metric-note">P/N 过孔 ${p.viaCountPos}/${p.viaCountNeg} 个 · 按 ${fmt(state.boardThicknessMil)} mil 通孔估算</small></div>
-						<div class="metric"><span>平行覆盖率（较低侧）</span><b>${(p.spacing.coverage*100).toFixed(1)}%</b><small class="metric-note">P / N 覆盖 ${fmt(p.spacing.coveredP)} / ${fmt(p.spacing.coveredN)} mil</small></div>
-                        <div class="metric"><span>分离组 P / N · 飞线</span><b>${p.topology.pos.components} / ${p.topology.neg.components} · ${p.topology.missing.includes('飞线')?'未知':p.topology.pos.ratlines+p.topology.neg.ratlines}</b><small class="metric-note">几何筛查，请结合 DRC</small></div>
-                        <div class="metric"><span>线宽（长度加权）</span><b>${fmt(p.width)} mil</b></div>
-						<div class="metric"><span>间距 min–max</span><b>${p.spacing.min == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max)}</b></div>
-						<div class="metric"><span>接口 / 匹配规则</span><b style="font-size:11.5px">${escapeHtml(p.interface)} · ${escapeHtml(p.rule)}</b></div>
-					</div>
-					<div class="std-note">${escapeHtml(locationText(p))} · 加权间距 ${fmt(p.spacing.typ)} mil</div>
-                    <div class="std-note">标准：${escapeHtml(p.standard || '按通用差分规则')}</div>
-					<div class="accuracy-note">模型提示：${p.uncertainty==null?"内层待实测":"±"+p.uncertainty+"%"}，未含过孔/连接器/蚀刻/阻焊、未做实测。</div>
-					<div class="issues">${issues}</div>
-					${rec}
-					<div class="detail-actions">
-						<button class="btn small" data-highlight="pos">定位正网络</button>
-						<button class="btn small" data-highlight="neg">定位负网络</button>
-					</div>`;
-				$('detail')
+$('detail')
 					.querySelectorAll('[data-highlight]')
 					.forEach((btn) =>
 						btn.addEventListener('click', async () => {
 							const net = btn.dataset.highlight === 'pos' ? p.pos : p.neg;
+                            if(state.demo){ setStatus('演示数据 · '+net);return; }
 							try {
 								if (eda.pcb_Net.unhighlightNet) {
 									for (const old of state.highlighted) await eda.pcb_Net.unhighlightNet(old).catch(() => {});
 								}
 								await eda.pcb_Net.highlightNet(net);
 								state.highlighted = [net];
-								toast('已在画布中高亮 ' + net);
+								setStatus('已定位 '+net);
 							} catch (err) {
 								toast('高亮失败：' + err.message);
 							}
@@ -2219,11 +1684,11 @@
 					state.segments = buildSegments(state.lines);
 					state.viaByNet = groupViasByNet(data.vias);
 					state.pairs = detectPairs();
-					state.selected = state.pairs.find((p) => p.status !== 'pass') || state.pairs[0] || null;
+					state.selected=null;
 					state.scannedAt = new Date();
 					renderAll();
-					setStatus((state.demo?"演示数据 · ":state.ruleWarning?"规则未确认，使用筛查值 · ":"")+`已扫描 ${state.nets.length} 个网络 · ${state.pairs.length} 对`);
-					if (!state.pairs.length) toast('未发现差分对：请检查网络命名或先布线');
+					setStatus((state.demo?"演示数据 · ":"")+`已扫描 ${state.nets.length} 个网络 · ${state.pairs.length} 对`);
+
 				} catch (err) {
 					console.error(err);
 					// 扫描失败时清空旧结果，避免用户对过期差分对继续执行写入。
@@ -2246,7 +1711,7 @@
 				state.pairs = detectPairs();
 				state.selected = state.pairs.find((p) => p.pos + '\u0000' + p.neg === selectedKey) || state.pairs[0] || null;
 				renderAll();
-				setStatus(`参数已更新 · ${state.pairs.length} 对`);
+				setStatus((state.demo?'演示数据 · ':'')+`参数已更新 · ${state.pairs.length} 对`);
 			}
 
 			function readParams() {
@@ -2383,7 +1848,6 @@
 			    }
 			}
 
-
 			// 只读 AI 接口：把当前检查结果、风险与建议整理成稳定 JSON，供外部 AI / MCP 读取。
 			function round(value, digits) {
 				if (value == null || !Number.isFinite(Number(value))) return null;
@@ -2467,7 +1931,7 @@
 							source: p.paramsSource || '',
 						},
 						status: p.status,
-						statusLabel: ({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status] || p.status,
+						nextAction:p.action, statusLabel: ({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status] || p.status,
 						issues: (p.issues || []).map((i) => ({ level: i.level, text: i.text })),
 						recommendation: p.rec ? { widthMil: p.rec.w, gapMil: p.rec.s, estimatedOhm: round(p.rec.z, 2) } : null,
 						inverseWidth: p.solve ? { fixedGapMil: p.solveGap, widthMil: round(p.solve.w, 2), estimatedOhm: round(p.solve.z, 2), clamped: !!p.solve.clamped } : null,
@@ -2478,7 +1942,7 @@
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '阻抗匹配助手', version: '1.7.1', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.7.2', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
@@ -2529,33 +1993,21 @@
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.7.1', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.7.2', getSnapshot: () => aiSnapshot() };
 
-			function reportText() {
-				const lines = [
-					'差分对合规报告',
-					'生成时间：' + new Date().toLocaleString('zh-CN'),
-					`叠层：h=${fmtMm(state.hMm)}mm, εr=${state.er}, t=${fmtMm(state.tMm)}mm；等长阈值=${fmt(state.tol)}mil；间距突变阈值=${fmt(state.swingTol)}mil`,
-					'判定：高风险=建议改后再投；建议复核=不是不合格，可复核后接受；通过=当前参数未触发硬伤。阈值只是筛查建议，不是接口标准；阻抗为 IPC-2141 近似，内层待实测，未含阻焊/过孔/蚀刻。',
-					'',
-				];
-				for (const p of state.pairs) {
-					const impErr = p.z == null ? null : ((p.z - p.target) / p.target) * 100;
-					lines.push(
-						`[${({ pass: '通过', warn: '建议复核', fail: '高风险' })[p.status]}] ${p.name}  ${p.pos} / ${p.neg}`,
-						`  类别 ${p.group || '通用'} · 接口 ${p.interface} · 目标 ${p.target}Ω · 估算 ${p.z == null ? '—' : p.z.toFixed(1)}Ω ${p.uncertainty==null?"内层待实测":"±"+p.uncertainty+"%"} (${impErr == null ? '—' : (impErr > 0 ? '+' : '') + impErr.toFixed(1) + '%'})`,
-						`  长度差 ${p.delta == null ? '—' : fmt(p.delta) + 'mil'} / 阈值 ${fmt(p.tol)}mil · 间距 ${p.spacing.typ == null ? '—' : fmt(p.spacing.min) + '–' + fmt(p.spacing.max) + 'mil'}`,
-					`  依据：${p.standard || '通用差分规则'}`,
-					);
-					lines.push('  平行覆盖率 '+(100*p.spacing.coverage).toFixed(2)+'% · '+locationText(p)+' · 分离组 P/N '+p.topology.pos.components+'/'+p.topology.neg.components);
-                    for (const issue of p.issues) lines.push(`  - ${issue.text}`);
-					if (p.options) lines.push(`  可选方案：${p.options.map((o) => `${o.label} W${o.w.toFixed(2)}/S${o.s.toFixed(2)}mil→${o.z.toFixed(1)}Ω`).join('；')}`);
-					if (p.sens?.length) lines.push(`  最敏感参数：${p.sens[0].label}（+10% 约 ${p.sens[0].pct.toFixed(1)}%）`);
-				}
-				return lines.join('\n');
-			}
-
-			function exportReport() {
+			function reportText(){
+                const lines=['阻抗匹配助手 · 调整摘要','差值 = 估算 − 目标。尺寸为试算值，投板前请核对板厂叠层。'];
+                for(const p of state.pairs){
+                    const a=p.action,r=a.after;
+                    lines.push('',p.name+'  '+p.pos+' / '+p.neg,
+                        '目标 '+p.target+' Ω · 估算 '+(p.z==null?'—':p.z.toFixed(1)+' Ω')+' · 差 '+difference(p),
+                        a.title+'  '+a.body,
+                        '长度差 '+num(p.delta)+' mil · 平行覆盖率 '+(p.spacing.coverage*100).toFixed(2)+'%');
+                    if(r)lines.push('线宽 '+num(r.w)+' mil · 间距 '+num(r.s)+' mil · 预计 '+r.z.toFixed(1)+' Ω');
+                }
+                return lines.join('\n');
+            }
+            function exportReport() {
 				const text = reportText();
 				const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
 				const url = URL.createObjectURL(blob);
@@ -2570,7 +2022,7 @@
 			}
 
 			function csvText() {
-				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题', '可选方案', '最敏感参数','平行覆盖率%','加权间距mil','最窄位置','P分离组','N分离组','飞线数']];
+				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题', '可选方案', '最敏感参数','平行覆盖率%','加权间距mil','最窄位置','P分离组','N分离组','飞线数','差值Ω','下一步','调整说明','建议线宽mil','建议间距mil','调整后Ω']];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? '' : (((p.z - p.target) / p.target) * 100).toFixed(2);
 					rows.push([
@@ -2594,6 +2046,8 @@
                         (100*p.spacing.coverage).toFixed(3),p.spacing.typ??'',locationText(p),
                         p.topology.pos.components,p.topology.neg.components,
                         p.topology.missing.includes('飞线')?'未获取':p.topology.pos.ratlines+p.topology.neg.ratlines,
+                        p.z==null?'':(p.z-p.target).toFixed(2),p.action.title,p.action.body,
+                        p.action.after?.w??'',p.action.after?.s??'',p.action.after?.z.toFixed(2)??'',
                     ]);
 				}
 				return '\ufeff' + rows.map((row) => row.map((v) => '"' + String(v??'').replace(/"/g, '""') + '"').join(',')).join('\r\n');
@@ -2609,7 +2063,7 @@
 				toast('CSV 已导出');
 			}
 
-			/* ---------- 参考平面 / 回流路径检查 ---------- */
+			/* ---------- 参考平面几何辅助函数 ---------- */
 
 			const GROUND_RE = /^(A?GND|DGND|PGND|EGND|SGND|GNDPWR|GNDA|GNDD|GND)$/i;
 			const HIGH_SPEED_RE = /(USB|TX|RX|DP|DM|PCIE|PCIE|ETH|ENET|MDI|HDMI|LVDS|MIPI|CSI|DSI|SATA|DDR|CLK|CAN|RS485|RS422)/i;
@@ -2778,7 +2232,7 @@
 					$('presetField').style.display = src === 'manual' ? '' : 'none';
 					if(src==='eda'){state.stackSrc='eda';scan();return;}
                     if (src === 'jlc') applyJlcStack();
-					updateStackNote();
+
 					try {
 						readParams();
 						recompute();
@@ -2791,7 +2245,7 @@
 					$('jlcField').style.display = '';
 					$('presetField').style.display = 'none';
 					applyJlcStack();
-					updateStackNote();
+
 					try {
 						readParams();
 						recompute();
@@ -2917,7 +2371,7 @@
 				state.tMm = 0.035;
 				state.stackSrc = 'manual';
 				populateJlcStacks();
-				updateStackNote();
+
 				state.hMil = state.hMm / 0.0254;
 				state.tMil = state.tMm / 0.0254;
 				state.er = 4.2;

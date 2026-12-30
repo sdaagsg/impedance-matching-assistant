@@ -17,6 +17,14 @@
     const short=pair(a,[seg(799,1599,12)]);
     check('1/800 overlap',short.z==null&&short.status!=='pass'&&short.spacing.coverage===1/800);
     check('5.4 skew',pair(a,[seg(0,805.4,12)]).status==='warn');
+    check('open trace first',open.action.title==='检查断点'&&!open.action.after);
+    check('suppressed on short span',short.action.title==='检查平行段'&&!short.action.after);
+    check('short circuit precedence',pair(a,[seg(0,760,4)]).action.kind==='stop');
+    check('no copper',pair(a,[]).action.title==='补齐走线');
+    const skew=pair(a,[seg(0,805.4,12)]);
+    check('short side and fractional amount',skew.action.title==='补长 P 线'&&skew.action.body.includes('0.4 mil'));
+    check('threshold equality',pair(a,[seg(0,805,12)]).action.kind==='keep');
+    check('uncertain default suppresses dimension',guide(pair(a,b),true).kind==='limited');
     const wide=pair([seg(0,816,0)],[seg(0,700,12),seg(700,700,12,28),seg(700,800,28)]);
     check('6 to 22',wide.spacing.max===22&&wide.status!=='pass');
     const same=[seg(700,700,12,20),seg(700,800,20)];
@@ -104,20 +112,57 @@
     set('h',.12);set('ruleWidth',6);$('ruleWidth').events.change();
     check('inverse option',state.pairs[0].options.some(o=>o.label==='按规则线宽'));
     check('updated recommendation',state.pairs[0].rec.s<=2*state.hMil);
+    $('showConfigured').checked=true;
+    const oldEventCount=events.length;
     for(const [i,c] of cases.entries()){
         current=c;await scan();
         const rows=state.pairs.map(p=>[p.name,p.status,p.z]);
         console.log(c.dir,JSON.stringify(rows));
         check(c.dir,state.pairs.length===[3,2,4][i]);
         const snap=aiSnapshot();
-        check('snapshot '+i,snap.plugin.version==='1.7.1' && snap.pairs.every(p=>p.connectivity));
+        check('snapshot '+i,snap.plugin.version==='1.7.2' && snap.pairs.every(p=>p.connectivity));
         check('text '+i,reportText().includes('平行覆盖率'));
+        check('one next step '+i,snap.pairs.every(p=>p.nextAction?.title));
+        check('compact table '+i,($('tableWrap').innerHTML.match(/<th>/g)||[]).length===5);
+        check('one primary action '+i,($('detail').innerHTML.match(/class="advice /g)||[]).length===1);
+        check('details collapsed '+i,$('detail').innerHTML.includes('<summary>检查明细')&&!$('detail').innerHTML.includes('details open'));
+        if(i===0){
+            check('stable USB',state.pairs.every(p=>p.action.kind==='keep'&&difference(p)==='+3.5 Ω'));
+            $('onlyBad').checked=true;renderAll();
+            check('empty filter clears selected pair',!state.selected&&!$('detail').innerHTML.includes('USB'));
+            $('onlyBad').checked=false;renderAll();
+        }
+        if(i===1){
+            check('actionable length',state.selected.name==='ETH_TX'&&state.selected.action.body.includes('20 mil'));
+            check('length summary',reportText().includes('20 mil')&&!reportText().includes('高风险'));
+            $('onlyBad').checked=true;renderAll();
+            check('action filter',visiblePairs().length===1&&visiblePairs()[0].name==='ETH_TX');
+            $('onlyBad').checked=false;renderAll();
+        }
+        if(i===2){
+            const pc=state.pairs.find(p=>p.name==='PCIE_TX'),can=state.pairs.find(p=>p.name==='CAN');
+            check('fixed gap widen',pc.action.after.w===7.15&&pc.action.after.s===6&&pc.action.title==='两线加宽');
+            check('fixed gap narrow',can.action.after.w<can.width&&can.action.title==='两线收窄');
+            check('rounded width recomputed',pc.action.after.z===estimateAt(pc,7.15,6));
+            check('rule and geometry preserved',pc.width===6&&pc.spacing.typ===6);
+            state.selected=pc;renderDetail();
+            set('tryW',6);set('tryS',6);$('tryW').events.input();
+            check('live preview',$('tryZ').textContent.includes('93.5 Ω')&&pc.action.after.w===7.15&&!writes&&!saved);
+            set('tryS',0);$('tryS').events.input();
+            check('invalid preview',$('tryZ').textContent==='超出模型范围');
+            const broken=state.pairs.find(p=>p.name==='RS485');
+            state.selected=broken;renderDetail();
+            check('no stale preview',!$('detail').innerHTML.includes('tryW')&&broken.action.title==='检查断点');
+            check('csv includes adjustment',csvText().includes('调整后Ω')&&csvText().includes('两线加宽'));
+        }
         if(i===0)check('USB all green',snap.summary.pass===3);
         if(i===1)check('ETH length',snap.summary.highRisk===1);
         if(i===2)check('RS485 break',snap.pairs.find(r=>r.name==='RS485').connectivity.neg.components===2);
     }
+    check('no per-pair popups',events.length===oldEventCount);
     check('CSV coverage',csvText().includes('平行覆盖率%')&&csvText().includes('RS485')&&!csvText().includes('"null"'));
     current=cases[0];rat=[{net:'USB_DP',start:{x:0,y:0}}];await scan();
+    check('ratline priority',state.selected.action.title==='连接飞线'&&!state.selected.action.after);
     check('native ratline',state.pairs.find(p=>p.name==='USB').status==='fail');
     rat=[];await scan();set('ruleGap',9);$('ruleGap').events.change();
     check('live rule',state.pairs[0].ruleGap===9);
