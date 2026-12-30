@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "diffpair-inspector-ai", "version": "1.7.3"}
+SERVER_INFO = {"name": "diffpair-inspector-ai", "version": "1.7.4"}
 
 TOOLS = [
     {

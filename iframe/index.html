@@ -702,12 +702,12 @@ table th:first-child{width:27%}
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.3</span></h1>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.4</span></h1>
 					</div>
 				</div>
 				<div class="top-right">
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
-					<button id="inverseBtn" class="btn">反推线宽</button>
+					<button id="inverseBtn" class="btn">宽距试算</button>
                     <button id="impBtn" class="btn">怎么调</button>
 					<button id="aiBtn" class="btn" disabled title="导出当前检查结果和建议 JSON">AI 快照</button>
 					<button id="rescanBtn" class="btn primary">重新扫描</button>
@@ -843,13 +843,13 @@ table th:first-child{width:27%}
                     <div class="imp-card"><b>长度差超出容差</b><p>短线最少补长量 = 长度差减去容差。例如相差 25 mil、容差 5 mil，至少补 20 mil。</p></div>
                     <div class="imp-card"><b>只看到一条建议</b><p>先处理这一项，再重新扫描。其他原因可展开「检查明细」查看。</p></div>
                 </div>
-                <div class="imp-note">差值 = 估算阻抗 − 目标阻抗。点顶部“反推线宽”固定间距求单线宽。试算不会修改 PCB。±10% 用于初筛，实际尺寸请结合板厂叠层确认。</div>
+                <div class="imp-note">差值 = 估算阻抗 − 目标阻抗。点顶部“宽距试算”反推线宽、间距或同时调整。试算不会修改 PCB。±10% 用于初筛，实际尺寸请结合板厂叠层确认。</div>
                 <div class="modal-actions"><button id="impOk" class="btn primary">知道了</button></div>
 			</div>
 		</div>
 
 		<style>
-#inverseDialog{margin:auto;width:min(480px,94vw);padding:23px;border:1px solid #dbe5ed;border-radius:16px;color:#172b41;box-shadow:0 20px 80px #10233733}
+#inverseDialog{margin:auto;width:min(520px,94vw);padding:18px 22px;max-height:94vh;overflow:auto;border:1px solid #dbe5ed;border-radius:16px;color:#172b41;box-shadow:0 20px 80px #10233733}
 #inverseDialog::backdrop{background:#142f4960}
 #inverseDialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 #inverseDialog h2{font-size:19px;margin:0}
@@ -859,20 +859,39 @@ table th:first-child{width:27%}
 #inverseDialog small,#invMeta{font-size:12px;line-height:1.7;color:#546c80}
 #invResult{display:block;background:#edf6ff;padding:15px;margin:4px 0 12px;border-radius:10px;font-size:13px;line-height:1.8}
 #invWidth{font-size:21px;color:#085cae;display:block}
+#invTabs{display:flex;background:#ecf1f6;padding:3px;border-radius:10px;margin-bottom:12px;gap:3px}
+#invTabs button{flex:1;background:none;border:none;padding:8px 0;border-radius:7px;color:#526378;cursor:pointer;font-size:13px}
+#invTabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0e304320;color:#075ca7;font-weight:650}
+#invChart{margin:8px 0 12px}
+#invChart svg{width:100%;display:block}
+#invSlide{width:calc(79% + 14px);accent-color:#066ac1;display:block;margin:4px auto;cursor:ew-resize}
+#invVisual{display:grid;grid-template-columns:1fr 124px;align-items:center;gap:10px}
+#invTracks svg{display:block;width:100%}
+@media(max-width:475px){#invVisual{grid-template-columns:1fr 94px}}
+#invLegend{font-size:12px;color:#0f508c;font-weight:600}
 #invContext{font-size:12px;color:#456786;margin-bottom:12px}
 </style>
 <dialog id="inverseDialog" aria-labelledby="invTitle">
-    <header><h2 id="invTitle">反推线宽</h2><button class="btn small" id="invClose">关闭</button></header>
+    <header><h2 id="invTitle">宽距试算</h2><button class="btn small" id="invClose">关闭</button></header>
     <div id="invContext"></div>
+    <div id="invTabs" role="group" aria-label="试算方式">
+        <button id="modeW" aria-pressed="true">反推线宽</button>
+        <button id="modeS" aria-pressed="false">反推间距</button>
+        <button id="modeBoth" aria-pressed="false">推荐组合</button>
+    </div>
     <div class="invFields">
         <label>走线层<select class="input" id="invLayer"></select></label>
         <label>目标差分阻抗 · Ω<input class="input" type="number" id="invTarget" min="0" step="any"></label>
-        <label>固定边到边间距 · mil<input class="input" type="number" id="invGap" min="0" step="any"></label>
-        <label>线宽步进 · mil<select class="input" id="invStep"><option>0.01</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
+        <label><span id="invFix">固定边间距 · mil</span><input class="input" type="number" id="invGap" min="0" step="any"></label>
+        <label>加工步进 · mil<select class="input" id="invStep"><option>0.01</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
     </div>
     <output id="invResult" aria-live="polite">
         <strong id="invWidth"></strong><div id="invDiff"></div><div id="invZ"></div><div id="invRange"></div>
     </output>
+    <div id="invChart" hidden>
+        <div id="invLegend"></div><div id="invVisual"><div><div id="invPlot"></div>
+        <input id="invSlide" type="range" aria-label="拖动试算尺寸"></div><div id="invTracks"></div></div>
+    </div>
     <div id="invMeta"></div>
     <small>假设参考面连续，双线等宽。仅试算，不改 PCB。</small>
 </dialog>
@@ -1982,7 +2001,7 @@ $('detail')
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '阻抗匹配助手', version: '1.7.3', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.7.4', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
@@ -2033,7 +2052,7 @@ $('detail')
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.7.3', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.7.4', getSnapshot: () => aiSnapshot() };
 
 			function reportText(){
                 const lines=['阻抗匹配助手 · 调整摘要','差值 = 估算 − 目标。尺寸为试算值，投板前请核对板厂叠层。'];
