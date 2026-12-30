@@ -2,6 +2,10 @@
 function needsAction(p){
     return p.status==='fail'||p.action.kind==='stop'||p.action.kind==='adjust';
 }
+function canTrySection(p){
+    return p.spacing.coverage<.8 && !p.short && !p.stackMissing && !p.mixed && !p.widthChange &&
+        p.posSegs.length>0 && p.negSegs.length>0 && p.width>0 && !!p.section;
+}
 function guide(p,ruleUncertain=false) {
     const g=p.spacing, t=p.topology;
     const side=(a,b)=>a&&b?'P、N':a?'P':'N';
@@ -19,7 +23,9 @@ function guide(p,ruleUncertain=false) {
     const length=()=>result('补长 '+(p.lenPos<p.lenNeg?'P':'N')+' 线',
         '相差 '+num(p.delta)+' mil，容差 '+num(p.tol)+' mil。短线至少补 '+num(Math.ceil((p.delta-p.tol)*100-1e-9)/100)+' mil。');
     if(p.delta>2*p.tol)return length();
-    if(g.coverage<.8)return verify('检查平行段','有效平行覆盖 '+Number((g.coverage*100).toFixed(3))+'%。先检查分开走线的区段。');
+    if(g.coverage<.8 && p.delta>p.tol)return length();
+    if(p.parallelZ!=null)return verify('仅看平行段','按典型间距 '+num(g.typ)+' mil 估算，不含非平行段及蛇形自耦。');
+    if(g.typ==null&&canTrySection(p))return verify('手填间距试算','未找到有效平行段，可展开下方试算或使用宽距试算。');
     if(p.stackMissing)return verify('补齐叠层','填写本层的介质厚度、介电常数和铜厚。');
     if(p.z==null)return verify('核对截面','无法估算。检查线宽、间距和介质厚度。');
     if(p.delta>p.tol)return length();

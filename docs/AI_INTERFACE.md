@@ -1,5 +1,9 @@
 # AI 只读接口（AI Snapshot + MCP）
 
+## v1.7.5 局部估算
+
+平行覆盖率低于 80% 时，若有有效截面，parallelOnlyOhm 给出局部估算值，estimatedOhm 和 deviationPct 为空。读取时请同时显示 parallelCoveragePct，不应将局部结果解释为整对通过。旧快照缺失该字段时按空值处理。
+
 ## 定位
 
 插件把“当前工程情况、每对差分的检查结果、风险原因、修改建议”导出为稳定 JSON，外部 AI 读取后可以解释、排序、生成建议或交给后续 Agent。

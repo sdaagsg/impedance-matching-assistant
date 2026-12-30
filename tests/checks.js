@@ -18,7 +18,7 @@
     check('1/800 overlap',short.z==null&&short.status!=='pass'&&short.spacing.coverage===1/800);
     check('5.4 skew',pair(a,[seg(0,805.4,12)]).status==='warn');
     check('open trace first',open.action.title==='检查断点'&&!open.action.after);
-    check('suppressed on short span',short.action.title==='检查平行段'&&!short.action.after);
+    check('suppressed on short span',short.action.title==='仅看平行段'&&short.parallelZ>0&&!short.action.after);
     check('short circuit precedence',pair(a,[seg(0,760,4)]).action.kind==='stop');
     check('no copper',pair(a,[]).action.title==='补齐走线');
     const skew=pair(a,[seg(0,805.4,12)]);
@@ -33,6 +33,15 @@
     check('segmentation invariance',p.spacing.typ===6&&p.z>93&&p.z===q.z);
     const t=pair(a,[seg(0,800,8,16)]);
     check('taper',t.spacing.min<=2.001&&t.spacing.max>=9.99&&t.status!=='pass');
+    // Equal length, opposite tuning bumps. Main runs have 7 mil edge gap.
+    const bump=(x,y,d)=>[seg(0,x,y),seg(x,x,y,y+d),seg(x,x+100,y+d),seg(x+100,x+100,y+d,y),seg(x+100,800,y)];
+    const straight=pair(a,[seg(0,800,13)]);
+    const tuned=pair(bump(200,0,-100),bump(500,13,100));
+    check('serpentine: 60% coverage, zero skew',tuned.delta===0&&tuned.spacing.coverage===.6);
+    check('parallel cross section only',tuned.parallelZ===straight.z&&straight.z>0&&tuned.z==null&&tuned.status!=='pass'&&!tuned.solve&&!tuned.action.after);
+    const apart=pair(a,[seg(0,800,120)]);
+    check('no invented spacing',apart.parallelZ==null&&apart.z==null&&canTrySection(apart));
+    check('contact blocks local estimate',pair(a,[seg(0,100,4)]).parallelZ==null);
     check('reverse direction',pair(a,[seg(800,0,12)]).spacing.coverage===1);
     check('far projected span',pair(a,[seg(0,650,12),seg(650,800,39)]).spacing.distantMil===150);
     check('no double count',TraceChecks.spacing(a,b.concat(b),6).coveredP===800);
@@ -101,7 +110,22 @@
         overwriteCurrentRuleConfiguration:async cfg=>{writes++;rule=cfg;return true}
     });
     window.eda=eda;toast=x=>events.push(x);confirmDialog=async()=>true;
-    bind();set('h',.2);await scan();
+    bind();
+    state.pairs=[tuned];state.selected=tuned;
+    renderDetail();
+    check('local detail and trial',$('detail').innerHTML.includes('覆盖 60%')&&$('detail').innerHTML.includes('tryW'));
+    check('local report',reportText().includes('仅平行段 '+tuned.parallelZ.toFixed(1)));
+    check('local CSV',csvText().includes('仅平行段估算Ω')&&csvText().trim().endsWith('"'+tuned.parallelZ.toFixed(2)+'"'));
+    const partialSnap=aiSnapshot().pairs[0];
+    check('local snapshot',partialSnap.estimatedOhm==null&&partialSnap.parallelOnlyOhm>0);
+    set('invStep',.1);$('inverseBtn').events.click();
+    check('preserve measured 7 mil not default 6',$('invContext').textContent.includes('局部平行段')&&Number($('invGap').value)===7);
+    state.selected=apart;renderDetail();
+    check('manual gap offered',$('detail').innerHTML.includes('手填间距'));
+    $('tryW').value='6';$('tryS').value='7';$('tryS').events.input();
+    check('manual trial independent',$('tryZ').textContent.includes(straight.z.toFixed(1))&&apart.z==null);
+    state.pairs=[];state.selected=null;
+    set('h',.2);await scan();
     const pin={getState_Net:()=>'NET',getState_X:()=>2,getState_Y:()=>4,getState_Layer:()=>1,getState_Pad:()=>['RECT',10,6,0]};
     const via={...pin,getState_ViaType:()=>0,getState_Diameter:()=>12};
     const proof=await BoardEvidence.read({...eda,pcb_PrimitiveComponent:{getAll:async()=>[{getAllPins:async()=>[pin]}]}},[via]);
@@ -171,7 +195,7 @@
         console.log(c.dir,JSON.stringify(rows));
         check(c.dir,state.pairs.length===[3,2,4][i]);
         const snap=aiSnapshot();
-        check('snapshot '+i,snap.plugin.version==='1.7.4' && snap.pairs.every(p=>p.connectivity));
+        check('snapshot '+i,snap.plugin.version==='1.7.5' && snap.pairs.every(p=>p.connectivity));
         check('text '+i,reportText().includes('平行覆盖率'));
         check('one next step '+i,snap.pairs.every(p=>p.nextAction?.title));
         check('compact table '+i,($('tableWrap').innerHTML.match(/<th>/g)||[]).length===5);

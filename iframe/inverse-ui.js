@@ -109,7 +109,7 @@ const InverseUI=(()=>{
         const span=mode===2&&$('invGap').value!==''?s:Infinity;
         if(![target,step].every(x=>Number.isFinite(x)&&x>0)||step<.01||!(mode===2?span>0:s>0))
             return set('invDiff','请填写正数目标阻抗和尺寸。');
-        const p=state.selected,compare=!missingStack(layer,lp)&&p&&p.layer===layer&&p.width>0&&!p.widthChange&&!p.mixed&&p.z!=null;
+        const p=state.selected,compare=!missingStack(layer,lp)&&p&&p.layer===layer&&p.width>0&&!p.widthChange&&!p.mixed&&(p.z!=null||p.parallelZ!=null);
         const start=compare?{w:p.width,s:p.spacing.typ}:{w:state.ruleWidth,s:state.ruleGap};
         let r;
         if(mode===2){
@@ -157,9 +157,9 @@ const InverseUI=(()=>{
         const selected=layers.some(([id])=>id===p?.layer);
         $('invLayer').value=String(selected?p.layer:layers[0]?.[0]);
         $('invTarget').value=p?.target||90;
-        const measured=selected&&!missingStack(p.layer,layerParams(p.layer))&&p.spacing?.typ>0&&!p.mixed&&p.spacing.coverage>=.8&&!p.widthChange&&p.width>0;
+        const measured=selected&&!missingStack(p.layer,layerParams(p.layer))&&p.spacing?.typ>0&&!p.mixed&&(p.z!=null||p.parallelZ!=null)&&!p.widthChange&&p.width>0;
         base=measured?{s:+p.spacing.typ.toFixed(6),w:+p.width.toFixed(6)}:{s:state.ruleGap,w:state.ruleWidth};
-        set('invContext',(p?p.name+' · ':'')+(measured?'原始':'独立试算 · 规则')+'宽 / 距 '+num(base.w)+' / '+num(base.s)+' mil · '+(state.stackSrc==='jlc'?state.jlcName:state.stackSrc==='eda'?'EDA 叠层':$('preset').value==='2'?'双面板示例':'手填截面'));
+        set('invContext',(p?p.name+' · ':'')+(measured?(p.parallelZ!=null?'局部平行段':'原始'):'独立试算 · 规则')+'宽 / 距 '+num(base.w)+' / '+num(base.s)+' mil · '+(state.stackSrc==='jlc'?state.jlcName:state.stackSrc==='eda'?'EDA 叠层':$('preset').value==='2'?'双面板示例':'手填截面'));
         switchMode(0);
         $('inverseDialog').showModal();
     }

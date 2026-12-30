@@ -702,7 +702,7 @@ table th:first-child{width:27%}
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.4</span></h1>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.5</span></h1>
 					</div>
 				</div>
 				<div class="top-right">
@@ -1235,7 +1235,7 @@ table th:first-child{width:27%}
                 if(pair.model==='stripline') warn('内层假设上下均为连续参考面，请按实际叠层复核');
                 if(pair.mixed) warn('跨层走线，表中仅为主层局部估算，需逐层复核');
                 if(pair.widthChange) warn('线宽沿途变化，请检查颈缩与局部阻抗');
-                if(g.coverage!=null && g.coverage<.8) warn('有效平行覆盖 '+(100*g.coverage).toFixed(1)+'%，低于筛查线 80%，请检查分离区段');
+                if(g.coverage!=null && g.coverage<.8) warn('有效平行覆盖 '+(100*g.coverage).toFixed(1)+'%，不对整对判定阻抗');
                 if(g.distantMil>1e-6) warn('存在超过 '+fmt(g.cap)+' mil 的远距投影，未作为耦合段计入');
                 if(!pair.section?.grid && g.typ>0 && !inRange(pair.width,g.typ,pair.h1Mil,pair.model,pair.h2Mil)) warn('宽高比或距高比超出建议范围，结果仅供趋势参考');
 				if (!pair.posSegs.length || !pair.negSegs.length) {
@@ -1263,7 +1263,9 @@ table th:first-child{width:27%}
 						issues.push({ level: 'warning', text: '未找到并行耦合段：确认是否布通。' });
 					}
 				}
-				if (pair.z == null) {
+				// A local reading must not trigger pair-wide impedance grades.
+                if (pair.parallelZ!=null) return issues;
+                if (pair.z == null) {
                     warn('缺少有效平行段、叠层或公式超界，暂停阻抗判定。');
 				} else {
 					const errPct = ((pair.z - pair.target) / pair.target) * 100;
@@ -1317,10 +1319,14 @@ table th:first-child{width:27%}
                 const local=all.filter(a=>a.layer===layer);
                 const layerGap=mixed?measureSpacing(posSegs.filter(a=>a.layer===layer),negSegs.filter(a=>a.layer===layer),state.ruleGap):spacing;
                 const short=TraceChecks.overlap(posSegs,negSegs);
-                const z=short||stackMissing||!(layerGap.typ>0)||spacing.coverage<.8||spacing.min<=0?null:
+                // Keep partial geometry out of pair-level grading and automatic recommendations.
+                const partial=spacing.coverage<.8;
+                const crossZ=short||stackMissing||!(layerGap.typ>0)||spacing.min<=0?null:
                     (section?.z(TraceChecks.width(local),layerGap.typ)??null);
-				const pair = {
+				const z=partial?null:crossZ;
+                const pair = {
                     short, topology, mixed, widthChange, stackMissing, section,
+                    parallelZ:partial?crossZ:null,
 					name,
 					pos,
 					neg,
@@ -1614,8 +1620,8 @@ table th:first-child{width:27%}
         const a=p.action;
         return '<tr data-index="'+i+'" class="'+(p===state.selected?'selected':'')+'">'+
             '<td><button class="pair-name" title="'+escapeHtml(p.name)+'">'+escapeHtml(p.name)+'</button></td>'+
-            '<td>'+p.target+'</td><td>'+(p.z==null?'—':p.z.toFixed(1))+'</td>'+
-            '<td>'+difference(p)+'</td><td class="next '+a.kind+'">'+escapeHtml(a.title)+'</td></tr>';
+            '<td>'+p.target+'</td><td>'+(p.parallelZ!=null?p.parallelZ.toFixed(1)+' 局部':p.z==null?'—':p.z.toFixed(1))+'</td>'+
+            '<td>'+(p.parallelZ!=null?signed(p.parallelZ-p.target)+' Ω':difference(p))+'</td><td class="next '+a.kind+'">'+escapeHtml(a.title)+'</td></tr>';
     }).join('');
     $('tableWrap').innerHTML='<table><thead><tr><th>差分对</th><th>目标 Ω</th><th>估算 Ω</th><th>差值</th><th>下一步</th></tr></thead><tbody>'+rows+'</tbody></table>';
     $('tableWrap').querySelectorAll('tbody tr[data-index]').forEach(tr=>tr.addEventListener('click',()=>{
@@ -1638,15 +1644,15 @@ function renderDetail(){
     detail.scrollTop=0;
     if(!p){detail.innerHTML='<div class="detail-empty">选择差分对查看建议</div>';return;}
     const esc=escapeHtml,a=p.action,r=a.after;
-    const diff=p.z==null?'暂缺估值':difference(p)+'  ('+signed(100*(p.z-p.target)/p.target,2)+'%)';
+    const diff=p.parallelZ!=null?'局部差 '+signed(p.parallelZ-p.target)+' Ω':p.z==null?'暂缺估值':difference(p)+'  ('+signed(100*(p.z-p.target)/p.target,2)+'%)';
     const measure=(name,val)=>'<div class="reading"><span>'+name+'</span><b>'+esc(val)+'</b></div>';
     const arrow=(v,x)=>num(v)+(x==null||num(v)===num(x)?'':' → '+num(x))+' mil';
     const issues=[...new Set(p.issues.map(i=>i.text))];
-    const sub=p.mixed?'主层局部估算':(p.section?.label||p.modelLabel);
-    const tryout=!!r||a.kind==='keep'||a.allowTrial===true;
+    const sub=p.parallelZ!=null?(p.mixed?'主层':'')+'平行段 · 覆盖 '+Number((100*p.spacing.coverage).toFixed(3))+'%':p.mixed?'主层局部估算':(p.section?.label||p.modelLabel);
+    const tryout=canTrySection(p)||!!r||a.kind==='keep'||a.allowTrial===true;
     detail.innerHTML=
         '<div class="detail-top"><h2>'+esc(p.name)+'</h2><span>'+esc(p.interface)+'</span></div>'+
-        '<div class="ohm"><small>'+esc(sub)+' · 目标 '+p.target+' Ω</small><strong>'+(p.z==null?'—':p.z.toFixed(1))+' <small>Ω</small></strong><span>'+diff+'</span></div>'+
+        '<div class="ohm"><small>'+esc(sub)+' · 目标 '+p.target+' Ω</small><strong>'+(p.parallelZ!=null?p.parallelZ.toFixed(1):p.z==null?'—':p.z.toFixed(1))+' <small>Ω</small></strong><span>'+diff+'</span></div>'+
         '<div class="advice '+a.kind+'"><b>'+esc(a.title)+'</b><div>'+esc(a.body)+'</div>'+
         (r?'<div class="after">调整后约 '+r.z.toFixed(1)+' Ω</div>':'')+
         (r&&p.model==='stripline'?'<small>内层建议需按板厂叠层复算。</small>':'')+'</div>'+
@@ -1654,7 +1660,7 @@ function renderDetail(){
         measure('间距',p.spacing.typ==null?'—':arrow(p.spacing.typ,r?.s))+
         measure('长度差',p.delta==null?'—':num(p.delta)+' mil')+'</div>'+
         '<div class="detail-actions"><button class="btn small" data-highlight="pos" title="'+esc(p.pos)+'">定位 P 线</button><button class="btn small" data-highlight="neg" title="'+esc(p.neg)+'">定位 N 线</button></div>'+
-        (tryout?'<details><summary>试算线宽和间距</summary><div class="row2"><label>线宽 mil<input class="input" id="tryW" type="number" step="0.01" value="'+num(r?.w??p.width)+'"></label><label>间距 mil<input class="input" id="tryS" type="number" step="0.01" value="'+num(r?.s??p.spacing.typ)+'"></label></div><output id="tryZ" aria-live="polite"></output><small>仅试算，不改 PCB</small></details>':'')+
+        (tryout?'<details><summary>试算线宽和间距</summary><div class="row2"><label>线宽 mil<input class="input" id="tryW" type="number" step="0.01" value="'+num(r?.w??p.width)+'"></label><label>间距 mil<input class="input" id="tryS" type="number" step="0.01" placeholder="手填间距" value="'+(p.spacing.typ==null?'':num(r?.s??p.spacing.typ))+'"></label></div><output id="tryZ" aria-live="polite"></output><small>仅试算，不改 PCB</small></details>':'')+
         '<details><summary>检查明细</summary><div class="facts">'+esc(p.pos)+' / '+esc(p.neg)+' · '+(p.existing?'已建对':'待建对')+
         '<br>'+esc(p.paramsSource)+' · '+esc(p.layerName)+' · '+esc(p.modelLabel)+
         '<br>平行覆盖率 '+Number((p.spacing.coverage*100).toFixed(3))+'% · 间距 '+spacingLabel(p)+
@@ -1665,6 +1671,7 @@ function renderDetail(){
         (issues.length?'<ul>'+issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</details>';
     if(tryout){
         const update=()=>{
+            if(!$('tryS').value){$('tryZ').textContent='输入间距，仅作独立截面试算';return;}
             const z=estimateAt(p,Number($('tryW').value),Number($('tryS').value));
             $('tryZ').textContent=z==null?'超出模型范围':z.toFixed(1)+' Ω · 差 '+signed(z-p.target)+' Ω';
         };
@@ -1965,6 +1972,7 @@ $('detail')
                         estimateMethod: p.section?.label || null,
 						targetOhm: p.target,
 						estimatedOhm: round(p.z, 2),
+                        parallelOnlyOhm:round(p.parallelZ,2),
 						deviationPct: round(impErr, 2),
 						uncertaintyPct: p.uncertainty,
 						lengthSkewMil: round(p.delta, 2),
@@ -2001,7 +2009,7 @@ $('detail')
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '阻抗匹配助手', version: '1.7.4', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.7.5', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
@@ -2052,14 +2060,14 @@ $('detail')
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.7.4', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.7.5', getSnapshot: () => aiSnapshot() };
 
 			function reportText(){
                 const lines=['阻抗匹配助手 · 调整摘要','差值 = 估算 − 目标。尺寸为试算值，投板前请核对板厂叠层。'];
                 for(const p of state.pairs){
                     const a=p.action,r=a.after;
                     lines.push('',p.name+'  '+p.pos+' / '+p.neg,
-                        '目标 '+p.target+' Ω · 估算 '+(p.z==null?'—':p.z.toFixed(1)+' Ω')+' · 差 '+difference(p),
+                        '目标 '+p.target+' Ω · 估算 '+(p.parallelZ!=null?'仅平行段 '+p.parallelZ.toFixed(1)+' Ω':p.z==null?'—':p.z.toFixed(1)+' Ω')+' · 差 '+(p.parallelZ!=null?signed(p.parallelZ-p.target)+' Ω':difference(p)),
                         a.title+'  '+a.body,
                         '长度差 '+num(p.delta)+' mil · 平行覆盖率 '+(p.spacing.coverage*100).toFixed(2)+'%');
                     if(r)lines.push('线宽 '+num(r.w)+' mil · 间距 '+num(r.s)+' mil · 预计 '+r.z.toFixed(1)+' Ω');
@@ -2081,7 +2089,7 @@ $('detail')
 			}
 
 			function csvText() {
-				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题', '可选方案', '最敏感参数','平行覆盖率%','加权间距mil','最窄位置','P分离组','N分离组','飞线数','差值Ω','下一步','调整说明','建议线宽mil','建议间距mil','调整后Ω']];
+				const rows = [['差分对', '正网络', '负网络', '接口', '类别', '标准依据', '目标阻抗', '估算阻抗', '模型不确定度%', '偏差%', '长度差mil', '间距min', '间距max', '状态', '问题', '可选方案', '最敏感参数','平行覆盖率%','加权间距mil','最窄位置','P分离组','N分离组','飞线数','差值Ω','下一步','调整说明','建议线宽mil','建议间距mil','调整后Ω','仅平行段估算Ω']];
 				for (const p of state.pairs) {
 					const impErr = p.z == null ? '' : (((p.z - p.target) / p.target) * 100).toFixed(2);
 					rows.push([
@@ -2106,7 +2114,7 @@ $('detail')
                         p.topology.pos.components,p.topology.neg.components,
                         p.topology.missing.includes('飞线')?'未获取':p.topology.pos.ratlines+p.topology.neg.ratlines,
                         p.z==null?'':(p.z-p.target).toFixed(2),p.action.title,p.action.body,
-                        p.action.after?.w??'',p.action.after?.s??'',p.action.after?.z.toFixed(2)??'',
+                        p.action.after?.w??'',p.action.after?.s??'',p.action.after?.z.toFixed(2)??'',p.parallelZ?.toFixed(2)??'',
                     ]);
 				}
 				return '\ufeff' + rows.map((row) => row.map((v) => '"' + String(v??'').replace(/"/g, '""') + '"').join(',')).join('\r\n');

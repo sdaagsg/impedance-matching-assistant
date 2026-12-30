@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "diffpair-inspector-ai", "version": "1.7.4"}
+SERVER_INFO = {"name": "diffpair-inspector-ai", "version": "1.7.5"}
 
 TOOLS = [
     {
@@ -89,6 +89,7 @@ def _pair_summary(pair: dict[str, Any]) -> dict[str, Any]:
         "interface": pair.get("interface"),
         "targetOhm": pair.get("targetOhm"),
         "estimatedOhm": pair.get("estimatedOhm"),
+        "parallelOnlyOhm": pair.get("parallelOnlyOhm"),
         "deviationPct": pair.get("deviationPct"),
         "lengthSkewMil": pair.get("lengthSkewMil"),
         "spacingMinMil": pair.get("spacingMinMil"),
