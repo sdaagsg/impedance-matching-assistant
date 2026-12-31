@@ -1,0 +1,112 @@
+{
+ "source": "OSH Park four-layer and six-layer impedance tables; design predictions, not TDR measurements",
+ "samples": [
+  {
+   "board": 4,
+   "layer": 1,
+   "target": 90,
+   "wMil": 9,
+   "gapMil": 5,
+   "predZ": 91.5,
+   "hMil": 7.87,
+   "er": 3.61,
+   "tMil": 1.8
+  },
+  {
+   "board": 4,
+   "layer": 1,
+   "target": 100,
+   "wMil": 6.9,
+   "gapMil": 5.1,
+   "predZ": 100.3,
+   "hMil": 7.87,
+   "er": 3.61,
+   "tMil": 1.8
+  },
+  {
+   "board": 6,
+   "layer": 1,
+   "target": 85,
+   "wMil": 7.8,
+   "gapMil": 5.2,
+   "predZ": 84.5,
+   "hMil": 4.36,
+   "er": 3.23,
+   "tMil": 1.8
+  },
+  {
+   "board": 6,
+   "layer": 1,
+   "target": 90,
+   "wMil": 6.8,
+   "gapMil": 5.2,
+   "predZ": 89.6,
+   "hMil": 4.36,
+   "er": 3.23,
+   "tMil": 1.8
+  },
+  {
+   "board": 6,
+   "layer": 1,
+   "target": 100,
+   "wMil": 5.7,
+   "gapMil": 6.3,
+   "predZ": 100.1,
+   "hMil": 4.36,
+   "er": 3.23,
+   "tMil": 1.8
+  },
+  {
+   "board": 6,
+   "layer": 2,
+   "target": 90,
+   "wMil": 4.9,
+   "gapMil": 7.1,
+   "predZ": 89.8,
+   "hMil": 4.36,
+   "er": 3.23,
+   "h2Mil": 4,
+   "er2": 3.66,
+   "tMil": 0.6
+  },
+  {
+   "board": 6,
+   "layer": 2,
+   "target": 100,
+   "wMil": 4.1,
+   "gapMil": 7.9,
+   "predZ": 99.3,
+   "hMil": 4.36,
+   "er": 3.23,
+   "h2Mil": 4,
+   "er2": 3.66,
+   "tMil": 0.6
+  },
+  {
+   "board": 6,
+   "layer": 3,
+   "target": 90,
+   "wMil": 5.9,
+   "gapMil": 6.1,
+   "predZ": 89.9,
+   "hMil": 4,
+   "er": 3.66,
+   "h2Mil": 36.92,
+   "er2": 3.71023,
+   "tMil": 0.6
+  },
+  {
+   "board": 6,
+   "layer": 3,
+   "target": 100,
+   "wMil": 5,
+   "gapMil": 7,
+   "predZ": 99.1,
+   "hMil": 4,
+   "er": 3.66,
+   "h2Mil": 36.92,
+   "er2": 3.71023,
+   "tMil": 0.6
+  }
+ ]
+}

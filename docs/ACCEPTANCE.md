@@ -52,7 +52,7 @@
 
 | 编号 | 交付物 | 状态 | 位置/说明 |
 | --- | --- | --- | --- |
-| D-01 | 可安装扩展 | 已构建 | `dist/impedance-matching-assistant_v1.7.6.eext` |
+| D-01 | 可安装扩展 | 已构建 | `dist/impedance-matching-assistant_v1.7.7.eext` |
 | D-02 | 源码 | 完成 | `extension.json`、`dist/index.js`、`iframe/index.html` |
 | D-03 | 中文 README | 完成 | `README.md` |
 | D-04 | 目标验收表 | 完成 | 本文件 |

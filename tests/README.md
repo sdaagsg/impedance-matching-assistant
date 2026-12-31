@@ -1,8 +1,8 @@
 # 可复现测试用例
 
-运行 node tests/sections.cjs 核对反推和数值网格。参见 [反推和精度复核](../docs/VALIDATION_1.7.3.md)。
+运行 node tests/sections.cjs 核对反推和数值网格；运行 node tests/osh_external.cjs 核对 OSH Park 外部样本。参见 [反推和精度复核](../docs/VALIDATION_1.7.3.md)。
 
-## v1.7.6 窗口可调与 v1.7.5 精简界面
+## v1.7.7 窗口可调与 v1.7.5 精简界面
 
 运行 python -B -m unittest discover -s tests -v，使用 Node.js 执行源码和打包后页面的同一组 133 个检查点。测试使用三套工程的网络和直线记录以及模拟接口。下表按手填 h=0.12 mm、εr=4.2、t=0.035 mm、长度容差 5 mil、规则间距 6 mil 复现。
 

@@ -20,6 +20,19 @@ const Section=(()=>{
         const mm=h*.0254,t=p.tMil*.0254;
         // Blend over a 0.1 mm transition band to avoid a jump at a hard cutoff.
         const blend=Math.min(1,Math.max(0,(mm-.25)/.10));
+        // Thin outer dielectric with relatively thick copper: empirical microstrip
+        // under-estimates coupling and ground proximity. Use the 2D solver for the
+        // default value in this regime (e.g. OSH Park 6-layer 4.36 mil / 1.8 mil).
+        const thinOuter2d=!inner && p.tMil>=1.5 && p.tMil/h>=.30 && mm>=.04 && mm<=.25+1e-9;
+        if(thinOuter2d){
+            const maxGap=30,limit=80;
+            return {grid:true,label:'外层 · 二维估算（薄介质/厚铜）',w:[3,limit],s:[3,maxGap],
+                z(w,s){
+                    if(![w,s].every(Number.isFinite)||w<3||w>limit||s<3||s>maxGap+1e-9)return null;
+                    return numerical([mm,e,Math.max(.0254,t),w,s]);
+                },
+                fine(w,s){return this.z(w,s);}};
+        }
         if(inner||mm>.25+1e-9&&t>=.0254-1e-9){
             if(mm>2||ref*.0254<.04||t>.08||e>10||t<(inner ? .009 : .0254)-1e-9||
                 (inner&&(p.h2Mil*.0254>2||p.er2>10)))return null;
@@ -38,13 +51,18 @@ const Section=(()=>{
                         return approx==null?null:approx*(1-blend)+z*blend;
                     }
                     return numerical(reverse?[p.h2Mil*.0254,p.er2,t,w,s,mm,e]:[mm,e,t,w,s,p.h2Mil*.0254,p.er2]);
-                }};
+                },
+                fine(w,s){return this.z(w,s);}};
         }
         if(mm>=.35||mm<.02||t<.005||t>.2||e>10)return null;
         return {grid:false,label:'外层 · 微带近似',w:[Math.max(1,.1*ref),Math.min(80,2*ref)],s:[.2*ref,2.5*ref],
             z(w,s){
                 if(![w,s].every(Number.isFinite)||!inRange(w,s,h,p.model))return null;
                 return zDiff(h,w,s,p.tMil,e,p.model);
+            },
+            fine(w,s){
+                if(![w,s].every(Number.isFinite)||mm<.04||t>.08||e>10)return null;
+                return numerical([mm,e,Math.max(.0254,t),w,s]);
             }};
     }
     // Search on the actual manufacturing lattice. Compare estimated impedance on
