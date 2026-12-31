@@ -105,6 +105,27 @@
 				gap: 10px;
 				flex-shrink: 0;
 			}
+			.win-tools {
+				display: flex;
+				align-items: center;
+				gap: 3px;
+				padding: 2px;
+				border: 1px solid var(--line);
+				border-radius: 9px;
+				background: #f8fafc;
+			}
+			.win-btn {
+				border: 0;
+				background: transparent;
+				color: #334155;
+				padding: 4px 8px;
+				border-radius: 6px;
+				font-size: 11px;
+				cursor: pointer;
+				white-space: nowrap;
+			}
+			.win-btn:hover { background: #e2e8f0; }
+			.win-btn:active { background: #cbd5e1; }
 			.status {
 				display: flex;
 				align-items: center;
@@ -702,10 +723,15 @@ table th:first-child{width:27%}
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.5</span></h1>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.6</span></h1>
 					</div>
 				</div>
 				<div class="top-right">
+					<div class="win-tools" title="调整窗口大小；Ctrl+滚轮缩放页面，Ctrl+0 复位。参数和扫描结果会保留">
+						<button id="winMinus" class="win-btn" title="缩小窗口">窗口−</button>
+						<button id="winPlus" class="win-btn" title="放大窗口">窗口+</button>
+						<button id="winMax" class="win-btn" title="最大化 / 还原窗口">满屏</button>
+					</div>
 					<div class="status"><i id="statusDot" class="dot"></i><span id="statusText">等待扫描当前 PCB</span></div>
 					<button id="inverseBtn" class="btn">宽距试算</button>
                     <button id="impBtn" class="btn">怎么调</button>
@@ -2009,7 +2035,7 @@ $('detail')
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '阻抗匹配助手', version: '1.7.5', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.7.6', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
@@ -2060,7 +2086,7 @@ $('detail')
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.7.5', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.7.6', getSnapshot: () => aiSnapshot() };
 
 			function reportText(){
                 const lines=['阻抗匹配助手 · 调整摘要','差值 = 估算 − 目标。尺寸为试算值，投板前请核对板厂叠层。'];
@@ -2281,6 +2307,74 @@ $('detail')
             function bind() {
                 InverseUI.bind();
 				$('rescanBtn').addEventListener('click', scan);
+
+			/* 内联框架窗口大小：modifyIFrame 不重开页面，扫描结果和输入参数保留 */
+			const WIN_ID = 'diffpair-inspector';
+			function winBounds() {
+				const aw = Math.max(1100, Number(window.screen.availWidth) || 1440);
+				const ah = Math.max(720, Number(window.screen.availHeight) || 900);
+				return {
+					minW: 960, minH: 640,
+					maxW: Math.max(1100, Math.min(1900, aw - 100)),
+					maxH: Math.max(700, Math.min(1200, ah - 160)),
+				};
+			}
+			async function resizeWindow(w, h, remember = true) {
+				const b = winBounds();
+				w = Math.round(Math.max(b.minW, Math.min(b.maxW, w)));
+				h = Math.round(Math.max(b.minH, Math.min(b.maxH, h)));
+				if (!(window.eda && eda.sys_IFrame && typeof eda.sys_IFrame.modifyIFrame === 'function')) {
+					toast('当前 EDA 版本不支持窗口调整，请使用标题栏最大化按钮');
+					return;
+				}
+				try {
+					const ok = await eda.sys_IFrame.modifyIFrame(WIN_ID, {
+						width: w, height: h,
+						x: Math.max(0, Math.round((window.screen.availWidth - w) / 2)),
+						y: 40,
+					});
+					if (!ok) { toast('窗口调整失败，请使用标题栏最大化按钮'); return; }
+					if (remember) { try { localStorage.setItem('imaWin', JSON.stringify({ w, h })); } catch (e) {} }
+					$('winMax').textContent = w >= b.maxW - 40 && h >= b.maxH - 40 ? '还原' : '满屏';
+				} catch (err) {
+					toast('窗口调整失败：' + (err.message || err));
+				}
+			}
+			$('winMinus').addEventListener('click', () => resizeWindow(window.innerWidth - 120, window.innerHeight - 80));
+			$('winPlus').addEventListener('click', () => resizeWindow(window.innerWidth + 120, window.innerHeight + 80));
+			$('winMax').addEventListener('click', () => {
+				const b = winBounds();
+				if (window.innerWidth >= b.maxW - 40 && window.innerHeight >= b.maxH - 40) resizeWindow(1280, 820);
+				else resizeWindow(b.maxW, b.maxH);
+			});
+			// Ctrl+滚轮缩放整个页面（只影响本插件 iframe，不改变 EDA 画布）
+			let uiZoom = 1;
+			try { uiZoom = Math.max(0.8, Math.min(1.3, Number(localStorage.getItem('imaZoom')) || 1)); } catch (e) {}
+			function applyZoom(z) {
+				uiZoom = Math.max(0.8, Math.min(1.3, Math.round(z * 100) / 100));
+				if (document.documentElement && document.documentElement.style) document.documentElement.style.zoom = String(uiZoom);
+				try { localStorage.setItem('imaZoom', String(uiZoom)); } catch (e) {}
+			}
+			applyZoom(uiZoom);
+			if (window.addEventListener) {
+				window.addEventListener('wheel', (e) => {
+					if (!e.ctrlKey) return;
+					e.preventDefault();
+					applyZoom(uiZoom + (e.deltaY < 0 ? 0.05 : -0.05));
+				}, { passive: false });
+				window.addEventListener('keydown', (e) => {
+					if (e.ctrlKey && (e.key === '0' || e.code === 'Digit0')) { e.preventDefault(); applyZoom(1); }
+				});
+			}
+			// 首次加载恢复上次窗口大小；延迟执行，避免打断 EDA 打开动画。
+			setTimeout(() => {
+				try {
+					const saved = JSON.parse(localStorage.getItem('imaWin') || 'null');
+					if (saved && Number(saved.w) > 0 && Number(saved.h) > 0 && (saved.w !== window.innerWidth || saved.h !== window.innerHeight)) {
+						resizeWindow(Number(saved.w), Number(saved.h), false);
+					}
+				} catch (e) {}
+			}, 350);
 				$('applyBtn').addEventListener('click', applyPairs);
 				$('ruleBtn').addEventListener('click', applyRule);
 				$('copyBtn').addEventListener('click', exportReport);

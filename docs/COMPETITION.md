@@ -13,12 +13,12 @@
 | 实质接入工程，禁止预设结果模拟 | 是。读取当前 PCB 网络/走线/差分对；写入调用 `createDifferentialPair` + `save`；无“演示模式”冒充真实数据 | case1 写入后 `pcb/main.epcb2` 字段变化；`docs/images/write-result.png` |
 | 不得单纯复刻现有功能 | 是。官方已有“自动生成差分对”和“差分对雷达”；本项目主卖点是接口目标阻抗、叠层阻抗估算、长度差、间距突变、建议与可视化 | `README.md` 对比表；`docs/APPLICATION.md` |
 | 开源到 GitHub 公开仓库 | **已完成**：`https://github.com/sdaagsg/impedance-matching-assistant`，保留分阶段提交与 Release | `docs/DEVELOPMENT_LOG.md` |
-| 保留连续开发记录，不得一次性上传 | 计划按“骨架→识别→阻抗→UI→写入→文档”分阶段提交；本地可先 `git init` 并逐阶段 commit | 见开发记录 |
+| 保留连续开发记录，不得一次性上传 | 已按“骨架→识别→阻抗→UI→写入→文档”分阶段提交；本地可先 `git init` 并逐阶段 commit | 见开发记录 |
 | 中文 README | 完成 | `README.md` |
 | 目标验收表 | 完成 | `docs/ACCEPTANCE.md` |
 | ≥3 个可复现测试案例 + 测试工程 | 完成。3 套真实 `.eprj3`，均可在 4.1.128 打开 | `tests/cases/`、`tests/README.md` |
 | 项目介绍/功能/环境/步骤/注意事项 | 完成 | `README.md` |
-| 演示视频 | **待完成**：脚本已完成，按脚本录制 | `docs/DEMO_SCRIPT.md` |
+| 演示视频 | 本地离线演示已完成，待核对公开链接和话题 | `docs/DEMO_SCRIPT.md` |
 | 话题标签 `#嘉立创EDA AI生态热身赛` | README 已带；视频简介需带 | `README.md` 第十一节 |
 | 赛期内原创，非赛前成品 | 是。2026-12-12 从零开发；算法、UI、测试工程均为本次编写 | 开发记录时间线 |
 | 可复现、环境依赖少 | 是。扩展为纯静态 JS/HTML；构建仅需 Python 标准库 | `build.py` |
@@ -46,7 +46,7 @@
 ## 三、可复现性
 
 - 环境：Windows 10/11 + 嘉立创EDA专业版 4.1.128。
-- 安装：`高级 → 扩展管理器 → 导入 dist/impedance-matching-assistant_v1.6.1.eext`。
+- 安装：`高级 → 扩展管理器 → 导入 dist/impedance-matching-assistant_v1.7.5.eext`。
 - 用例：`tests/cases/` 下 3 套 `.eprj3`，步骤与预期见 `tests/README.md`。
 - 校验：3 份 `pcb/main.epcb2` 通过官方 `validate-source.js`，0 error / 0 warning。
 - 真实打开：3 套工程均已在 4.1.128 中打开并显示走线。
@@ -74,7 +74,7 @@
 
 ## 六、提交前检查清单
 
-- [x] `.eext` 可导入、菜单可打开
+- [ ] 在 4.1.128 复核 v1.7.5 导入和菜单
 - [x] 3 套 `.eprj3` 可在 4.1.128 打开
 - [x] 3 套用例结果稳定
 - [x] README 中文、含安装/使用/限制
@@ -82,5 +82,5 @@
 - [x] 申报文案
 - [x] 演示脚本
 - [x] GitHub 公开仓库 + 分阶段提交
-- [ ] 演示视频成片 + 视频简介话题标签（**提交前必须完成**）
+- [ ] 公开视频链接 + 视频简介话题标签（**提交前必须完成**）
 - [ ] 视频/README 中的仓库地址、团队信息替换为真实值

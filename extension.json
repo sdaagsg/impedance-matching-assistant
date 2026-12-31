@@ -3,7 +3,7 @@
   "uuid": "4d742a4e35a548b3a982bf31fb0fc724",
   "displayName": "阻抗匹配助手",
   "description": "显示 PCB 差分对的阻抗差值、优先调整建议和尺寸试算",
-  "version": "1.7.5",
+  "version": "1.7.6",
   "publisher": "Impedance Matching Assistant",
   "engines": {
     "eda": "^4.1.0"
