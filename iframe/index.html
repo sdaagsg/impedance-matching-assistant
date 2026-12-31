@@ -59,8 +59,6 @@
 				padding: 16px 18px 14px;
 				gap: 12px;
 			}
-			.fine-out { margin-top: 7px; color: #334155; font-size: 11.5px; line-height: 1.5; }
-			.fine-out small { display: block; color: var(--muted); margin-top: 2px; }
 			.topbar {
 				display: flex;
 				align-items: center;
@@ -725,7 +723,7 @@ table th:first-child{width:27%}
 				<div class="brand">
 					<div class="mark">DP</div>
 					<div>
-						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.7</span></h1>
+						<h1>阻抗匹配助手 <span style="font-weight: 500; color: #94a3b8; font-size: 11px">v1.7.8</span></h1>
 					</div>
 				</div>
 				<div class="top-right">
@@ -1687,8 +1685,7 @@ function renderDetail(){
         '<div>'+measure('线宽',p.width>0&&(p.posSegs.length||p.negSegs.length)?arrow(p.width,r?.w):'—')+
         measure('间距',p.spacing.typ==null?'—':arrow(p.spacing.typ,r?.s))+
         measure('长度差',p.delta==null?'—':num(p.delta)+' mil')+'</div>'+
-        '<div class="detail-actions"><button class="btn small" data-highlight="pos" title="'+esc(p.pos)+'">定位 P 线</button><button class="btn small" data-highlight="neg" title="'+esc(p.neg)+'">定位 N 线</button><button class="btn small" data-fine="1" title="用二维场求解器复算当前截面">精细复算</button></div>'+
-        '<div id="fineOut" class="fine-out"></div>'+
+        '<div class="detail-actions"><button class="btn small" data-highlight="pos" title="'+esc(p.pos)+'">定位 P 线</button><button class="btn small" data-highlight="neg" title="'+esc(p.neg)+'">定位 N 线</button></div>'+
         (tryout?'<details><summary>试算线宽和间距</summary><div class="row2"><label>线宽 mil<input class="input" id="tryW" type="number" step="0.01" value="'+num(r?.w??p.width)+'"></label><label>间距 mil<input class="input" id="tryS" type="number" step="0.01" placeholder="手填间距" value="'+(p.spacing.typ==null?'':num(r?.s??p.spacing.typ))+'"></label></div><output id="tryZ" aria-live="polite"></output><small>仅试算，不改 PCB</small></details>':'')+
         '<details><summary>检查明细</summary><div class="facts">'+esc(p.pos)+' / '+esc(p.neg)+' · '+(p.existing?'已建对':'待建对')+
         '<br>'+esc(p.paramsSource)+' · '+esc(p.layerName)+' · '+esc(p.modelLabel)+
@@ -1727,24 +1724,6 @@ $('detail')
 						}),
 					);
 			}
-			const fineBase=$('detail');
-			const fineBtn=fineBase.querySelectorAll('[data-fine]')[0];
-			const finePair=state.selected;
-			if(fineBtn&&finePair)fineBtn.addEventListener('click',()=>{
-				const out=$('fineOut');
-				if(!finePair.section||!finePair.section.fine||finePair.width<=0){out.textContent='当前截面无法精细复算';return;}
-				const gap=finePair.spacing.typ!=null&&finePair.spacing.typ>0?finePair.spacing.typ:finePair.ruleGap;
-				out.textContent='二维场求解中…';
-				setTimeout(()=>{
-					const z2=finePair.section.fine(finePair.width,gap);
-					if(z2==null){out.textContent='当前截面超出二维模型适用范围';return;}
-					const base=finePair.parallelZ!=null?finePair.parallelZ:finePair.z;
-					out.innerHTML='二维精细复算：<b>'+z2.toFixed(1)+' Ω</b>（w='+num(finePair.width)+' / s='+num(gap)+' mil）'+
-						(base==null?'':' · 与当前值差 '+signed(z2-base)+' Ω')+
-						'<small>二维求解较慢，仅作参考；以板厂计算和实测为准。</small>';
-				},30);
-			});
-
 			/* ---------- 动作 ---------- */
 
 			async function scan() {
@@ -2055,7 +2034,7 @@ $('detail')
 				return {
 					schema: 'diffpair.ai.snapshot/v1',
 					generatedAt: new Date().toISOString(),
-					plugin: { name: '阻抗匹配助手', version: '1.7.7', readOnly: true },
+					plugin: { name: '阻抗匹配助手', version: '1.7.8', readOnly: true },
 					project: {
 						stackSource: state.stackSrc || 'manual',
 						stackName: stack ? stack.name : (state.stackSrc === 'eda' ? 'EDA 自动叠层' : null),
@@ -2106,7 +2085,7 @@ $('detail')
 			}
 
 			// 供嵌入页面 / 自动化桥读取（只读）。
-			window.diffpairAI = { version: '1.7.7', getSnapshot: () => aiSnapshot() };
+			window.diffpairAI = { version: '1.7.8', getSnapshot: () => aiSnapshot() };
 
 			function reportText(){
                 const lines=['阻抗匹配助手 · 调整摘要','差值 = 估算 − 目标。尺寸为试算值，投板前请核对板厂叠层。'];

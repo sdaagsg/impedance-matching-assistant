@@ -195,7 +195,7 @@
         console.log(c.dir,JSON.stringify(rows));
         check(c.dir,state.pairs.length===[3,2,4][i]);
         const snap=aiSnapshot();
-        check('snapshot '+i,snap.plugin.version==='1.7.7' && snap.pairs.every(p=>p.connectivity));
+        check('snapshot '+i,snap.plugin.version==='1.7.8' && snap.pairs.every(p=>p.connectivity));
         check('text '+i,reportText().includes('平行覆盖率'));
         check('one next step '+i,snap.pairs.every(p=>p.nextAction?.title));
         check('compact table '+i,($('tableWrap').innerHTML.match(/<th>/g)||[]).length===5);

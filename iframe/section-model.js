@@ -30,8 +30,7 @@ const Section=(()=>{
                 z(w,s){
                     if(![w,s].every(Number.isFinite)||w<3||w>limit||s<3||s>maxGap+1e-9)return null;
                     return numerical([mm,e,Math.max(.0254,t),w,s]);
-                },
-                fine(w,s){return this.z(w,s);}};
+                }};
         }
         if(inner||mm>.25+1e-9&&t>=.0254-1e-9){
             if(mm>2||ref*.0254<.04||t>.08||e>10||t<(inner ? .009 : .0254)-1e-9||
@@ -51,18 +50,13 @@ const Section=(()=>{
                         return approx==null?null:approx*(1-blend)+z*blend;
                     }
                     return numerical(reverse?[p.h2Mil*.0254,p.er2,t,w,s,mm,e]:[mm,e,t,w,s,p.h2Mil*.0254,p.er2]);
-                },
-                fine(w,s){return this.z(w,s);}};
+                }};
         }
         if(mm>=.35||mm<.02||t<.005||t>.2||e>10)return null;
         return {grid:false,label:'外层 · 微带近似',w:[Math.max(1,.1*ref),Math.min(80,2*ref)],s:[.2*ref,2.5*ref],
             z(w,s){
                 if(![w,s].every(Number.isFinite)||!inRange(w,s,h,p.model))return null;
                 return zDiff(h,w,s,p.tMil,e,p.model);
-            },
-            fine(w,s){
-                if(![w,s].every(Number.isFinite)||mm<.04||t>.08||e>10)return null;
-                return numerical([mm,e,Math.max(.0254,t),w,s]);
             }};
     }
     // Search on the actual manufacturing lattice. Compare estimated impedance on

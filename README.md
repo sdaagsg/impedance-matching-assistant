@@ -9,7 +9,11 @@
 > 识别只是入口。真正耗时的，是判断每一对差分**阻抗对不对、长度齐不齐、间距稳不稳**。
 > 本扩展把「识别 → 审查 → 建议 → 写回」压缩到一屏完成。
 
-**v1.7.7 试用版** · [更新记录](CHANGELOG.md) · [外部交叉验证](docs/EXTERNAL_1.7.7.md) · [验证报告和实机验收](docs/VALIDATION_1.7.1.md) · [计算公式](docs/FORMULAS.md)
+**v1.7.8 试用版** · [更新记录](CHANGELOG.md) · [外部交叉验证](docs/EXTERNAL_1.7.7.md) · [验证报告和实机验收](docs/VALIDATION_1.7.1.md) · [计算公式](docs/FORMULAS.md)
+
+**参赛演示视频（1 分 26 秒）**：[在线播放 / 下载](https://github.com/sdaagsg/impedance-matching-assistant/releases/download/v1.7.8/demo-final.mp4) · [旁白文本](https://github.com/sdaagsg/impedance-matching-assistant/releases/download/v1.7.8/demo-narration.txt) · [字幕 SRT](https://github.com/sdaagsg/impedance-matching-assistant/releases/download/v1.7.8/demo-final.srt)
+
+> 一次性把整板差分对扫出来，按差值给优先动作，对需要调整的再做线宽/间距/组合试算。
 
 每对只显示一个优先动作。先处理未布线、飞线和接触，再看长度差、间距和阻抗。差值按估算值减去目标值计算。点选一行查看尺寸变化和预计阻抗。下方可展开试算，输入不会写入 PCB。
 
@@ -33,10 +37,10 @@
 
 **一句话差异**：别人帮你“把差分对建出来”，我们进一步告诉你“这对差分能不能过高速设计”。
 
-## 模型选择与精细复算
+## 自动选择截面模型
 
 - 默认模型按截面自动选择：内层带状线使用二维求解；外层薄介质且 `t/h ≥ 0.30`、`t ≥ 1.5 mil`（相对厚铜）时也使用二维求解；其余外层使用经验微带公式。
-- 详情面板的 **精细复算** 按钮会用二维场求解器复算当前截面，显示“二维精细复算”结果及与当前值的差值；只作参考，不修改 PCB，也不替代板厂叠层/阻抗计算。
+- 扫描、反推和滑块共用自动选择的截面模型，试算不修改 PCB。
 - 外部交叉验证：JLC 21 组平均绝对偏差 **0.935%**、最大 **3.13%**；OSH Park 9 组平均 **1.95%**、最大 **3.41%**。详见 [外部交叉验证](docs/EXTERNAL_1.7.7.md)。
 - 回归命令：`node tests/accuracy-report.cjs`、`node tests/osh_external.cjs`。
 
@@ -104,7 +108,7 @@
 
 1. 打开嘉立创EDA专业版，打开任意 PCB 文档。
 2. 顶部菜单 **高级 → 扩展管理器(E)...**。
-3. 点击 **导入**，选择 `dist/impedance-matching-assistant_v1.7.7.eext`。
+3. 点击 **导入**，选择 `dist/impedance-matching-assistant_v1.7.8.eext`。
 4. 导入成功即启用；重启 EDA 后可在顶部 **高级 → 阻抗匹配助手 → 打开阻抗匹配助手** 打开。
 5. 若菜单未出现，确认当前打开的是 **PCB 文档**（不是开始页）。
 
@@ -207,7 +211,7 @@ scripts/                 纯标准库参考实现与演示
 python build.py
 ```
 
-生成 `dist/impedance-matching-assistant_<version>.eext`（当前 1.7.7）。
+生成 `dist/impedance-matching-assistant_<version>.eext`（当前 1.7.8）。
 
 调试技巧：浏览器直接打开 `iframe/index.html` 会注入 `mockEda()` 演示数据，无需 EDA 即可查看 UI；真实 EDA 中则走 `eda.*` API。
 
